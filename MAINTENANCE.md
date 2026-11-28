@@ -27,10 +27,10 @@
 | 产出 HTML | 408 个 |
 | sitemap | 164 条 |
 | 标签词条页 | 235 个（`noindex`） |
-| CSS | `/css/main.min.*.css` 75.1 KB，gzip 15.4 KB |
+| CSS | `/css/main.min.*.css` 76.3 KB，gzip 15.6 KB |
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
 | 搜索索引 | `/index.json` 141.7 KB，gzip 62.4 KB |
-| 文章页 HTML | 中位数 25.2 KB，gzip 9.4 KB |
+| 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
 | 首页 HTML | 11.5 KB，gzip 4.7 KB |
 <!-- status:end -->
 
@@ -74,7 +74,7 @@ DESIGN.md / MAINTENANCE.md / README.md
 CHANGELOG.md              变更记录：删过的文件、下线的子站、改动时间线（正文只写现状）
 
 content/
-  _index.md               首页正文（Hi! + 题记 + 简介 + 「支持」链接 + 四个平台链接行）
+  _index.md               首页正文（题记 + 简介 + 「支持」链接 + 平台链接行；无「嗨！」h1）
   about.md roll.md privacy.md archive.md donate.md run.md           根级独立页（含 style / map / series /
                           tools / featured / wechat / contact 两页）
   style.md map.md         样式样本 / 地图（入口 + 本站说明）
@@ -139,7 +139,7 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
                                     边缘转换(/cdn-cgi/image/width=W,format=auto,
                                     quality=82/) + 首图 fetchpriority=high。
                                     实测省 47–71%，见 DESIGN.md 8.5
-  partials/nav.html                 完全由 [[menu.main]] 驱动（7 项）
+  partials/nav.html                 完全由 [[menu.main]] 驱动（6 项）
                                     + aria-current="page"（精确匹配 RelPermalink）
   partials/header.html              ★ 站名从 <h1> 换成 <p class="title">
                                     —— 文章页原本有**两个 h1**（站名 + 文章标题，134/344 页）
@@ -354,7 +354,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 
 | 想做的事 | 去哪儿 |
 | --- | --- |
-| 改导航（增删项 / 改标签 / 换落点） | `hugo.toml` 的 `[[menu.main]]`，**不用碰模板**（当前 **7 项**：首页 `/` / 关于 `/about/` / 邻居 `/roll/` / **工具 `/tools/`** / 周刊 `/weekly/` / 文章 `/archive/` / 订阅 `/index.xml`）。⚠️ 7 项 + 两个 28px 图标在 390px 下刚好一行；≤375px 会折成两行，工具栏靠右 —— 这是可接受的降级，**别再压 gap 或字号** |
+| 改导航（增删项 / 改标签 / 换落点） | `hugo.toml` 的 `[[menu.main]]`，**不用碰模板**（当前 **6 项**：关于 `/about/` / 邻居 `/roll/` / **工具 `/tools/`** / 周刊 `/weekly/` / 归档 `/archive/` / 订阅 `/index.xml`）。⚠️「首页」不在菜单里：页头站名就是回首页的链接，首页时站名变蓝。⚠️ ≥481px 站名在左、导航紧随其后（不靠右）；搜索 / 深浅色胶囊高 **20px**，与 6 项链接的文字高度一致（不是 25.5px 行盒）。≤480px 站名单独一行，6 项 + 「搜索」按钮（≤560px 隐藏 `/` 键位）与深浅色图标在 390px 仍是一行，工具栏靠右 —— 别再压 gap 或字号 |
 | 改首页文案 | `content/_index.md` |
 | 恢复首页身份条（已移除） | 2026-11-27 起首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。shortcode 仍在 `layouts/shortcodes/home-stats.html`；在 `content/_index.md` 的简介段后加回 `{{< home-stats >}}` 即可，支持句仍可紧跟。⚠️ 只输出纯内联文本 + 句号，不加 span/class/`<br>`；数字口径与 `/archive/` 一致，天数按最早一篇到 `now` 的整天数算 |
 | 改首页列表条数 | `hugo.toml` 的 `homeRecentCount`（设 0 退回上游原样） |
@@ -802,11 +802,11 @@ PY
 
 改完模板还要手工扫一眼这几处（回归面）：
 
-- 首页：`h1#hai` → 引用 → 段落 → 含「支持」链接的段落（**不再有身份条数字**）→ 平台链接行 → 虚线 `<hr>` → `<h2 class=recent-posts-head>最近更新：</h2>`（右侧是「精选文章」入口，2026-11-28 加回）→ 5 条（只取 posts）→ `.latest-weekly`（最新一期周刊）
+- 首页：题记引用 → 段落 → 含「支持」链接的段落（**不再有身份条数字**）→ 平台链接行 → 虚线 `<hr>` → `<h2 class=recent-posts-head>最近更新：</h2>`（右侧是「精选文章」入口，2026-11-28 加回）→ 5 条（只取 posts）→ `.latest-weekly`（最新一期周刊）。⚠️ 2026-11-28 起开头「嗨！」h1 已删，模板顶部有一个 `.sr-only` h1「胡拉图说」（视觉不占位）；`bodyClass: "home"` 给正文顶部留 24px（`custom.css` 第 33-b 段）
   ⚠️ 如看到「文章 N 篇…运行 N 天」说明 `content/_index.md` 又把 `{{< home-stats >}}` 加回来了；shortcode 文件仍在，但首页默认不调用。
   ⚠️ 简介正文外面不该有 `<content>`（照 yinji 去掉的，行高走 body 的 1.5；正文是 1.8，简介保持紧凑，别包 `content`）；列表左边界要和 `Recent Posts:` 标题对齐（实测左边界相同），缩进 40px 就是 `.recent-posts{padding-left:0}` 被吞了 → 去跑第 4 条哨兵
 - `/archive/`：「共 **N** 篇，随机阅读一篇。」（`<span id=post-count>` 动态算，别写死）+ **分类 / 系列**一行入口（类数与篇数动态）+ 年份分组（年份标题后带「N 篇」）+ 底部标签（常显/折叠数量随标签增删变化）。顶部搜索框已删除，见「站内搜索」
-- 导航 **7 项**；⚠️ 靠第 00 段 `header nav{flex-wrap:wrap;column-gap:8px}` 保证只在项与项之间折
+- 导航 **6 项** + 站名（站名是首页入口，首页时变蓝）；⚠️ 靠第 00 段 `header nav{flex-wrap:wrap;column-gap:8px}` 保证只在项与项之间折
 - 页脚两行：`通过 RSS 订阅，或直接 ✉️ 问候， 🔒 隐私. 🚇 开往. 🌀 虫洞. 🗺️ 网站地图.` / `基于 … 制作，版权所有 …，本站内容采用 CC BY-NC-SA 4.0 协议。`（2026-11-21 晚已去掉「🔍 搜索」入口）
   ⚠️ **RSS 前面不要图标**；其余入口保留 emoji。顺序固定为 隐私 → 搜索 → 开往 → 虫洞 → 网站地图。分隔符统一 `.`，`·` 为 0 个。
   哨兵：`<footer>` 里 `<br>` 恰好 **1 个**、`go.html` 恰好 **2 次**（开往 + 虫洞）、`·` **0 次**
@@ -814,7 +814,7 @@ PY
 - 文章页：`<h1>`、日期行、分类 / 标签行、**文末三选一：系列坐标带（23 篇连载）→ 相关文章 → 上一篇/下一篇（兜底，目前 0 篇）**、TOC、评论区；周刊的订阅 / 留言 / 来信引导在正文末尾的 `.weekly-outro` 里，不在模板单独输出
   ⚠️ **「上一篇」= 更早、「下一篇」= 更晚**；两段相邻时只画一条发丝线；最新一篇没有「下一篇」、最早一篇没有「上一篇」（留不可见空槽，正常）
   ⚠️ 含代码的文章代码块必须「浅灰底 + 深字」（浅色）—— 大片文字发白就是 `noClasses` 被改回 `true`，跑第 5 条 f) 哨兵
-- 文章页顶部**没有面包屑**；分类与标签在文末一行（`.post-taxonomy`，分类用「分类：」+ 三级灰，周刊跳过「周刊」）；⚠️ 不要给 `/about/` `/roll/` 或词条页加这一行
+- 文章页顶部**没有面包屑**；分类与标签在文末一行（`.post-taxonomy`，分类用 `▸` 前缀、与 `#标签` 同色，周刊跳过「周刊」）；⚠️ 不要给 `/about/` `/roll/` 或词条页加这一行
 - `/roll/`：页面标题「收藏」，两个 `<ul>`：3 条朋友 + 10 条组织/聚合站，用 `.roll-group` 轻量标签分组（不是 `##`）；结尾「…更新中」，其后是「交友原则」（有序列表）与「我的友链信息」（小列表）；无日期行 / 评论区 / TOC；正文首行到导航文字下沿约 **28 CSS px**（~12.5px 就是 `content > :first-child` 被加回来了）
 - `/about/`：介绍块纯 Markdown，**没有头像**（全站一张头像都没有）；页面标题「关于」；章节顺序是「这个站 → 联系我 → 写作统计」，「联系我」的 QQ / WeChat 指向 `/contact/qq/` / `/contact/wechat/`
 - `/contact/qq/` 与 `/contact/wechat/`：**一页一张二维码**。每页一个 `.oa-wrap`（256px 居中）+ `.oa-tip` + `.oa-profile`（头像 H / 胡拉图 / 扫码加我好友），与 `/wechat/` 共用第 38 段样式；**没有**标题 / 日期 / TOC / 评论区；码 256×256、信息条**必须同宽 256**。⚠️ `/contact/` 本身是 404 —— 两个 md 在 content 根目录、靠 `url:` 落到子路径，别再建 `content/contact/` 章节页
@@ -826,7 +826,7 @@ PY
 
 ## 8. 待办 / 已知缺口
 
-2. **非文章页没有页面级 `<h1>`**（有意接受上游行为，见 DESIGN.md 8.11）。
+2. **非文章页基本没有页面级 `<h1>`**（有意接受上游行为，见 DESIGN.md 8.11）；首页是例外，2026-11-28 评审后补了一个 `.sr-only` h1，视觉仍不显示。
 3. **Cloudflare 后台收尾**（仓库侧无法代劳）：`run.` / `profile.` / `shot.` / `share.` 四个子域名的 CNAME 已删，Pages 项目本身若还留在后台建议一并删掉 —— 它们指向的 `sites/` 目录已不存在，构建只会失败。
 4. **⚠️ 确认 Pages 项目的 Functions 目录**：必须是仓库根的 `functions`。被改过或 Functions 被关掉的话，浏览器打开 `/index.xml` 会退回 raw XML，而**构建与部署都不报错** —— 核对命令见第 2 节「边缘函数」那三条 `curl`。
 5. **删掉废弃的部署凭据**：每日重建已改由 `sync-garmin.yml` 的自动提交触发，不再需要 Deploy Hook。旧仓库里的 `CLOUDFLARE_DEPLOY_HOOK` secret 与 Cloudflare 里那个 hook 应删除（它是带凭据的地址，谁拿到都能触发部署）；迁移时**别再配**。

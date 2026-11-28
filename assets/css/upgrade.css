@@ -93,7 +93,7 @@ blockquote {
 
 .hl-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-/* 顶部工具按钮（搜索 / 深浅色图标）与页脚随机漫游 */
+/* 顶部工具按钮（搜索 / 深浅色）与页脚随机漫游 */
 .hl-toolbar {
   display: inline-flex;
   align-items: center;
@@ -102,25 +102,33 @@ blockquote {
   vertical-align: middle;
 }
 
+/* 页头工具按钮：1px 边框胶囊。
+   搜索按钮里是「搜索」+ `/` 键位，深浅色是 13px 月亮 / 太阳。
+   ⚠️ 不要再简化成单个放大镜或去掉键位；搜索的可见文案和键位提示是一套。 */
 .hl-ctrl-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  /* 2026-11-28：无边框图标按钮。图标颜色 --hl-mute 对底色
-     浅色约 4.67:1、深色约 6.06:1；hover 才出现浅底与 ink 色。 */
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+  gap: 5px;
+  /* 高度 = 17px 导航字体的实际文字盒高度（20px），
+     与导航链接的文字上下沿对齐；行盒多出的 5.5px 是行距留白，不跟着算。 */
+  height: 20px;
+  line-height: 1.2;
+  padding: 0 9px;
+  border-radius: 6px;
+  /* 边框是按钮唯一的边界（底色与页面相同），必须达到 3:1：
+     --hl-hair 实测浅色 1.21:1 / 深色 1.3:1，换成 --hl-mute 后为 4.67:1 / 6.06:1。 */
+  border: 1px solid var(--hl-mute);
+  background: var(--hl-bg);
   color: var(--hl-mute);
+  /* 控件默认字体是 Arial，会与正文的 system-ui 栈不一致。 */
   font-family: inherit;
+  font-size: 12.5px;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .hl-ctrl-btn:hover {
+  border-color: var(--hl-mute);
   color: var(--hl-ink);
   background: var(--hl-bg-subtle);
 }
@@ -176,6 +184,13 @@ blockquote {
   /* iOS Safari 对 <16px 的输入框聚焦时会自动放大整页；
      custom.css 第 26 段的 `input { font-size: 16px }` 被类选择器盖掉，所以直接改这里。 */
   font-size: 16px;
+}
+
+/* placeholder 用 --hl-mute（浅色 4.71:1 / 深色 6.06:1），
+   与面板其它灰字一致，且过 4.5:1。 */
+.hl-cmd-input::placeholder {
+  color: var(--hl-mute);
+  opacity: 1;
 }
 
 .hl-cmd-input:focus-visible {

@@ -7,6 +7,7 @@
       <span class="hl-mono" style="color: var(--hl-mute);">/</span>
       <input class="hl-cmd-input" id="hlCmdInput" type="search" placeholder="搜索文章、周刊、工具…" autocomplete="off" enterkeyhint="go" autofocus
              role="combobox" aria-label="搜索文章、周刊、工具" aria-controls="hlCmdResults" aria-autocomplete="list" aria-expanded="false">
+      <button type="button" class="hl-cmd-close" id="hlCmdClose" aria-label="关闭搜索">×</button>
       <span class="hl-kbd">ESC</span>
     </div>
     {{- /* 2026-11-23：combobox + listbox（palette.js renderCmd 的注释里有完整说明）。

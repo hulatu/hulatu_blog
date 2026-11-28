@@ -95,7 +95,7 @@
 <figure class="image-caption{{ if $zoom }} image-zoom-container{{ end }}"{{ $zoomStyle }}>
     {{- if $zoom }}
     <button type="button" class="image-zoom-label" popovertarget="{{ $id }}" aria-label="放大图片：{{ $alt }}"><img src="{{ $src | safeURL }}"{{ $srcsetAttr }} alt="{{ $alt }}"{{ $dim | safeHTMLAttr }}{{ $loadAttr | safeHTMLAttr }} class="zoomable-image" /></button>
-    <div popover id="{{ $id }}" class="image-zoom-overlay"><button type="button" class="image-zoom-close" popovertarget="{{ $id }}" popovertargetaction="hide" aria-label="关闭放大图片" autofocus><span class="image-zoom-pic"></span></button></div>
+    <div popover id="{{ $id }}" class="image-zoom-overlay" role="dialog" aria-label="{{ if $alt }}图片放大：{{ $alt }}{{ else }}图片放大{{ end }}"><button type="button" class="image-zoom-close" popovertarget="{{ $id }}" popovertargetaction="hide" aria-label="关闭放大图片" autofocus><span class="image-zoom-pic"></span></button></div>
     {{- else }}
     <img src="{{ $src | safeURL }}"{{ $srcsetAttr }} alt="{{ $alt }}"{{ $dim | safeHTMLAttr }}{{ $loadAttr | safeHTMLAttr }} />
     {{- end }}

@@ -1,8 +1,7 @@
 ---
 title: "胡拉图说"
+bodyClass: "home"
 ---
-
-# 嗨！
 
 > 总得留下点什么吧。——胡拉图
 
@@ -10,4 +9,4 @@ title: "胡拉图说"
 
 如果觉得我的网站不错，可以选择 [支持](/donate/) 一下。
 
-[GitHub](https://github.com/hulatu "GitHub 主页") / [公众号](/wechat/ "扫码关注「胡拉图说」公众号") / [少数派](https://sspai.com/u/hulatu/updates "少数派个人主页") / [知乎](https://www.zhihu.com/people/hulatu "知乎个人主页") / [即刻](https://web.okjike.com/u/25B20BAD-D356-4801-AC0E-093CD1334AF5 "即刻个人主页") / [推特](https://x.com/flyhulatu "推特个人主页")
+[GitHub](https://github.com/hulatu "GitHub 主页") / [公众号](/wechat/ "扫码关注「胡拉图说」公众号") / [少数派](https://sspai.com/u/hulatu/updates "少数派个人主页") / [知乎](https://www.zhihu.com/people/hulatu "知乎个人主页") / [即刻](https://web.okjike.com/u/25B20BAD-D356-4801-AC0E-093CD1334AF5 "即刻个人主页") / [X](https://x.com/flyhulatu "X 个人主页")

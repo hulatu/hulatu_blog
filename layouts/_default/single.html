@@ -44,8 +44,9 @@
 {{ end }}
 {{ end }}
 {{- /* 长文页把 description 渲染成 .dek 副标题；没写就整行消失。
-       样式在 custom.css 第 39 段。 */ -}}
-{{ if $longForm }}{{ with .Description }}<p class="dek">{{ . }}</p>{{ end }}{{ end }}
+       样式在 custom.css 第 39 段。开头「摘要：」用 <strong> 加重，
+       颜色跟随 .dek（三级灰），不是主题 strong 的主文字色。 */ -}}
+{{ if $longForm }}{{ with .Description }}<p class="dek"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}
 
 {{- /* 窄屏折叠目录：无 id、无 nav、无脚本，避免与桌面目录重复。
        ⚠️ 锚点必须过 toc-anchors.html，否则与正文拼音 id 对不上。
@@ -59,7 +60,7 @@
     {{- $tocMobile = replace $tocMobile `</nav>` `</div>` -}}
     {{- $tocMobile = partial "toc-anchors.html" (dict "html" $tocMobile "page" .) -}}
 <details class="toc-mobile">
-  <summary>目录</summary>
+  <summary>目录<span class="toc-mobile-current" id="tocMobileCurrent"></span></summary>
   {{ $tocMobile | safeHTML }}
 </details>
   {{- end -}}
@@ -84,16 +85,19 @@
 {{- $bodyClass := or $longForm .Params.longForm -}}
 <content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>
 
-{{- /* 文末分类 / 标签行（2026-11-27）：分类入口从面包屑移到这里。
+{{- /* 文末分类 / 标签行：分类入口在面包屑移除后落到这里。
        ⚠️ 周刊的分类就是「周刊」，与栏目名重复，跳过。
-       ⚠️ 用 .GetTerms 取词条页对象，不要用 .Params.tags / .Params.categories。 */ -}}
+       ⚠️ 用 .GetTerms 取词条页对象，不要用 .Params.tags / .Params.categories。
+       分类用 `▸` 前缀、标签用 `#`；▸ 放进 aria-hidden，读屏不念形状名，
+       再用 .sr-only 补「分类：」；标签前也补隐藏的「标签：」。 */ -}}
 {{- $cats := .GetTerms "categories" -}}
 {{- $cat := false -}}
 {{- if and (ne .Type "weekly") $cats -}}{{- $cat = index $cats 0 -}}{{- end -}}
 {{- $tags := .GetTerms "tags" -}}
 {{- if or $cat $tags }}
 <p class="post-taxonomy">
-  {{- with $cat }}<span class="post-category">分类：<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>{{ end }}
+  {{- with $cat }}<a class="post-category" href="{{ .RelPermalink }}"><span aria-hidden="true">▸</span><span class="sr-only">分类：</span>{{ .LinkTitle }}</a>{{ end }}
+  {{- with $tags }}<span class="sr-only">标签：</span>{{ end }}
   {{- range $tags }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
 </p>
 {{- end }}
@@ -219,8 +223,7 @@
 {{- /* 不要再加作者卡片或文末「本文信息」块。 */ -}}
 {{- end }}
 
-{{- /* 周刊来信引导已在各期正文末尾的 .weekly-outro 里（2026-11-28 合并），
-       不再由模板单独输出。 */ -}}
+{{- /* 周刊来信引导在各期正文末尾的 .weekly-outro 里，模板不再单独输出。 */ -}}
 
 {{- /* 评论区只给长文页，尊重单篇 comments: false。 */ -}}
 {{- if and site.Params.giscus.repo $longForm (ne .Params.comments false) }}

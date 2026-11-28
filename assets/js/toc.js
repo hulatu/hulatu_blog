@@ -1,9 +1,6 @@
-/* 右侧目录（>1200px）的显隐（2026-11-22 从 layouts/_default/single.html 末尾搬到这里）
-   滚动时收起；触屏第一下点按只展开；空目录隐藏；键盘 Tab 进入时展开。
-   2026-11-23：当前节高亮也搬到这里（原来是主题 toc.html 里的内联脚本，站点层已覆盖掉）：
+/* 右侧目录（>1200px）的当前节高亮与自动滚动。
    用 IntersectionObserver 盯住「距视口顶 100px」那条阅读线，标题跨线时才重新算一次，
    滚动过程中不再每帧测量；滚动停下（scrollend）再校正一次，防止快速拖动跳过了标题。
-   ⚠️ 触屏「第一下只展开」的 click 监听必须先注册（stopImmediatePropagation 要拦住后面的高亮监听）。
    ⚠️ 没有 div.toc 的页面直接 return（全站共用一个 site.js）。 */
 (function () {
   var toc = document.querySelector('div.toc');
@@ -13,7 +10,8 @@
     toc.style.display = 'none';
     return;
   }
-  /* 滚动时收起：有 scrollend 就用它，没有再退回 150ms 计时器。 */
+  /* 滚动期间挂 .toc-scrolling，自动滚动延后到 scrollend；有 scrollend 就用它，
+     没有再退回 150ms 计时器。 */
   var hasScrollEnd = 'onscrollend' in window;
   var timer = null;
   window.addEventListener('scroll', function () {
@@ -25,27 +23,11 @@
   if (hasScrollEnd) {
     window.addEventListener('scrollend', function () { toc.classList.remove('toc-scrolling'); });
   }
-  var lastPointer = 'mouse';
-  nav.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType || 'mouse'; });
-  nav.addEventListener('click', function (e) {
-    if (lastPointer !== 'touch') return;
-    if (toc.classList.contains('toc-open')) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    toc.classList.add('toc-open');
-  });
-  document.addEventListener('click', function (e) {
-    if (!toc.contains(e.target)) toc.classList.remove('toc-open');
-  });
-  var kb = false;
-  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') kb = true; });
-  document.addEventListener('mousedown', function () { kb = false; });
-  nav.addEventListener('focusin', function () { if (kb) toc.classList.add('toc-open'); });
-  nav.addEventListener('focusout', function (e) {
-    if (!nav.contains(e.relatedTarget)) toc.classList.remove('toc-open');
-  });
+  /* 面板常显，触屏第一下直接走原生锚点，不再「第一下只展开」。 */
+  toc.addEventListener('pointerenter', function () { keepActiveInView(current); });
+  nav.addEventListener('focusin', function () { requestAnimationFrame(function () { keepActiveInView(current); }); });
 
-  /* ── 当前节高亮（与上游同一套规则：从后往前找第一个 top ≤ 100px 的标题，连同父级一起点亮）── */
+  /* ── 当前节高亮（从后往前找第一个 top ≤ 100px 的标题）── */
   var OFFSET = 100;
   var links = nav.querySelectorAll('a[href^="#"]');
   var idToLink = {};
@@ -60,29 +42,36 @@
   });
   if (!headings.length) return;
 
-  var chain = [];
   var current = null;
-  function chainOf(a) {
-    var out = [];
-    var li = a && a.closest('li');
-    if (a) out.push(a);
-    while (li) {
-      var parent = li.parentElement ? li.parentElement.closest('li') : null;
-      if (parent) {
-        var pa = parent.querySelector('a');
-        if (pa) out.push(pa);
-      }
-      li = parent;
-    }
-    return out;
+  var mobileCurrent = document.getElementById('tocMobileCurrent');
+  function updateMobileCurrent(a) {
+    if (!mobileCurrent) return;
+    mobileCurrent.textContent = a ? ' · ' + a.textContent.trim() : '';
+  }
+  /* 把当前节滚进面板可视区。页面滚动期间先不动（.toc-scrolling），
+     等 scrollend 再校正。用 toc.scrollTop 而不是 scrollIntoView ——
+     后者会连整页一起滚。 */
+  function keepActiveInView(a) {
+    if (!a || toc.classList.contains('toc-scrolling') || toc.scrollHeight <= toc.clientHeight) return;
+    var ar = a.getBoundingClientRect();
+    var tr = toc.getBoundingClientRect();
+    var pad = 12;
+    if (ar.top < tr.top + pad) toc.scrollTop -= (tr.top + pad - ar.top);
+    else if (ar.bottom > tr.bottom - pad) toc.scrollTop += (ar.bottom - (tr.bottom - pad));
   }
   function activate(a) {
     if (a === current) return;
-    var next = chainOf(a);
-    chain.forEach(function (el) { if (next.indexOf(el) < 0) el.classList.remove('active'); });
-    next.forEach(function (el) { el.classList.add('active'); });
-    chain = next;
+    if (current) {
+      current.classList.remove('active');
+      current.removeAttribute('aria-current');
+    }
     current = a;
+    if (a) {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'location');
+    }
+    updateMobileCurrent(a);
+    keepActiveInView(a);
   }
   function update() {
     var hit = null;
@@ -90,6 +79,9 @@
       if (headings[i].getBoundingClientRect().top <= OFFSET) { hit = idToLink[headings[i].id] || null; break; }
     }
     activate(hit);
+    /* 滚动期间先不滚面板；scrollend 后 .toc-scrolling 被移除，
+       schedule 会再跑一次，把当前节滚进可视区。 */
+    keepActiveInView(hit || current);
   }
 
   var pending = false;
