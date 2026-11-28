@@ -2032,19 +2032,19 @@
   */
 
   /*
-  38 正文字阶（2026-11-27 对齐 sspai）：h1 38 / h2 32 / h3 24 / h4 20 / h5 18 / h6 16。
-  标题字重 600（sspai 用 SemiBold），行高 h1 1.2、h2–h6 1.4。
+  38 正文字阶：h1 36 / h2 30 / h3 24 / h4 20 / h5 18 / h6 16。
+  标题字重 600，行高 h1 1.25、h2–h6 1.4。
   ⚠️ h1 必须写 `main h1`，不能写 `content h1`：文章标题在 `<content>` 外面。
-  ⚠️ 不碰页头站名（`header .title p`），它由 00c 段单独扮成 h1。
+  ⚠️ 不碰页头站名（`header .title p`），它由 00c 段单独扮成站名。
   */
   main h1 {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
   }
 
   content h2 {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 600;
     line-height: 1.4;
   }
@@ -2079,7 +2079,7 @@
   /*
   38-m 移动端字阶（≤480）
   sspai 在 390px 实测 15px / 1.8 / 段距 24 / h1 28 / h2 24。这里比它略大：
-  正文 16px、h1 32、h2 26、h3 22，段距 28px —— 中文手机阅读不必压到 15px。
+  正文 16px、h1 30、h2 25、h3 22，段距 28px —— 中文手机阅读不必压到 15px。
   ⚠️ 只改 `content` 的字号，页头 / 导航 / 页脚仍走 body 的 17px。
   */
   @media (max-width: 480px) {
@@ -2088,11 +2088,11 @@
     }
 
     main h1 {
-      font-size: 32px;
+      font-size: 30px;
     }
 
     content h2 {
-      font-size: 26px;
+      font-size: 25px;
       margin-top: 40px;
       margin-bottom: 24px;
     }
