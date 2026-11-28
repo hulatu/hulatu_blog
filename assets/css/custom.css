@@ -2149,6 +2149,11 @@
     color: var(--text-color-secondary);
   }
 
+  /* 首页题记的左侧竖条与首页「最新一期周刊」卡片一致：3px、链接蓝。 */
+  .home main blockquote {
+    border-left: 3px solid var(--link-color);
+  }
+
   /*
   39-b 正文内链：默认带虚线下划线（2026-11-22）
   升级包只靠链接蓝区分，正文 648 个内链在触屏和长文中不好扫；

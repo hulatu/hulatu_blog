@@ -7,6 +7,7 @@
 
 | 日期 | 改了什么 |
 | --- | --- |
+| 2026-11-28 | 首页题记「总得留下点什么吧」的左侧竖条改成与首页「最新一期周刊」卡片一致：**3px、链接蓝**（`.home main blockquote`），其他引用块不变。改动文件：`assets/css/custom.css` 第 39 段、DESIGN |
 | 2026-11-28 | 标题阶轻度收敛（方案 A）：桌面 h1 38 → **36px**、h2 32 → **30px**，h1 行高 1.2 → **1.25**；≤480px h1 32 → **30px**、h2 26 → **25px**。导航、站名、正文 17px 与 h3 以下字号都不动；h2 的 56 / 32px 上下距也不动。改动文件：`assets/css/custom.css` 第 38 / 38-m 段、DESIGN / MAINTENANCE |
 | 2026-11-28 | 代码清理（无行为变化）：删掉第 23 段已失效的 `.toc-nav a` transition 规则、旧目录「折叠 / 触屏第一下展开」残留分支与 `toc-open` 状态；把本次改动加在 `custom.css` / `upgrade.css` / `palette.js` / `toc.js` / `layouts` 里的过程性注释改成最终状态说明，不再保留「原来 / 改成 / 撤回」这类历史叙述。仓库内没有临时文件或备份文件需要删除。改动文件：`assets/css/custom.css`、`assets/js/toc.js`、`assets/js/palette.js`、`assets/css/upgrade.css`、`layouts/*`、`hugo.toml` |
 | 2026-11-28 | 侧边目录改成「竖线 + 空心圆」常显时间线（用户要求）：① 桌面目录不再折叠，200px 宽、标签始终显示；左侧 1px 竖线，每条目录一个 9px 空心圆，层级只缩进标签（26 / 40 / 54px），圆都在同一条线上；② 当前节圆点亮：链接蓝描边 + 4px 光晕 + 3px 内点，文字转链接蓝并加粗，仍带 `aria-current="location"`；③ 当前节只高亮叶子项，父级不再同时点亮；④ 触屏「第一下只展开」逻辑删除，点目录直接跳转；⑤ 目录贴正文列右缘 16px，长目录 80dvh 内滚动、上下 12px 渐隐。改动文件：`assets/css/custom.css` 第 40 段、`assets/js/toc.js`、DESIGN |
