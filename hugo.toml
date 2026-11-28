@@ -94,13 +94,10 @@ disableKinds = ["taxonomy"]
     goatcounter = "https://hulatu.com/stats/count"
 
 # 导航完全由 [[menu.main]] 驱动，顺序看 weight。nav.html 不写死任何链接。
+# 「首页」不占一项：页头站名「胡拉图说」就是回首页的链接，
+# 站在首页时站名变蓝（header.html 的 aria-current + custom.css 第 00c 段）。
 # ⚠️ 邻居 /roll/、文章 /archive/、订阅 /index.xml；分类入口在 /archive/ 顶部与 /map/。
-# ⚠️ 7 项在 375–390px 是零余量，别再压 gap 或字号（custom.css 第 00 段）。
-[[menu.main]]
-  name = "首页"
-  url = "/"
-  weight = 10
-
+# ⚠️ 6 项 + 两个图标按钮在 390px 能一行放下；≤480px 站名单独一行（第 00f 段）。
 [[menu.main]]
   name = "关于"
   url = "/about/"

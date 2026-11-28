@@ -34,13 +34,13 @@ description: >
 | 阅读页正文 | **17px / 行高 1.8 / 行盒 30.6px**（文章、周刊、`/about/`、`/privacy/`、`/roll/` 统一；2026-11-27 对齐 sspai） |
 | 段间距 | `content > p { margin-bottom: 32px }`，略大于行盒 |
 | 标题阶 | h1 **38px**、h2 **32px**、h3 **24px**、h4 **20px**、h5 **18px**、h6 **16px**；全部 600，h1 行高 1.2、h2–h6 1.4 |
-| 页头站名 | **30px**（小于文章 h1，不再与之同档） |
+| 页头站名 | **22px / 700**（导航 16px 的 1.375 倍；2026-11-28 与导航并到同一行后由 30px 收到 22px） |
 | 辅助字号 | byline 15px、TOC 14px、文末推荐元信息 13px、页脚 0.8em（13.6px） |
-| 标题锚点 `#` | 默认常显、链接蓝、字号 1em（与标题同大）、`aria-label` 带标题文本、打印隐藏 |
+| 标题锚点 `#` | 默认常显、链接蓝、字号 1em（与标题同大）、`aria-label` 带标题文本、打印隐藏；≤480px 收到 1em 宽、左边距 0.15em，避免窄屏单独折行 |
 | 浅色色板 | 升级包：bg **`#FCFCFA`**（2026-11-22 按用户要求改回暖白）/ subtle `#F7F8FA` / hover `#F1F3F6` / text `#111315` / secondary `#374151` / tertiary `#6B7280` / link `#1D4ED8` / border `#E5E7EB` / code `#F6F8FA` |
 | 深色色板 | 升级包：bg `#111214` / subtle `#181A1F` / hover `#20232A` / text `#F3F4F6` / secondary `#C8CDD6` / tertiary `#8B93A1` / link `#60A5FA` / border `#262A33` / code `#16181D`（原 `#161618` 已被覆盖） |
 | 深浅色模式 | **手动开关 + 跟随系统初值**：`data-theme` 写在 `<html>`，右上角月亮 / 太阳图标切换，`localStorage['hl-theme']` 记住；主题色、giscus 同步。**切换时从点击处圆形绽开**（View Transitions API，500ms），图标同拍转一圈；不支持时退回 0.3s 颜色过渡 |
-| 导航 | 首页 / 关于 / 邻居 / 工具 / 周刊 / 文章 / 订阅（7 项） |
+| 导航 | 关于 / 邻居 / 工具 / 周刊 / 归档 / 订阅（6 项；「首页」由页头站名承担，首页时站名变蓝） |
 | 内容量 | 见 [MAINTENANCE.md 第 0 节](MAINTENANCE.md) 的自动区块（`scripts/sync-status.py` 生成）。本文档其余地方出现的篇数都是写那一段时的实测值 |
 | 行高来源 | **只在 `assets/css/theme.css` 的 `content` 声明一次 1.8**；`custom.css` 不覆盖（打印 1.5 单独声明） |
 | 正文内链 | `content.long-form a` 默认 1px 三级灰虚线（`text-underline-offset: 3px`），悬停变实线 + 当前色；标题锚点、脚注引用/返回排除 |
@@ -64,7 +64,7 @@ description: >
 | 交互反馈 | 链接变色 0.15s；触屏按压 `scale: .96`（按下 0.08s 跟手、松开 0.18s 回弹）并去掉系统灰块；折叠块高度动画（Chrome 131+；展开 0.26s、收起 0.18s）；点 `#` 同时复制本节链接并在底部提示（第 63 / 65 段 + `motion.js`） |
 | 缓动 | **全站两条**（`custom.css` 第 69 段）：`--hl-ease-out` `(.33,1,.68,1)` 管进场 / 位移 / 展开 / 生长，与深浅色绽开同一条（`palette.js` 直接读它）；`--hl-ease-in` `(.32,0,.67,0)` 管退场，配比进场短约 1/3 的时长。悬停变色仍用 `ease`。⚠️ 新动效别写裸 `cubic-bezier`；例外只有 `.hl-theme-spin` 与搜索占位的 `hl-skel` |
 | 图表入场 | 跑步页柱状图、关于页热力图第一次进入视口时生长一次（IntersectionObserver，**不用滚动驱动** —— 停在半高会显示错的数字）（第 66 段） |
-| 图片放大 | **原生 Popover**（原来是 checkbox + 两个 label）：`button[popovertarget]` 包原图，弹层整块是关闭按钮；Esc / 读屏语义 / 顶层显示由浏览器负责，仍零 JS。有 View Transitions 时 `motion.js` 第 5 段让放大图**从原图位置长出来、关闭缩回原位**；否则淡入 0.18s、淡出 0.14s。放大图仍是背景图（每张图 DOM 里只有一个 `<img>`）（第 68 段）。RSS 里会把这套标记拆掉，只留 `<img>` |
+| 图片放大 | **原生 Popover**（原来是 checkbox + 两个 label）：`button[popovertarget]` 包原图，弹层整块是关闭按钮；Esc / 读屏语义 / 顶层显示由浏览器负责，仍零 JS。有 View Transitions 时 `motion.js` 第 5 段让放大图**从原图位置长出来、关闭缩回原位**；否则淡入 0.18s、淡出 0.14s。放大图仍是背景图（每张图 DOM 里只有一个 `<img>`）（第 68 段）。2026-11-28 评审后给弹层补 `role="dialog"` + `aria-label="图片放大：alt"`，读屏打开后能听到图片说明。RSS 里会把这套标记拆掉，只留 `<img>` |
 | 搜索面板 | **原生 `<dialog>` + `showModal()`**：焦点困在面板内、背后页面 inert、Esc 关闭都是原生；`.open` 类仍保留给淡入淡出。输入框 **16px**（防 iOS 聚焦放大）；结果是 **`<a href>`**（⌘/中键新标签、悬停预渲染）；ARIA **combobox + listbox** + `role=status` 播报篇数；输入法组字时不响应方向键 / 回车 |
 | 目录高亮 | 站点层覆盖主题 `toc.html`（只留标记），高亮改在 `toc.js` 用 IntersectionObserver + `scrollend` 校正，滚动中不再每帧测量；点目录走原生锚点（地址栏带 `#`，触发 :target 高亮） |
 | 标题过渡（试行） | 列表 ↔ 文章跨页时标题移动到 h1 位置；新旧两张标题快照在前 0.14s 交叉淡化完、后段只剩新标题在动（防两层字重影），`view-transition-name: post-title` 只在那次跳转期间挂上（第 67 段 + `motion.js` 第 4 段 + `custom_head.html` 内联 pagereveal） |
@@ -72,8 +72,8 @@ description: >
 2026-11-21 新增两个根级页：`/style/`（所有 Markdown 元素的样式样本，`long-form: true`）与 `/map/`（人类可读的站点地图，同时收技术栈、排版、评论与隐私、站史；原 `/colophon/` 当天并入，301 到 `/map/`）。`/about/` 底部新增「写作统计」：文章/周刊数、累计字数、写作天数，以及过去 365 天的发布热力图（`layouts/shortcodes/writing-stats.html` + `custom.css` 第 51 段，纯构建期生成，无 JS）。2026-11-21 当天改版：统计条改成「小标签在上、大数字带单位」，四列之间用发丝线分隔；热力图加月份刻度与范围/有发布天数，配色改成 `--hl-*` 强调色混合（`color-mix`），注脚用虚线分隔；窄屏 2×2 统计 + 月份与格子一起横向滚动。
 
 2026-11-21 同日并入 Bear Neo 升级包（**按用户要求完全采用，不再做令牌映射**）：
-右上角搜索按钮（单个放大镜图标）与深浅色图标按钮，全站 `⌘K` / `/` 命令面板，
-归档页「共 N 篇，随机阅读一篇」，文章列表一句话导语（**周刊列表不显示**）与
+右上角搜索按钮（「搜索 /」文字 + 键位）与深浅色图标按钮，全站 `⌘K` / `/` 命令面板，
+归档页「共 N 篇，随机阅读一篇」，文章列表一句话导语（**周刊与分类 / 标签词条页不显示**）与
 日期行的「发布于 / 更新于」灰字（不强调，与 byline 同级）。首页绿点 Now 与关于页「关于本机」卡片当天**先加后删**，
 按用户要求不再出现在页面上（短代码文件已删除）。
 配色、圆角、阴影全部换成升级包的 `--hl-*`（见上表），站点旧令牌在
@@ -319,9 +319,9 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
 | `--font-size-primary` | `17px` | 正文（2026-11-27 由 18px 收到 17px，第 39 段） |
 | `--font-size-secondary` | `0.8em` | 页脚 / 图片说明 |
 | `time` | `15px` | 硬编码，不走令牌 |
-| 副标题 `.dek` | `0.9em`（≈15.3px，比正文小） | 标题下的灰色副标题，三级灰（第 39 段） |
+| 副标题 `.dek` | `0.9em`（≈15.3px，比正文小），行高 1.8 | 标题下的灰色副标题，三级灰；开头「摘要：」用 `<strong>` 加重、颜色跟随正文灰（第 39 段） |
 | 日期行 `.byline` | `15px`，三级灰；一行 flex + gap（日期、更新、阅读时长） | 标题下的 log line（第 39 段；2026-11-21 去掉中点串，2026-11-27 去掉字数） |
-| 目录面板 | 折叠 36px 宽 / 展开按内容 `max-content`（上限 280px），14px 字、24px 行距；横线两态同一 x（距视口右 10px） | 折叠指示器 + 悬停扁平列表（第 40 段） |
+| 目录面板 | 常显 200px 侧栏：左侧 1px 竖线 + 9px 空心圆节点，标签始终可见；当前节圆点亮（链接蓝描边 + 4px 光晕 + 3px 内点），文字链接蓝；贴在正文列右侧 16px | 竖线 + 空心圆时间线（第 40 段；2026-11-28 按用户要求改版） |
 | 圆角 | 图片 / 行内代码 `4px`；卡片 / 按钮 `8px`；代码块 / 引用框 / 大浮层 `12px`；胶囊 `999px` | 2026-11-27 按 sspai 收成四档 |
 | 移动端字阶 | ≤480px：正文 16px、段距 28px、h1 32 / h2 26 / h3 22 | 第 38-m 段；比 sspai 的 15px 略大 |
 | 断点 | `800px` | 主题原生那一档（minipic / image-zoom / TOC 整块隐藏） |
@@ -338,7 +338,8 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
   （搜索面板 / 脚注弹层 / 提示条用 `--hl-shadow`，图片放大遮罩仍是
   `0 8px 32px rgba(0,0,0,.3)`）。
 - **`hr` 是虚线**：`hr { border: 0; border-top: 1px dashed }`。
-  首页「Hi! 简介」和「Recent Posts:」之间那条分隔就是它，**不用加类名**。
+  首页「题记 + 简介」和「最近更新」之间那条分隔就是它，**不用加类名**；
+  首页这一条的下边距单独给到 2rem（`custom.css` 第 33 段），让「最近更新」上下一致。
 - **长文页引用框**：`content.long-form blockquote` —— 3px
   `--link-color` 左线、浅蓝底（亮 `#eef4fd` / 深 `#1a2230`）、左上角
   2em 低饱和 `“`（opacity .3）、右侧圆角 12px。只挂 `posts` + `weekly`
@@ -371,27 +372,36 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
 
 ```html
 <header>
-  <a href="/" class="title"><h1>胡拉图说</h1></a>
-  <nav>…</nav>
+  <a href="/" class="title" aria-current="page"><p class="title">胡拉图说</p></a>
+  <nav aria-label="主导航">…</nav>
 </header>
 ```
 
-- **没有头像、没有 logo 图、没有图标按钮**。全站唯一的 `<h1>` 就是这里的站名 ——
-  列表页（`/archive/`、`/weekly/`）**没有页面级 h1**，这是上游的设计（Bear Blog 同款）。
+- **站名与导航同一行**（≥481px）：`header` 是 `display:flex; flex-wrap:wrap; align-items:baseline`
+  （`custom.css` 第 00f 段），站名在左、**导航紧随其后**（不靠右）。导航内部
+  `align-items: center`，搜索 / 深浅色胶囊高 **20px**，等于 17px 导航字体的实际文字盒高度，
+  与 6 项链接的文字上下沿对齐（链接行盒 25.5px 多出的 5.5px 是行距留白，不算进按钮）。
+  ≤480px 退回 block：站名一行、导航一行 —— 390px 内容宽 350px，
+  标题 + 6 项 + 两个图标按钮放不下。
+- **站名是回首页的入口**：导航里不再有「首页」项，`hugo.toml` 的 `[[menu.main]]` 只剩 6 项。
+  首页时站名挂 `aria-current="page"` 变**链接蓝**，其余页面是主文字色（第 00c 段）。
+- 站名 **22px / 700**（16px 导航的 1.375 倍）：比导航项大、字重更重，但不再用文章 h1 的档位。
+  它仍是 `<p class="title">`，不是 `<h1>` —— 文章页唯一的 h1 是文章标题。
+- **没有头像、没有 logo 图、没有图标按钮**。列表页（`/archive/`、`/weekly/`）**没有页面级 h1**，
+  这是上游的设计（Bear Blog 同款）。
 - 页头**不吸顶**（`position` 默认 static）。
 
 ### 导航
 
-**7 项，全部由 `hugo.toml` 的 `[[menu.main]]` 驱动**，模板里一个链接都不写死：
+**6 项，全部由 `hugo.toml` 的 `[[menu.main]]` 驱动**，模板里一个链接都不写死：
 
 | 标签 | 落点 | 页面标题 |
 | --- | --- | --- |
-| `首页` | `/` | 首页 |
 | `关于` | `/about/` | 关于 |
 | `邻居` | `/roll/` | 收藏（**收藏 + 友链合并页**） |
 | `工具` | `/tools/` | 工具 |
 | `周刊` | `/weekly/` | 周刊 |
-| `文章` | `/archive/` | 归档 |
+| `归档` | `/archive/` | 归档 |
 | `订阅` | `/index.xml` | ——**不是页面**，是全站订阅源（2026-10-11 新增，weight 60 排最右） |
 
 ⚠️ `RSS` 那一项与页脚的 `RSS` 指向**同一个** `/index.xml`。
@@ -400,18 +410,24 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
 ✅ **有「当前页高亮」**：`nav.html` 输出 `aria-current="page"`，
 样式在第 00b 段 —— 当前项转**链接色并加一档字重（500）**，**不加下划线**
 （普通项是主文字色无下划线、悬停带下划线）。`RSS` 指向 `/index.xml`、不是页面，
-所以它永远不会被点亮。
+所以它永远不会被点亮。**首页不在导航里**，当前页指示由站名承担（第 00c 段）。
 ⚠️ 当前页**不加下划线**，靠颜色 + 字重两层区分；不要再提到 600 / 700，
 否则会改变导航项宽度和折行位置。
 ⚠️ 当前页悬停时**仍然会出现下划线**（主题的 `a:hover`），刻意不压。
 ⚠️ 判断必须**精确相等** `$.RelPermalink`。写成前缀匹配的话，`Posts`（指向 `/archive/`）
 会把每一篇 `/posts/…` 都点亮 —— 而本站 143 个内容页全在那条路径下。
 
-导航 7 项**全是本站页面**，没有跨站外链；`RSS` 指向 `/index.xml`，不是 `http(s)` 开头，
-不参与 `externalLinksNewTab`（原地打开，与页脚那个 RSS 链接一致）。
+导航除 `RSS` 外**全是本站页面**，没有跨站外链；`RSS` 不参与
+`externalLinksNewTab`（原地打开，与页脚那个 RSS 链接一致）。
 ⚠️ 导航项一多，窄屏就会折行：`nav` 靠站点层 `custom.css` 第 00 段的
 `display: flex; flex-wrap: wrap; column-gap: 8px`（并清掉末项的 `margin-right`）
-保证折行只发生在**项与项之间**。没有这段时 392px 视口会把 `RSS` 拆成 `RS`/`S`。
+保证折行只发生在**项与项之间**。2026-11-28：导航不靠右，紧跟在站名后面；
+`align-items: center` 让 20px 的胶囊按钮与导航文字的实际文字盒对齐
+（按钮高度 = 字体的 ascent + descent，约 20px；不是 25.5px 的行盒）。
+≤480px 折行时 `row-gap: 16px` —— 末项链接的透明命中区向下 4px、下一行按钮向上 12px，
+正好 4 + 12 = 16，否则 360px 下点「订阅」右侧会误开搜索。
+去掉「首页」后，390px 下 6 项链接只占 234px（20–254px），
+工具栏靠右到 370px，一行放得下。
 
 ⚠️ **`/roll/` 是全站唯一的链接页**。**共 13 条**，
 用 `.roll-group` 轻量标签分成「朋友」「组织」两组（不是 `##` 标题，
@@ -439,13 +455,10 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
 **逐条照 yinji.org**：
 
 ```
-## Hi!                       ← content/_index.md 里，h2
-> 总得留下点什么吧。            ← 引用块
+> 总得留下点什么吧。            ← 引用块（2026-11-28 起是首页第一行）
 一名不谈地理…的工科研究生。       ← 段落
 如果觉得我的网站不错，可以选择 [支持] 我。  ← 独立段落（2026-11-27 起没有身份条数字）
-[公众号] / [少数派] / [知乎]    ← 一行链接（Markdown 段落，Goldmark 自动成 <p>）
-/ [即刻]                       四个平台，2026-10-11 换掉了原来的 RSS / 周刊 / 关于 / 花园
-                               ⚠️ 文档里曾写「五个平台」并多列一个「小红书」—— 产物里**只有 4 个**
+[GitHub] / [公众号] / [少数派] / [知乎] / [即刻] / [X] ← 一行平台链接（Markdown 段落）
 <hr>                         ← 虚线，模板输出
 <div class="recent-posts-head-row">
   <h2 class="recent-posts-head">最近更新：</h2>
@@ -455,14 +468,25 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
 <section class="latest-weekly">  ← 最新一期周刊：期号 + summary + 日期 + 订阅 RSS
 ```
 
+- **首页没有开头的「嗨！」h1**（2026-11-28 按用户要求删除）：正文第一行就是题记引用。
+  模板顶部补了一个 **`.sr-only` 的 h1「胡拉图说」**（2026-11-28 评审后加），
+  视觉不占位，但读屏与搜索引擎拿到完整的 h1 → h2 大纲；可见标题仍从「最近更新」的 h2 开始。
+- 首页的 `content/_index.md` 带 `bodyClass: "home"`：`main` 顶部留 24px（`custom.css` 第 33-b 段），
+  否则题记引用（`margin: 0`）会贴住页头。`bodyClass` 也是 `/roll/` 的排版钩子。
+- 「最近更新」那一行上下间距一致：h2 边距清零，上面虚线 `margin-bottom: 2rem`、
+  下面列表 `margin-top: 2rem`，各 32px（`custom.css` 第 33 段）。
 - **文案全在 `content/_index.md`**，模板只负责分隔线、列表、周刊块和精选入口。
 - **首页没有 Now 与代表作区块**（用户要求移除，相关模板与数据已删）。
-- **导航右侧的搜索按钮（单个放大镜）与深浅色图标按钮由 `partials/nav.html` 静态输出**，
-  不在 `[[menu.main]]` 里，事件由 `assets/js/palette.js` 绑定。桌面 1280px 保持一行；390px 时 7 项 + 两个 28px 按钮仍能一行
-  （`header nav` 高 38px）；≤375px 折成两行（高约 66px），工具栏用 `margin-left:auto` 靠右，这是接受的行为 —— 7 个菜单项本来就贴着折行临界。
-  ⚠️ 2026-11-23 试过把按钮挪到站名那一行（页头两行），**用户要求恢复原布局，别再提**。
+- **导航右侧的搜索按钮（「搜索 /」）与深浅色图标按钮由 `partials/nav.html` 静态输出**，
+  不在 `[[menu.main]]` 里，事件由 `assets/js/palette.js` 绑定。≥481px 站名与导航同一行（第 00f 段）；
+  ≤480px 站名一行、导航一行，6 项 + 搜索（≤560px 隐藏 `/` 键位）与深浅色按钮在 390px 仍是一行，工具栏用 `margin-left:auto` 靠右。
+  ⚠️ 2026-11-23 试过把按钮挪到站名那一行（页头两行），用户当时要求恢复；
+  2026-11-28 用户明确要求「导航栏和标题栏放在一行」，现按第 00f 段实现，别再改回上下两行。
   触控命中区用透明 `::after` 撑到约 44px（`custom.css` 第 00e 段），外观不变。
-  搜索按钮是单个放大镜，没有外层边框，也没有可见键位提示；`/` 与 `⌘K` 仍可用，提示只在 `title` / `aria-keyshortcuts` 里。深浅色是 15px 内联 SVG（月亮 / 太阳），尺寸规则在 `custom.css` 第 56 段。
+  搜索按钮是 **1px 边框胶囊**（边框 `--hl-mute`，浅色 4.67:1 / 深色 6.06:1），
+  高 **20px**、与导航文字的实际文字盒一致：文字「搜索」+ `/` 键位；
+  触屏与 ≤560px 隐藏键位、只留「搜索」，保证新页头一行。深浅色是 13px 内联 SVG（月亮 / 太阳），
+  尺寸规则在 `custom.css` 第 56 段。
 - `.hl-section*` / `.hl-project-*` / `.hl-tag-pill` / `.hl-cmd-*` / `.hl-toolbar`
   样式全部在 `assets/css/upgrade.css` 里（升级包原样，不拆到 custom.css）。
   `.hl-project-*` 目前没有调用点（代表作区块未挂载），删掉也不影响构建。
@@ -716,7 +740,8 @@ md 里**不要**再手写 `{#pin-yin}`。
 两页都**没有搜索框**；全站搜索走 `⌘K` / `/` 命令面板。
 
 - `/weekly/` 用站点层 `layouts/_default/list.html`（上游那份的 5 处界面文案英译中 + 删标签墙）。
-  **不显示一句话导语**：`list.html` 只给非 weekly 的 section 传 `desc=true`。
+  **不显示一句话导语**：`list.html` 只给 `Kind == "section"` 且非 weekly 的页传 `desc=true`；
+  分类 / 标签词条页一律不显示摘要（2026-11-28 按用户要求改）。
 - `/archive/` 用 `layouts/_default/archive.html`（**站点层新增**，因为 `/archive/` 是普通内容页
   不是 section，上游没有对应模板）。内容 = `posts` + `weekly` 全部 143 篇，按年分组。
 - **2026-11-21：计数行改成「共 143 篇，随机阅读一篇。」**，随机入口从页脚移到这里。
@@ -761,9 +786,15 @@ md 里**不要**再手写 `{#pin-yin}`。
 - **选中态只有一个**：`.hl-cmd-item:hover` 已删，悬停由 `pointermove` 同步成 `.selected`；方向键与悬停都走 `setSelected()`，不重画列表。
 - **输入法**：`keydown` 在面板打开时先判 `e.isComposing || e.keyCode === 229`，组字期间的方向键 / 回车归输入法。
 - **没搜到**：列表顶部一行灰字提示 + 「归档 / 网站地图 / 随机读一篇」三个去处，不再是死胡同。
-- 占位文字用省略号字符「…」，不是三个点。
-- 底部提示行按平台写 `⌘K` / `Ctrl K`（`#hlCmdHint`）；触屏设备（`hover: none` + `pointer: coarse`）整行隐藏。
+- 占位文字用省略号字符「…」，不是三个点；placeholder 颜色显式用 `--hl-mute`
+  （2026-11-28 评审：浏览器默认灰在浅/深底只有 4.49:1 / 4.07:1，低于 4.5:1）。
+- 底部提示行按平台写 `⌘K` / `Ctrl K`（`#hlCmdHint`）；触屏设备（`hover: none` + `pointer: coarse`）整行隐藏，
+  输入框右侧的 ESC 键帽换成 32px 的「×」关闭按钮（2026-11-28）。
   结果列表 `overscroll-behavior: contain`，滚到底不带动背后页面。
+- **打开面板时锁页面滚动**（2026-11-28 评审）：`<dialog>` 的 `showModal()` 只让背后 inert，
+  滚轮 / 触摸仍会滚正文；`palette.js` 给 `<html>` 加 `hl-cmd-open`，CSS 锁 `overflow: hidden`，关闭时恢复。
+- 结果右侧的命中上下文只截 18 字；完整命中文本写进结果项的 `title`（读屏与悬停都能拿到），
+  避免「章节 · 视频…」这类截断后无法区分。
 
 #### 「分类 / 系列」入口与总览页
 
@@ -804,8 +835,10 @@ md 里**不要**再手写 `{#pin-yin}`。
 
 ### 文章页
 
-- **`<h1>` 标题** + 日期行（`.byline`，15px，三级灰；一行 flex + 间距：日期、更新、阅读时长；**不再显示字数**） + 副标题 `.dek`（0.9em，三级灰） + 正文（周刊末尾的 `.weekly-outro` 里含订阅、留言、来信引导） + **分类 / 标签行** + **文末推荐** + 评论区 + **电脑端右侧目录**（>1200px；≤1200px 用正文顶部折叠目录）。顺序是 2026-11-06 晚调的：之前副标题夹在标题与日期行之间，用户要求日期行紧贴标题下方。
-- ⚠️ **分类入口在文末标签行**（2026-11-27 面包屑移除后）：`.post-taxonomy` 先显示「分类：」+ 分类词条，再接 `#标签`；周刊的分类与栏目名重复，跳过。
+- **`<h1>` 标题** + 日期行（`.byline`，15px，三级灰；一行 flex + 间距：日期、更新、阅读时长；**不再显示字数**） + 副标题 `.dek`（0.9em，三级灰，行高 1.8；开头「摘要：」加粗但同色） + 正文（周刊末尾的 `.weekly-outro` 里含订阅、留言、来信引导） + **分类 / 标签行** + **文末推荐** + 评论区 + **电脑端右侧目录**（>1200px；≤1200px 用正文顶部折叠目录）。顺序是 2026-11-06 晚调的：之前副标题夹在标题与日期行之间，用户要求日期行紧贴标题下方。
+- ⚠️ **分类入口在文末标签行**（2026-11-27 面包屑移除后）：`.post-taxonomy` 先显示 `▸分类词条`，再接 `#标签`；两者都是链接蓝、同一字号，只靠符号区分；周刊的分类与栏目名重复，跳过。
+  2026-11-28 评审后补可访问名：分类链接里加 `.sr-only` 的「分类：」，标签前加 `.sr-only` 的「标签：」——
+  视觉不变，读屏不再听到一串无类别语义的链接。
   ⚠️ 别再单独加一行分类，也别把可见面包屑加回来。
 - **标题行可以整行藏掉**：front matter 写 `hideTitle: true`（站点层 `single.html` 识别）。
   目前用于 `/contact-qq/`、`/contact-wechat/` 这类极简联系页；`/roll/` `/about/`
@@ -942,12 +975,15 @@ md 里**不要**再手写 `{#pin-yin}`。
 
 | 视口 | 目录 | 实现 |
 | --- | --- | --- |
-| **>1200px** | 右侧悬浮目录：平时只见折叠指示线，悬停 / 点按 / Tab 展开扁平列表（无底色、无阴影、无圆角） | `single.html` 末尾 `div.toc` + `partials/toc.html` + `custom.css` 第 40 段 + 显隐脚本 |
+| **>1200px** | 右侧常显目录：竖线 + 空心圆节点 + 标签；当前节圆点亮、文字变蓝（无底色、无阴影、无圆角） | `single.html` 末尾 `div.toc` + `partials/toc.html` + `custom.css` 第 40 段 + 显隐脚本 |
 | **≤1200px** | 正文顶部 `<details class="toc-mobile">` 折叠目录 | `single.html` 中段 + `custom.css` 第 46 段 |
 
 - `$tocEnabled` = `default .Site.Params.toc .Params.toc`；`hugo.toml` 的 `params.toc = true`，`/roll/` `/archive/` `/donate/` 用 front matter `toc: false` 单独关。
-- 桌面目录 `position: fixed`，贴视口右缘 10px；折叠态 36px 宽（只装 24px 指示线），展开按 `max-content`，上限 280px，窄视口再按 `min(280px, (100vw − 680px) / 2 − 22px)` 收窄，不压正文。
-- 展开时指示线**不搬家**，仍钉在同一列（`right: 0`），标签从左侧长出；当前节用链接蓝、横线由 24px 拉长到 32px（实现：32px 横线 `scale: .75 1` ↔ `1`、以右端为原点伸缩，不触发布局），悬停项也拉长到 32px（只变蓝为反馈），其余用三级灰；过渡 0.18s，reduced-motion 下关闭。页面顶部还没有当前节时，首条默认按当前节拉长（`:has` 兜底），否则刚打开文章时整排 24px，看起来像效果丢了。
+- 桌面目录 `position: fixed`，**贴正文列右缘 16px**（`left: calc(50vw + 680px/2 + 16px)`），宽 `min(200px, 可用右边界距)`；标签始终显示，不再需要悬停展开。长目录在 80dvh 内滚动，上下各 12px 渐隐。
+- 竖线在面板左缘 8px；每个条目的空心圆 9px、圆心 8.5px，落在同一条线上。层级只缩进标签（26 / 40 / 54px），圆仍在同一条竖线上。
+- 当前节：圆用链接蓝描边 + 4px 半透明光晕 + 3px 内点；标签转链接蓝并加粗到 600；带 `aria-current="location"`。悬停只变圆环与文字，不改变布局。
+- 手机顶部折叠目录的 `<summary>` 同步显示「目录 · 当前节」（`#tocMobileCurrent`，过长截断，空值时隐藏）。
+- 滚动页面导致当前节变化时，`toc.js` 把当前节滚进面板可视区（只改 `toc.scrollTop`，不滚整页）。
 - 手机折叠目录只给 **h2 ≥ 3** 的页；用原生 `<details>`，零 JS。类名不能用 `.toc-nav`（会抢走主题 `toc.html` 的 `querySelector`，且主题给 `.toc-nav a` 设了透明色）。
 - 目录锚点与正文 id 由 `render-heading` / Goldmark 生成，和目录是否显示无关；`partials/toc-anchors.html` 把主题目录里的 href 换成同一套拼音锚点。
 - 打印时两份目录都隐藏。
@@ -1075,7 +1111,7 @@ md 里**不要**再手写 `{#pin-yin}`。
 
 | 打印时隐藏 | 为什么 |
 | --- | --- |
-| `header` / `footer` | 7 项导航 + 2 行页脚在纸上没有意义 |
+| `header` / `footer` | 站名 + 6 项导航 + 2 行页脚在纸上没有意义 |
 | `div.toc` | 它是 `position: fixed`，**会叠在正文右上** |
 | `.back-top` / `.giscus-wrap` | 固定定位按钮会印在末页角落；评论区默认展开 |
 | `.post-nav` / `.post-series` | 纸上点不了，是导航不是内容 |
@@ -1140,16 +1176,16 @@ CSS 拿不到 location，只能由模板给。
 
 | 文件 | 做什么 | 为什么 / 注意 |
 | --- | --- | --- |
-| `layouts/_default/baseof.html` | ① `.Site.LanguageCode` → `.Site.Language.Locale`；② 补回 robots 分支（调 `noindex.html`）；③ skip-link（`<body>` 后第一个元素）+ `<main id="main" tabindex="-1">` + 长文页的 `.print-url`；④ `<body>` 支持 `bodyClass` front matter（`/roll/` 的专属排版钩子） | ① 前者 Hugo 0.158 起弃用，将来移除会让整站构建失败；② 上游完全没有 robots 输出；③ 无障碍：没有它要按 8 次 Tab 才到正文（WCAG 2.4.1）。⚠️ skip-link 的目标是 `#main`，**不能**复用 `#top`（那是返回顶部的落点）；④ 只输出 class，不改原有 id。⚠️ 页内别再加 `/` 快捷键的 `keydown`：命令面板已全局监听，两处同时监听会一次开两个面板 |
+| `layouts/_default/baseof.html` | ① `.Site.LanguageCode` → `.Site.Language.Locale`；② 补回 robots 分支（调 `noindex.html`）；③ skip-link（`<body>` 后第一个元素）+ `<main id="main" tabindex="-1">` + 长文页的 `.print-url`；④ `<body>` 支持 `bodyClass` front matter（`/roll/` 与首页的排版钩子） | ① 前者 Hugo 0.158 起弃用，将来移除会让整站构建失败；② 上游完全没有 robots 输出；③ 无障碍：没有它要按 8 次 Tab 才到正文（WCAG 2.4.1）。⚠️ skip-link 的目标是 `#main`，**不能**复用 `#top`（那是返回顶部的落点）；④ 只输出 class，不改原有 id。⚠️ 页内别再加 `/` 快捷键的 `keydown`：命令面板已全局监听，两处同时监听会一次开两个面板 |
 | `layouts/_default/single.html` | 去掉 `if eq .Type "blog"` 外层门槛；`hideDate` / `hideTitle` 开关；日期行「发布于 YYYY-MM-DD / 更新于 YYYY-MM-DD」普通灰字；文末三选一（系列坐标带 → 相关文章 → 上一篇/下一篇）；评论区；正文经 `inline-links.html` 加内链 | 上游把标题日期写死给 `blog` 段，其余是站点层新增（见第 4 节「文章页」）。「更新于」只在 `lastmod` 与 `date` **日历日不同**时显示 —— 当天发当天改，两个日期一样，并排是噪音；不做徽章（用户要求不强调）。`enableGitInfo = true` 让 `lastmod` 跟 Git 提交走 |
-| `layouts/_default/list.html` | 5 处界面文案英译中；列表本体改用 `partials/post-list.html`；传 `desc=(ne .Section "weekly")`（`/posts/` 显示一句话导语，`/weekly/` 不显示）；周刊页计数行 + RSS 订阅链接 | 上游文案写死英文、没走 i18n；列表与 `/archive/` 共用一份。周刊不要导语是用户要求。⚠️ 订阅入口是普通文字链接，别加样式 |
+| `layouts/_default/list.html` | 5 处界面文案英译中；列表本体改用 `partials/post-list.html`；传 `desc=(and (eq .Kind "section") (ne .Section "weekly"))`（只有 `/posts/` 显示一句话导语，`/weekly/` 与分类 / 标签词条页都不显示）；周刊页计数行 + RSS 订阅链接 | 上游文案写死英文、没走 i18n；列表与 `/archive/` 共用一份。周刊不要导语是用户要求；分类词条页 2026-11-28 起也不要摘要。⚠️ 订阅入口是普通文字链接，别加样式 |
 | `layouts/_default/rss.xml` | ① `xmlns:content`，顶部**不挂** `<?xml-stylesheet?>`；② 首页 feed **只收文章页**（`Type` ∈ `posts`/`weekly`）；③ 补 `atom:updated` / `category` / 摘要式 `description` / 全文 `content:encoded`，条数上限 `params.RSS.pageLimit`（20）；④ `<image>`（144×144 PNG，走 `params.feedIcon`） | ① 浏览器打开 feed 看到的那一页由 `functions/_middleware.js` 内容协商到 `/feed/`，不用 XSLT（见下面「订阅源」）；② `/about/` `/roll/` `/privacy/` `/donate/` `/archive/` 这些 content 根下的普通页不该进订阅；③ 上游只发全文 `description`，没有「更新于」和分类；④ `<image>` 是订阅端**唯一有明文依据**的图标来源（见 8.6）。⚠️ `<image>` 必须在 `<item>` 之前 |
 | `layouts/index.html` | 首页：简介 + 最新一期周刊块 + 最近更新列表 + 精选入口；简介正文**不包 `<content>`** | 上游首页只有 `{{ .Content }}`；`<content>` 那层为什么不包见第 4 节「首页」。⚠️ 最近更新**只取 posts**，周刊只在周刊块出现。精选入口 2026-11-27 移除、2026-11-28 加回 |
 | `layouts/404.html` | 一级标题 + 「回首页 / 随便看一篇 / 看全部文章」三个出路 | 上游只有 `<h1>404</h1>` + 一行颜文字，没有任何出路。⚠️ 别加回「搜索」按钮：页面上没有搜索输入框了，全站搜索走 `⌘K` / `/` |
 | `layouts/_default/_markup/render-link.html` | `</a>` 后**不留换行**；外链按 `externalLinksNewTab` 开新窗口；指向 `.md` 文件的站内链接换成正式网址（2026-11-24），找不到时报 WARN | 上游末尾多一个换行，链接后紧跟中文标点时被折叠成空格（「花墨 ：点评」）。见下面「`render-link.html` 那个换行」 |
 | `layouts/_default/_markup/render-image.html` | 正文图片：`width` / `height`（读 `data/image-dims.json`）+ 加载前占位色 `--ph`（读 `data/image-colors.json`）+ `srcset` / `sizes`（400/720/1080，走 Cloudflare Image Resizing `/cdn-cgi/image/…`）+ 首图 `fetchpriority="high"`；放大用原生 Popover，放大图是 `--zoom-src` 背景；图注取标题（没写取 alt，都空不输出） | 上游只输出 `src` / `alt`，图片晚到时页面跳动（CLS）。srcset 实测省 47–71%（见 8.5）。⚠️ 必须配第 21 段 `img { height: auto }`，否则图被竖向拉伸；⚠️ 首图不能同时写 `loading="lazy"`；⚠️ 每张图 DOM 里只有一个 `<img>`，放大层别再重复渲染一个 |
-| `layouts/partials/nav.html` | 完全由 `[[menu.main]]` 驱动；当前页 `aria-current="page"`；右侧静态输出搜索按钮（单个放大镜）与深浅色图标按钮（事件在 `palette.js`） | 上游把 `Home` / `Blog` 写死，和 `[menu]` 打架。⚠️ 当前页判断必须**精确相等** `$.RelPermalink`：按前缀会让每篇文章都点亮「文章」（它指向 `/archive/`，文章在 `/posts/…`）。⚠️ 当前项用颜色 + `font-weight: 500` 区分，不加下划线 |
-| `layouts/partials/header.html` | 站名从 `<h1>` 降级成 `<p class="title">`，外观由 `custom.css` 第 00c 段补回 | 上游站名是 h1，文章标题也是 h1 → 每篇文章页两个 h1；现在全站 0 页有两个 h1（2026-11-23 实测）。⚠️ `<p>` 与 `<h1>` 默认样式差四处（color / font-size / font-weight / margin），少补哪条都看不出来但页面会变；验收是改前改后各截一张首页跑 `magick compare -metric AE` = 0 |
+| `layouts/partials/nav.html` | 完全由 `[[menu.main]]` 驱动；当前页 `aria-current="page"`；右侧静态输出搜索按钮（「搜索 /」胶囊）与深浅色图标按钮（事件在 `palette.js`） | 上游把 `Home` / `Blog` 写死，和 `[menu]` 打架。⚠️ 当前页判断必须**精确相等** `$.RelPermalink`：按前缀会让每篇文章都点亮「文章」（它指向 `/archive/`，文章在 `/posts/…`）。⚠️ 当前项用颜色 + `font-weight: 500` 区分，不加下划线 |
+| `layouts/partials/header.html` | 站名从 `<h1>` 降级成 `<p class="title">`，外观由 `custom.css` 第 00c 段补回；站名就是回首页的入口，首页时输出 `aria-current="page"` 变蓝；站名与导航同一行由第 00f 段负责 | 上游站名是 h1，文章标题也是 h1 → 每篇文章页两个 h1；现在全站 0 页有两个 h1（2026-11-23 实测）。⚠️ `<p>` 与 `<h1>` 默认样式差四处（color / font-size / font-weight / margin），少补哪条都看不出来但页面会变；验收是改前改后各截一张首页跑 `magick compare -metric AE` = 0 |
 | `layouts/partials/favicon.html` | 一条 `shortcut icon` 扩成五条（SVG / 512 / 192 / apple-touch / ico）+ `rel="manifest"`，href 一律 `relURL` | 上游只输出 `params.favicon` 一条（本站是 SVG），RSS 阅读器和图标聚合服务基本不吃 SVG，`/favicon.ico` 又不存在 → 订阅端退回字母头像，而站内一切正常、构建 0 警告（见 8.6）。manifest 让安卓「添加到主屏幕」有正确的图标和名字。⚠️ 别改回 `absURL`：镜像域名下会把请求拽回 hulatu.com |
 | `layouts/partials/footer.html` | 两行：第一行订阅 / 问候 / 隐私 / 开往 / 虫洞 / 地图，第二行制作署名、版权与授权；「问候」走 `partials/hello.html` | 上游版权和 Sitemap 挤一行、配置不出来。⚠️ 页脚不放随机入口和搜索入口（用户要求，见第 4 节「页脚」）；开往 / 虫洞只放页脚（官方要求的位置） |
 | `layouts/partials/seo_tags.html` | 整份覆盖：① 删 `<meta name="keywords">` 与 `<meta name="title">`；② 删整块微数据（`itemscope` / `itemprop`）；③ 补 `og:image:width` / `height`；④ 按页型输出 JSON-LD，BlogPosting 带 `inLanguage` / `articleSection` / `keywords` | 上游是旧写法（见 8.8）。现在每页都有 `ld+json`，`keywords` / `itemprop` / `pubdate` 全站为 0。⚠️ JSON-LD 只放短值；分类 / 标签为空时用 `merge` 条件追加，**不能塞空串**（富媒体测试会报「字段为空」） |
@@ -1188,7 +1224,7 @@ CSS 拿不到 location，只能由模板给。
 
 | 文件 | 做什么 | 为什么 / 注意 |
 | --- | --- | --- |
-| `layouts/partials/post-list.html` | 按年分组 + `orphan-safe` 标题的列表本体；可选 `desc` 参数，在标题链接内追加 `.hl-post-desc`；年份是 `<li class="year-heading"><h2>` | `/posts/`、`/weekly/`、`/archive/` 三处共用。⚠️ 导语必须放在 `<a>` 内部（`li` 是 flex，外置会多一个 flex 子项）；⚠️ `<ul>` 的直接子元素只能是 `<li>`，裸放 `<h2>` 会被 axe 判 serious |
+| `layouts/partials/post-list.html` | 按年分组 + `orphan-safe` 标题的列表本体；可选 `desc` 参数，在标题链接内追加 `.hl-post-desc`；年份是 `<li class="year-heading"><h2>` | `/posts/`、`/weekly/`、`/archive/`、词条页共用；只有 `/posts/` 传 `desc=true`，周刊 / 分类 / 标签 / 归档都不显示摘要。⚠️ 导语必须放在 `<a>` 内部（`li` 是 flex，外置会多一个 flex 子项）；⚠️ `<ul>` 的直接子元素只能是 `<li>`，裸放 `<h2>` 会被 axe 判 serious |
 | `layouts/partials/feed-view.html` | 订阅源的浏览器视图：标题 + 简介 + 订阅地址 + 条目（日期 / 标题 / 摘要） | ⚠️ 页面集合口径必须与 `rss.xml` 逐字一致（`site` = Type ∈ posts/weekly；`weekly` = 周刊 section 的 `.RegularPages`）：不一致就是「网页比订阅少一篇」，而且构建 0 警告 |
 | `layouts/partials/breadcrumbs.html` | 只输出 `BreadcrumbList` JSON-LD（可见面包屑 2026-11-27 移除） | 只给有层级的文章页挂；分类入口在文末标签行（见第 4 节「面包屑 / 文章层级」） |
 | `layouts/partials/og-image.html` | 分享图的**唯一**取值处：长文页按 `.Slug` 找 `images/og/<slug>.png`，取不到回落 `site.Params.images` 第一张；返回绝对 URL | `og:image` / `twitter:image` / JSON-LD `image` 三处都调它，免得三份逻辑各自漂移。⚠️ 调用方别再套 `absURL`。见 8.8 |
@@ -1362,7 +1398,7 @@ Firefox / Safari 目前仍支持 XSLT，但**这套方案已经不需要任何�
 - 别引入 `--space-*` / `--radius-*` / `--shadow-*` / `--font-serif` / `--font-meta` —— 这些令牌**不存在**了。升级包的 `--hl-shadow` 只属于 `.hl-*` 组件。
 - **别在 `theme.css` / `custom.css` 里再写 `@media (prefers-color-scheme: …)`** —— 深色一律用 `[data-theme="dark"]`，否则手动切换会半明半暗。
 - **别把 `.hl-*` 样式拆进 `custom.css`** —— 升级包要能整段替换；拆散之后下次升级无法对照。
-- 别给列表页加页面级 `<h1>`（上游没有；文章页的 h1 是文章标题，非文章页 0 个 h1）。想加也行，但要一次改两处模板并登记。
+- 别给列表页加可见的页面级 `<h1>`（上游没有；文章页的 h1 是文章标题）。首页的 `.sr-only` h1 是 2026-11-28 评审后补的，列表页 / 词条页仍保持 0 个 h1；要加也得一次改模板并登记。
 - 别把链接拆成两页（`/roll/` 收藏 + `/links/` 友链）—— 2026-10-11 已合并成一页，
   拆开就是「两份清单互不重叠」那套说法，用户已经否掉了。
 - 别把 `&copy;` 写进 `hugo.toml` 的 `copyright`，会被转义成字面量。
@@ -1376,7 +1412,7 @@ Firefox / Safari 目前仍支持 XSLT，但**这套方案已经不需要任何�
 
 ## 7. 已知缺口
 
-1. **非文章页大多没有页面级 `<h1>`**：页头站名是 `<p class="title">`，文章页唯一 h1 = 文章标题；首页、列表页、词条页是 0 个 h1。这是有意接受的上游行为。`/about/` `/roll/` 有可见 h1；`hideTitle: true` 的极简页仍输出 `.sr-only` h1。
+1. **非文章页大多没有页面级 `<h1>`**：页头站名是 `<p class="title">`，文章页唯一 h1 = 文章标题；首页现在有一个 `.sr-only` h1（2026-11-28 评审后补），列表页、词条页仍是 0 个 h1。这是有意接受的上游行为。`/about/` `/roll/` 有可见 h1；`hideTitle: true` 的极简页仍输出 `.sr-only` h1。
 2. **`scripts/sync-lastmod.py`**：`lastmod` 喂 RSS / sitemap，以及文章页日期行的「更新于」（`lastmod` 晚于 `date` 且日历日不同才显示）。
 
 ---

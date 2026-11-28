@@ -19,6 +19,8 @@
   {{- end }}
   {{- end }}
 
-  {{ partial "post-list.html" (dict "pages" .Pages "empty" "No posts yet" "desc" (ne .Section "weekly")) }}
+  {{- /* 导语只给栏目页（/posts/）；周刊与分类 / 标签词条页都不显示。
+         词条页一律 desc=false，避免以后给分类写 description 时又冒出来。 */ -}}
+  {{ partial "post-list.html" (dict "pages" .Pages "empty" "No posts yet" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
 </content>
 {{ end }}

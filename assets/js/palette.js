@@ -265,8 +265,8 @@
        图标 HTML 与 nav.html 保持一致，改图标时两处同步。
        CSS 第 59 段按 data-theme 决定显示哪个，这里无需判断 theme。 */
     bar.innerHTML =
-      '<button type="button" class="hl-ctrl-btn" id="hlOpenCmdBtn" aria-label="站内搜索" title="站内搜索（/ 或 ⌘K）" aria-keyshortcuts="Meta+K Control+K /"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button>' +
-      '<button type="button" class="hl-ctrl-btn" id="hlThemeBtn" aria-label="切换深浅色模式" title="切换深浅色模式"><span id="hlThemeIcon"><svg class="hl-theme-svg hl-i-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="hl-theme-svg hl-i-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></button>';
+      '<button type="button" class="hl-ctrl-btn" id="hlOpenCmdBtn" aria-label="站内搜索">搜索 <span class="hl-kbd">/</span></button>' +
+      '<button type="button" class="hl-ctrl-btn" id="hlThemeBtn" aria-label="切换深浅色模式"><span id="hlThemeIcon"><svg class="hl-theme-svg hl-i-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="hl-theme-svg hl-i-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></button>';
     nav.appendChild(bar);
   }
   var openCmdBtn = document.getElementById('hlOpenCmdBtn');
@@ -384,6 +384,9 @@
         label: p.title,
         labelHtml: m.score === 4 ? markHit(p.title, q) : esc(p.title),
         metaHtml: metaHtml,
+        /* 右侧只截 18 字，完整命中文本放进 title（读屏也可读），
+           相似文章之间才有足够判别信息。 */
+        fullMeta: m.hit ? m.hitKind + ' · ' + m.hit : (p.date || p.section),
         url: p.url
       };
     });
@@ -456,6 +459,7 @@
       el.setAttribute('role', 'option');
       el.setAttribute('aria-selected', 'false');
       el.tabIndex = -1;
+      if (item.fullMeta) el.title = item.label + ' — ' + item.fullMeta;
       el.innerHTML = '<span>' + (item.labelHtml || esc(item.label)) + '</span><span class="hl-tag-pill">' + (item.metaHtml || esc(item.meta)) + '</span>';
       el.addEventListener('click', function (e) {
         if (item.url) {
@@ -544,8 +548,19 @@
      和 :not(.open) 的点击穿透都挂在它上面。不支持 showModal 的旧浏览器只靠这个类显示。 */
   var hasModal = typeof overlay.showModal === 'function';
 
+  /* 对话框打开时锁住页面滚动。showModal() 只让背后 inert，
+     滚轮 / 触摸仍会滚正文；用 class 锁 <html>/<body>，关闭时恢复。
+     本站滚动条已全局隐藏，不需要补偿 scrollbar 宽度。 */
+  function lockPageScroll() {
+    document.documentElement.classList.add('hl-cmd-open');
+  }
+  function unlockPageScroll() {
+    document.documentElement.classList.remove('hl-cmd-open');
+  }
+
   function openCmd() {
     overlay.classList.add('open');
+    lockPageScroll();
     if (hasModal && !overlay.open) overlay.showModal();
     input.value = '';
     selectedIdx = 0;
@@ -556,14 +571,21 @@
 
   function closeCmd() {
     overlay.classList.remove('open');
+    unlockPageScroll();
     if (hasModal && overlay.open) overlay.close();
     resetA11y();
   }
 
   /* Esc 由 <dialog> 原生处理（不走下面的 keydown），这里把 .open 类同步掉。 */
-  overlay.addEventListener('close', function () { overlay.classList.remove('open'); resetA11y(); });
+  overlay.addEventListener('close', function () {
+    overlay.classList.remove('open');
+    unlockPageScroll();
+    resetA11y();
+  });
 
   overlay.addEventListener('click', function (e) { if (e.target === overlay) closeCmd(); });
+  var closeBtn = document.getElementById('hlCmdClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeCmd);
   input.addEventListener('input', function () { selectedIdx = 0; loadIndex().then(renderCmd); });
 
   document.addEventListener('keydown', function (e) {

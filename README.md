@@ -57,11 +57,11 @@
 | 📡 **订阅** | RSS 2.0 全文输出 |
 | 🏗 **形态** | **单站单仓库** —— 2026-10-12 起原先四个子站全部下线，内容并回主站 |
 
-**站点结构**（导航 7 项完全由 `hugo.toml` 的 `[[menu.main]]` 驱动，模板里不写死任何链接）：
+**站点结构**（导航 6 项完全由 `hugo.toml` 的 `[[menu.main]]` 驱动，模板里不写死任何链接；「首页」由页头站名承担）：
 
 | 路径 | 页面 | 说明 |
 | --- | --- | --- |
-| `/` | 首页 | 招呼 + 题记 + 简介 + 支持链接 + 平台入口 + 最近 5 篇 |
+| `/` | 首页 | 题记 + 简介 + 支持链接 + 平台入口 + 最近 5 篇 |
 | `/archive/` | 文章 | 共 N 篇 + 随机读一篇 + 分类 / 系列入口 + 年份分组（顶部搜索已删除，全站搜索走 ⌘K） |
 | `/weekly/` | 周刊 | 独立栏目，单独的 RSS |
 | `/series/` | 系列 | 跨文章的系列总览 |
@@ -123,7 +123,7 @@ hugo server -D          # -D 连草稿一起显示，改文件自动刷新
 Blog/
 ├── hugo.toml                 # 站点配置：导航 / 参数 / permalinks / 高亮 / 版本约束
 ├── content/
-│   ├── _index.md             # 首页文案（招呼、题记、简介、平台入口）
+│   ├── _index.md             # 首页文案（题记、简介、平台入口；bodyClass: home）
 │   ├── posts/                # 文章
 │   ├── weekly/               # 周刊（单独开了 RSS 输出）
 │   ├── feed/                 # 订阅源「浏览器视图」的两个壳
@@ -167,7 +167,7 @@ Blog/
 | 👤 | 关于页 | `content/about.md`（纯 Markdown，**没有头像**） |
 | 🎨 | **颜色 / 字体 / 宽度 / 圆角** | `themes/hugo-bearneo/layouts/partials/style.html` 的 `:root`（改上游，改完在 DESIGN.md 第 5 节登记） |
 | 📝 | 正文排版（标题间距 / 中文字体） | `assets/css/custom.css` 第 02 段 |
-| 🍞 | 文末分类 / 标签行 | `_default/single.html` + `custom.css` 第 13 段（面包屑已移除，只保留 BreadcrumbList JSON-LD） |
+| 🍞 | 文末分类 / 标签行 | `_default/single.html` + `custom.css` 第 13 段（分类用 `▸` 前缀、与 `#标签` 同色；面包屑已移除，只保留 BreadcrumbList JSON-LD） |
 | 👁 | 独立页是否显示标题 | front matter 的 `hideTitle: true`（仅联系页开着；`/roll/` `/about/` 已恢复标题） |
 | 📚 | 文末推荐（系列 / 相关文章 / 上一篇下一篇，三选一只显示一块） | `_default/single.html` + `custom.css` 第 09 / 10 段 |
 | 🗂 | 「系列」入口 / 总览页 | 入口 `_default/archive.html`；总览页 `_default/series.html` + `content/series.md` |
@@ -201,7 +201,7 @@ hugo new content/posts/文章名.md      # 同效，建完也会自动打开
 | `slug` | 决定 URL 最后一段 |
 | `series` | **在用**：文章页「系列坐标带」+ `/archive/` 入口 + `/series/` 总览都读它（一篇只能属于一个系列） |
 | `tags` | 分类 / 标签行 + 归档页标签云 |
-| `categories` | 文末分类行（「分类：」前缀）+ `/categories/<词>/` 词条页。周刊也写 `["周刊"]`（词条页要用），只是文末分类行对周刊跳过（分类名与栏目名重复） |
+| `categories` | 文末分类行（`▸` 前缀，与 `#标签` 同色）+ `/categories/<词>/` 词条页。周刊也写 `["周刊"]`（词条页要用），只是文末分类行对周刊跳过（分类名与栏目名重复） |
 
 **提示框**：引用块第一行写 `[!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`，类型后面可以跟自定义标题（`> [!WARNING] 先看这里`）。不写就是普通引用。样例见 `/style/`。
 
@@ -276,7 +276,7 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 产出 HTML | 408 个 |
 | sitemap | 164 条 |
-| 文章页 HTML | 中位数 25.2 KB，gzip 9.4 KB |
+| 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
 <!-- status:end -->
 
 - 每页都有 JSON-LD（首页 `WebSite` / 文章页 `BlogPosting` / 独立页与 404 `WebPage` /
