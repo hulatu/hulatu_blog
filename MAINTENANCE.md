@@ -27,7 +27,7 @@
 | 产出 HTML | 408 个 |
 | sitemap | 164 条 |
 | 标签词条页 | 235 个（`noindex`） |
-| CSS | `/css/main.min.*.css` 76.3 KB，gzip 15.6 KB |
+| CSS | `/css/main.min.*.css` 76.4 KB，gzip 15.6 KB |
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
 | 搜索索引 | `/index.json` 141.7 KB，gzip 62.4 KB |
 | 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
