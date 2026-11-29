@@ -23,6 +23,7 @@
 | 站点层 | `layouts/` 55 个文件 + `assets/js/` 8 个 + `assets/css/` 3 个 |
 | 主题副本 | `themes/hugo-bearneo/` 27 个文件 |
 | 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
+| 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 301 | `static/_redirects` 17 条 |
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
@@ -31,7 +32,7 @@
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
 | 搜索索引 | `/index.json` 143.4 KB，gzip 63.1 KB |
 | 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
-| 首页 HTML | 11.6 KB，gzip 4.8 KB |
+| 首页 HTML | 11.5 KB，gzip 4.7 KB |
 <!-- status:end -->
 
 | 项 | 值 |

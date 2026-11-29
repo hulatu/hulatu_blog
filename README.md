@@ -163,7 +163,7 @@ Blog/
 | 🔢 | 首页列几篇 | `hugo.toml` 的 `homeRecentCount`（当前 5，设 0 不显示） |
 | 📐 | 首页列表的对齐 | `assets/css/custom.css` 第 04 段（`padding-left: 0` 保证与标题左对齐） |
 | 💰 | 支持页 / 换赞赏码 | `content/donate.md` + `custom.css` 第 08 段。⚠️ 换码后去 Cloudflare Purge `/images/donate/*` |
-| 🔗 | 链接页（朋友 / 聚合站 / 点评） | `content/roll.md` —— 全站唯一的链接页，一条平铺 13 项，格式 `名称：一句话点评` |
+| 🔗 | 链接页（朋友 / 聚合站 / 点评） | `content/roll.md` —— 全站唯一的链接页，一条平铺，格式 `名称：一句话点评`（条数见[站点现状](#-站点现状)） |
 | 👤 | 关于页 | `content/about.md`（纯 Markdown，**没有头像**） |
 | 🎨 | **颜色 / 字体 / 宽度 / 圆角** | `themes/hugo-bearneo/layouts/partials/style.html` 的 `:root`（改上游，改完在 DESIGN.md 第 5 节登记） |
 | 📝 | 正文排版（标题间距 / 中文字体） | `assets/css/custom.css` 第 02 段 |
@@ -274,6 +274,7 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 | 内容 | 文章 **113** 篇 + 周刊 **32** 期 = **145** 个内容页（另有 2 个 section index，共 147 个 Markdown）；草稿 0 篇 |
 | 分类 | 8 个：思考 40 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
+| 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
 | 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |

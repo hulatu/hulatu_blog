@@ -97,6 +97,10 @@ def source_stats() -> dict:
         line for line in (ROOT / "static/_redirects").read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ] if (ROOT / "static/_redirects").is_file() else []
+    roll = ROOT / "content/roll.md"
+    roll_links = sum(
+        1 for line in roll.read_text(encoding="utf-8").splitlines() if line.startswith("- [")
+    ) if roll.is_file() else 0
     return {
         "posts": len(posts), "weekly": len(weekly), "drafts": drafts,
         "markdown": len(posts) + len(weekly) + len(sections),
@@ -110,6 +114,7 @@ def source_stats() -> dict:
         "scripts": len([p for p in files("scripts", "*") if p.parent == ROOT / "scripts"]),
         "workflows": len(files(".github/workflows", "*.yml")),
         "redirects": len(redirects),
+        "roll_links": roll_links,
     }
 
 
@@ -154,6 +159,7 @@ def rows_maintenance(s: dict, b: dict | None) -> list[tuple[str, str]]:
         ("站点层", f"`layouts/` {s['layouts']} 个文件 + `assets/js/` {s['js']} 个 + `assets/css/` {s['css']} 个"),
         ("主题副本", f"`themes/hugo-bearneo/` {s['theme']} 个文件"),
         ("脚本", f"`scripts/` {s['scripts']} 个；GitHub Actions {s['workflows']} 个"),
+        ("链接页", f"`content/roll.md` **{s['roll_links']}** 项（朋友 + 聚合站）"),
         ("301", f"`static/_redirects` {s['redirects']} 条"),
     ]
     if b:
@@ -213,7 +219,7 @@ def main() -> int:
 
     note_m = ("源码统计每次重算；构建统计取自上一次干净构建（`./deploy.sh`）的 `public/`。"
               "这里之外出现的数字都是带日期的历史记录。")
-    rows_r = [r for r in rows_maintenance(s, b) if r[0] in ("内容", "分类", "系列", "产出 HTML", "sitemap", "文章页 HTML")]
+    rows_r = [r for r in rows_maintenance(s, b) if r[0] in ("内容", "分类", "系列", "链接页", "产出 HTML", "sitemap", "文章页 HTML")]
     note_r = "完整统计见 [MAINTENANCE.md 第 0 节](MAINTENANCE.md)。"
 
     targets = {
