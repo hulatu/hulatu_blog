@@ -188,7 +188,7 @@ hit-target: "无硬性下限"      # 上游没有 44px 触控区约定；站点�
 | 改 `/roll/` 两组之间的分组标签 | `content/roll.md` 里的 `<p class="roll-group">朋友</p>` / `<p class="roll-group">组织</p>`，样式在 `custom.css` 第 49 段；⚠️ 别改成 `##` 标题（会进目录、破坏平铺） |
 | 改代码块配色 | `custom.css` 第 12 段（浅/深两套）。⚠️ 前提是 `hugo.toml` 的 `[markup.highlight] noClasses = false`，改回 true 会让代码块变成看不见 |
 | 改「系列」入口 / 总览页 | 入口：`layouts/_default/archive.html` + `custom.css` 第 09 段；总览页：`layouts/_default/series.html` + `content/series.md` + 第 09b 段 |
-| 改链接页（朋友 / 聚合站 / 点评） | `content/roll.md` —— **全站唯一的链接页**，一条平铺 13 项（前 3 朋友、后 10 聚合站，无小标题） |
+| 改链接页（朋友 / 聚合站 / 点评） | `content/roll.md` —— **全站唯一的链接页**，一条平铺，前几项是朋友、后面是聚合站，无小标题；条数见 README「站点现状」自动区块 |
 | 改导航 | `hugo.toml` 的 `[[menu.main]]`，**不用碰模板** |
 | 改页脚 | `layouts/partials/footer.html` + `hugo.toml` 的 `[params] copyright` / `licenseName` / `licenseURL`；「打个招呼」浮层另见 `partials/hello.html` / `assets/js/hello.js` / `custom.css` 第 48 段；正文里的「写信」通过 `shortcodes/mail-link.html` 复用同一套浮层 |
 | 改评论区 | `layouts/partials/giscus.html` + `assets/js/giscus.js` + `custom.css` 第 07 段 |

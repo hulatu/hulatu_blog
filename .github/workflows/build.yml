@@ -43,6 +43,11 @@ jobs:
             exit 1
           }
 
+      - name: 检查文档统计是否过期
+        # 篇数 / 周刊数 / 链接页条数等只在 README 与 MAINTENANCE 的自动区块里出现。
+        # 放在构建前：此时没有 public/，脚本只校验源码统计，不会因构建体积的小数点波动误报。
+        run: python3 scripts/sync-status.py --check
+
       - name: 构建主站
         run: hugo --minify --gc --destination public
 
