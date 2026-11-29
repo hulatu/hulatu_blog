@@ -24,14 +24,14 @@
 | 主题副本 | `themes/hugo-bearneo/` 27 个文件 |
 | 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
 | 301 | `static/_redirects` 17 条 |
-| 产出 HTML | 408 个 |
-| sitemap | 164 条 |
-| 标签词条页 | 235 个（`noindex`） |
+| 产出 HTML | 413 个 |
+| sitemap | 165 条 |
+| 标签词条页 | 239 个（`noindex`） |
 | CSS | `/css/main.min.*.css` 76.4 KB，gzip 15.6 KB |
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
-| 搜索索引 | `/index.json` 141.7 KB，gzip 62.4 KB |
+| 搜索索引 | `/index.json` 143.4 KB，gzip 63.1 KB |
 | 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
-| 首页 HTML | 11.5 KB，gzip 4.7 KB |
+| 首页 HTML | 11.6 KB，gzip 4.8 KB |
 <!-- status:end -->
 
 | 项 | 值 |
