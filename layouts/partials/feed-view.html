@@ -30,7 +30,12 @@
 {{- if ge $limit 1 -}}{{- $items = $items | first $limit -}}{{- end -}}
 {{- $mainFeed := printf "%sindex.xml" site.BaseURL -}}
 {{- $weeklyFeed := printf "%sweekly/index.xml" site.BaseURL -}}
-<h1>{{ if $isWeekly }}周刊订阅{{ else }}订阅{{ end }}</h1>
+<h1>{{ if $isWeekly }}{{ site.Params.weeklyName | default "发条周刊" }}订阅{{ else }}订阅{{ end }}</h1>
+{{- if $isWeekly }}
+{{- with site.Params.weeklySlogan }}
+<p class="feed-view-slogan">{{ partial "weekly-slogan.html" . }}</p>
+{{- end }}
+{{- end }}
 <content>
   <p>{{ site.Params.description }}</p>
   <p>把下面这个地址加进你的 RSS 阅读器，新文章发布时就会收到更新。这一页是它在浏览器里打开的样子。</p>

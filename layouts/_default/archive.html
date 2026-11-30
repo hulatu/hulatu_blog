@@ -5,9 +5,14 @@
        ⚠️ 别改成 section（content/archive/_index.md）：section 的 .Pages 是空数组。
        ⚠️ 页面必须有 h1（站名不是 h1）。 */ -}}
 {{ define "main" }}
-{{- $posts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
+{{- /* 列表只收 posts；周刊不混进归档（2026-11-30 用户要求，避免时间线太乱）。
+       `$all` 仍保留 posts + weekly，只给分类 / 系列入口的计数用，
+       让入口数字与各自的落点页一致。 */ -}}
+{{- $all := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
+{{- $posts := (where site.RegularPages "Type" "posts").ByDate.Reverse -}}
 <content>
   <h1>{{ .Title }}</h1>
+  <p class="archive-note">周刊文章不在本页展示，前往 <a href="{{ "weekly/" | relURL }}">周刊页面</a> 浏览。</p>
   {{ if .Site.Params.showPostCount }}
   {{- /* 2026-11-21：随机入口放在计数行（升级包页脚按钮已移除）。
          归档页搜索框 2026-11-21 晚已彻底删除（partial、调用点、postSearch 参数、
@@ -17,10 +22,11 @@
   <p><span id="post-count">共 {{ len $posts }} 篇</span>，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>
   {{ end }}
 
-  {{- /* 系列计数：入口只显示「几组 · 几篇」，具体篇目在 /series/。 */ -}}
+  {{- /* 系列计数：入口只显示「几组 · 几篇」，具体篇目在 /series/。
+         计数用 $all（含周刊），与 /series/ 的口径一致。 */ -}}
   {{- $seriesNames := slice -}}
   {{- $seriesTotal := 0 -}}
-  {{- range $posts -}}
+  {{- range $all -}}
     {{- with .Params.series -}}
       {{- $seriesNames = $seriesNames | append . -}}
       {{- $seriesTotal = add $seriesTotal 1 -}}
@@ -30,14 +36,14 @@
 
   {{- /* 分类 / 系列入口。
          2026-11-21 晚：在「系列」旁边补上「分类」入口 —— 分类词条页一直存在，
-         但此前没有任何站内入口。 */ -}}
+         但此前没有任何站内入口。分类计数用 $all，与 /categories/ 的口径一致。 */ -}}
   {{- $categoryCount := len .Site.Taxonomies.categories -}}
   {{- if or $categoryCount $seriesNames }}
   <p class="archive-browse">
     {{- if $categoryCount }}
     <a class="series-entry" href="{{ "categories/" | relURL }}">
       <span class="series-entry-label">分类</span>
-      <span class="series-entry-meta">{{ $categoryCount }} 类 · {{ len $posts }} 篇</span>
+      <span class="series-entry-meta">{{ $categoryCount }} 类 · {{ len $all }} 篇</span>
     </a>
     {{- end }}
     {{- if $seriesNames }}
