@@ -1,0 +1,9 @@
+{{- /* 周刊标语渲染：在分号处留换行机会，前后两半各自 nowrap。
+       窄屏只会在「；」后换行，不会把「一周一圈」「一直走」从中间拆开。
+       用法：{{ partial "weekly-slogan.html" site.Params.weeklySlogan }} */ -}}
+{{- $parts := split . "；" -}}
+{{- $items := slice -}}
+{{- range $parts -}}
+  {{- $items = $items | append (printf `<span class="nowrap">%s</span>` (htmlEscape .)) -}}
+{{- end -}}
+{{- delimit $items "；<wbr>" | safeHTML -}}

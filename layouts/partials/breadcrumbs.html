@@ -1,7 +1,7 @@
 {{- /* 文章层级结构化数据（BreadcrumbList JSON-LD）。
        2026-11-27 起**不再输出可见面包屑**：文章页标题上方没有「首页 / 归档 / 分类」，
        分类入口并进文末标签行（single.html 的 .post-taxonomy）。
-       周刊仍然不加分类：栏目名与分类名都是「周刊」，会重复。
+       周刊仍然不加分类：周刊的分类固定是「周刊」，不提供额外信息。
        ⚠️ 只给文章页（posts / weekly）；/about/ /roll/ 等一级页面不输出。
        ⚠️ 分类用 .GetTerms 取词条页对象（有 LinkTitle / RelPermalink）。
        ⚠️ 视觉上已经没有 nav；不要按 <nav class=breadcrumbs> 做验收。 */ -}}
@@ -11,7 +11,7 @@
   {{- $sectionName := "归档" -}}
   {{- $sectionURL := "/archive/" -}}
   {{- if eq .Type "weekly" -}}
-    {{- $sectionName = "周刊" -}}
+    {{- $sectionName = site.Params.weeklyName | default "发条周刊" -}}
     {{- $sectionURL = "/weekly/" -}}
   {{- end -}}
 

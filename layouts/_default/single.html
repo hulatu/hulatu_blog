@@ -86,7 +86,7 @@
 <content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>
 
 {{- /* 文末分类 / 标签行：分类入口在面包屑移除后落到这里。
-       ⚠️ 周刊的分类就是「周刊」，与栏目名重复，跳过。
+       ⚠️ 周刊的分类固定是「周刊」，不提供额外信息，跳过。
        ⚠️ 用 .GetTerms 取词条页对象，不要用 .Params.tags / .Params.categories。
        分类用 `▸` 前缀、标签用 `#`；▸ 放进 aria-hidden，读屏不念形状名，
        再用 .sr-only 补「分类：」；标签前也补隐藏的「标签：」。 */ -}}

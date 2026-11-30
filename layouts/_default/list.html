@@ -11,6 +11,14 @@
   {{ end }}
 
   {{- $isWeekly := and (eq .Kind "section") (eq .Section "weekly") -}}
+  {{- if $isWeekly }}
+  {{- with site.Params.weeklySlogan }}
+  <p class="weekly-slogan">
+    <span class="weekly-slogan-mark" aria-hidden="true">{{ partial "weekly-mark.html" . }}</span>
+    <span class="weekly-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
+  </p>
+  {{- end }}
+  {{- end }}
   {{- if .Site.Params.showPostCount }}
   {{- if $isWeekly }}
   <p><span id="post-count">共 {{ len .Pages }} 期周刊内容</span>，<a href="{{ "weekly/index.xml" | relURL }}">请订阅 RSS</a></p>

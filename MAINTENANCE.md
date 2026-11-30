@@ -20,7 +20,7 @@
 | 分类 | 8 个：思考 40 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 根级独立页 | 15 个（`content/*.md`，不含首页 `_index.md`） |
-| 站点层 | `layouts/` 55 个文件 + `assets/js/` 8 个 + `assets/css/` 3 个 |
+| 站点层 | `layouts/` 57 个文件 + `assets/js/` 8 个 + `assets/css/` 3 个 |
 | 主题副本 | `themes/hugo-bearneo/` 27 个文件 |
 | 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
@@ -28,11 +28,11 @@
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
 | 标签词条页 | 239 个（`noindex`） |
-| CSS | `/css/main.min.*.css` 76.4 KB，gzip 15.6 KB |
+| CSS | `/css/main.min.*.css` 78.2 KB，gzip 15.9 KB |
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
-| 搜索索引 | `/index.json` 143.4 KB，gzip 63.1 KB |
+| 搜索索引 | `/index.json` 143.5 KB，gzip 63.1 KB |
 | 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
-| 首页 HTML | 11.5 KB，gzip 4.7 KB |
+| 首页 HTML | 12.2 KB，gzip 4.9 KB |
 <!-- status:end -->
 
 | 项 | 值 |
@@ -119,7 +119,7 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
                                     摘要 description / 全文 content:encoded + pageLimit 20
                                     + <image> 站点图标（144×144 PNG，走
                                     params.feedIcon；必须在 <item> 之前）
-  _default/archive.html             ★ /archive/ 列表页 + 顶部「系列」一行入口（→ /series/）
+  _default/archive.html             ★ /archive/ 列表页（只收 posts）+ 顶部周刊指路 + 「分类 / 系列」一行入口（→ /categories/ /series/）
                                     + 底部标签：≥3 篇的常显、其余折叠（个数随标签变化）
   _default/series.html              ★ /series/ 系列总览页
   _default/run.html                 ★ /run/ 跑步数据页（2026-10-12 从子站搬入）
@@ -338,7 +338,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 
 ### 周刊 front matter（`archetypes/weekly.md`）
 
-- `categories: ["周刊"]` 默认已填；没有 `issue`（期号）字段，期号写在标题「第N期」里。
+- `categories: ["周刊"]` 默认已填；没有 `issue`（期号）字段，期号写在标题 `#N 发条周刊 | 钩子` 的 `#N` 里。
 - 周刊 URL 也落在 `/posts/YYYY/MM/DD/slug/`（`[permalinks]` 里 `weekly` 与 `posts` 同规则）—— **刻意，不是 bug**。
 
 ### 三个必须记住的规矩
@@ -357,9 +357,11 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | --- | --- |
 | 改导航（增删项 / 改标签 / 换落点） | `hugo.toml` 的 `[[menu.main]]`，**不用碰模板**（当前 **6 项**：关于 `/about/` / 邻居 `/roll/` / **工具 `/tools/`** / 周刊 `/weekly/` / 归档 `/archive/` / 订阅 `/index.xml`）。⚠️「首页」不在菜单里：页头站名就是回首页的链接，首页时站名变蓝。⚠️ ≥481px 站名在左、导航紧随其后（不靠右）；搜索 / 深浅色胶囊高 **20px**，与 6 项链接的文字高度一致（不是 25.5px 行盒）。≤480px 站名单独一行，6 项 + 「搜索」按钮（≤560px 隐藏 `/` 键位）与深浅色图标在 390px 仍是一行，工具栏靠右 —— 别再压 gap 或字号 |
 | 改首页文案 | `content/_index.md` |
-| 恢复首页身份条（已移除） | 2026-11-27 起首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。shortcode 仍在 `layouts/shortcodes/home-stats.html`；在 `content/_index.md` 的简介段后加回 `{{< home-stats >}}` 即可，支持句仍可紧跟。⚠️ 只输出纯内联文本 + 句号，不加 span/class/`<br>`；数字口径与 `/archive/` 一致，天数按最早一篇到 `now` 的整天数算 |
+| 恢复首页身份条（已移除） | 2026-11-27 起首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。shortcode 仍在 `layouts/shortcodes/home-stats.html`；在 `content/_index.md` 的简介段后加回 `{{< home-stats >}}` 即可，支持句仍可紧跟。⚠️ 只输出纯内联文本 + 句号，不加 span/class/`<br>`；数字口径是 posts + weekly（归档列表 2026-11-30 起只算 posts，两者不再一致），天数按最早一篇到 `now` 的整天数算 |
 | 改首页列表条数 | `hugo.toml` 的 `homeRecentCount`（设 0 退回上游原样） |
-| 改**首页最新周刊块** | `layouts/index.html` 的 `.latest-weekly`。取 weekly section 最新一篇，期号从标题「第N期」解析，导语取 front matter 的 `summary`；样式在 `custom.css` 第 53 段。⚠️ 最近更新列表**只取 posts**，周刊只在这个块出现，别把周刊加回列表（同一期会重复两次） |
+| 改**首页最新周刊块** | `layouts/index.html` 的 `.latest-weekly`。取 weekly section 最新一篇；期号与钩子从标题 `#N 发条周刊 \| …` 解析，期号徽章放在眉标「最新一期」右边，`h2` 只放钩子；摘要在上，标语与日期在底部发丝线下；钟表标记用 `partials/weekly-mark.html`。样式在 `custom.css` 第 53 段。⚠️ 最近更新列表**只取 posts**，周刊只在这个块出现，别把周刊加回列表（同一期会重复两次） |
+| 改**周刊刊名 / 标语** | 显示用读 `hugo.toml` 的 `params.weeklyName` / `weeklySlogan`（栏目页 h1 来自 `content/weekly/_index.md` 的 `title`，首页卡片、订阅视图、结构化数据读 params）。⚠️ 各期标题里的刊名是字面量，改刊名还要批量替换 `content/weekly/*.md` 的 `title` 与 `archetypes/weekly.md`；导航标签仍是「周刊」，分类仍是「周刊」。周刊页标语样式在 `custom.css` 第 53 段 `.weekly-slogan` |
+| 改**周刊导读卡片** | frontmatter.brief 四个 key → 四个板块（显示顺序固定）：`observe`→本周生活 / `idea`→本周思考 / `read`→本周看到 / `use`→本周发现；标签与 emoji 在 `layouts/partials/weekly-brief.html`，样式在 `custom.css` 第 53 段 `.weekly-brief`。⚠️ 空值整行不输出，老期只有 2–3 个字段时就只显示 2–3 块；写作时四行都填满才完整 |
 | 改**精选导读页** | `data/featured.yaml`（唯一数据源：intro / groups / items.file + note）+ `layouts/_default/featured.html`（样式第 53 段）。⚠️ `file` 是相对 `content/` 的路径，不是 slug/URL —— 改 slug 不会失联；`where ... "File.Path"` 找不到页面时静默跳过，改完数一遍 `.featured-item` 是否等于条目数。⚠️ 只放 5–8 篇，这一页是「先读这几篇」，不再有 `featured: true` 第二套数据 |
 | 改首页列表的对齐 / 间距 | `custom_head.html` 第 04 段。⚠️ 列表必须与 `最近更新：` 标题左对齐（`padding-left: 0`），失效时会缩进 40px；几何值（120px / .95rem / 1.2rem / 1.3 / 2rem）逐值照 yinji，改前想清楚 |
 | 改关于页 /「内容平台」一节 | `content/about.md`（纯 Markdown，全站没有头像） |
@@ -806,7 +808,7 @@ PY
 - 首页：题记引用 → 段落 → 含「支持」链接的段落（**不再有身份条数字**）→ 平台链接行 → 虚线 `<hr>` → `<h2 class=recent-posts-head>最近更新：</h2>`（右侧是「精选文章」入口，2026-11-28 加回）→ 5 条（只取 posts）→ `.latest-weekly`（最新一期周刊）。⚠️ 2026-11-28 起开头「嗨！」h1 已删，模板顶部有一个 `.sr-only` h1「胡拉图说」（视觉不占位）；`bodyClass: "home"` 给正文顶部留 24px（`custom.css` 第 33-b 段）
   ⚠️ 如看到「文章 N 篇…运行 N 天」说明 `content/_index.md` 又把 `{{< home-stats >}}` 加回来了；shortcode 文件仍在，但首页默认不调用。
   ⚠️ 简介正文外面不该有 `<content>`（照 yinji 去掉的，行高走 body 的 1.5；正文是 1.8，简介保持紧凑，别包 `content`）；列表左边界要和 `Recent Posts:` 标题对齐（实测左边界相同），缩进 40px 就是 `.recent-posts{padding-left:0}` 被吞了 → 去跑第 4 条哨兵
-- `/archive/`：「共 **N** 篇，随机阅读一篇。」（`<span id=post-count>` 动态算，别写死）+ **分类 / 系列**一行入口（类数与篇数动态）+ 年份分组（年份标题后带「N 篇」）+ 底部标签（常显/折叠数量随标签增删变化）。顶部搜索框已删除，见「站内搜索」
+- `/archive/`：页顶 `.archive-note`「周刊文章不在本页展示，前往周刊页面浏览」→「共 **N** 篇，随机阅读一篇。」（`<span id=post-count>` 动态算，**只算 posts**，别写死）+ **分类 / 系列**一行入口（类数与篇数动态，**按 posts + weekly 全站口径**，与落点页一致）+ 年份分组（年份标题后带「N 篇」）+ 底部标签（常显/折叠数量随标签增删变化）。顶部搜索框已删除，见「站内搜索」
 - 导航 **6 项** + 站名（站名是首页入口，首页时变蓝）；⚠️ 靠第 00 段 `header nav{flex-wrap:wrap;column-gap:8px}` 保证只在项与项之间折
 - 页脚两行：`通过 RSS 订阅，或直接 ✉️ 问候， 🔒 隐私. 🚇 开往. 🌀 虫洞. 🗺️ 网站地图.` / `基于 … 制作，版权所有 …，本站内容采用 CC BY-NC-SA 4.0 协议。`（2026-11-21 晚已去掉「🔍 搜索」入口）
   ⚠️ **RSS 前面不要图标**；其余入口保留 emoji。顺序固定为 隐私 → 搜索 → 开往 → 虫洞 → 网站地图。分隔符统一 `.`，`·` 为 0 个。

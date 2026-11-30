@@ -1,6 +1,6 @@
 ---
 title: "归档"
-description: "胡拉图说的全部文章归档，按年倒序排列。涵盖读书与思考、跑步与运动、工具折腾、生活观察、成长体会，以及每周更新的周刊，方便按时间回溯。"
+description: "胡拉图说的全部文章归档，按年倒序排列。涵盖读书与思考、跑步与运动、工具折腾、生活观察、成长体会，方便按时间回溯。周刊文章统一在周刊页面浏览。"
 date: 2026-08-01T00:00:00+08:00
 draft: false
 # 站点层模板 layouts/_default/archive.html 认这个键（Hugo 的 layout 查找顺序：
@@ -18,6 +18,6 @@ toc: false
 这一页没有正文。全部内容由 layouts/_default/archive.html 渲染：
   「共 N 篇，随机阅读一篇。」→ 分类 / 系列入口 → 按年分组的 .blog-posts 列表。
   （顶部搜索框 2026-11-21 晚已彻底删除，连同 partial、postSearch 参数与高亮样式。）
-文章和周刊混在一起（`where site.RegularPages "Type" "in" (slice "posts" "weekly")`），
-因为「归档」的语义就是「全部内容按时间回溯」。
+文章列表只收 posts（2026-11-30 起）；周刊不混进归档，页顶有一句指路到 /weekly/。
+分类 / 系列入口的计数仍按 posts + weekly，与 /categories/ /series/ 的口径一致。
 -->

@@ -40,25 +40,37 @@
 {{- $weeklies := where site.RegularPages "Section" "weekly" }}
 {{- with $weeklies.ByDate.Reverse }}
 {{- with index . 0 }}
-{{- /* 期号从新标题 `#N 胡拉图说 | ...` 解析，解析不到退回完整标题。 */ -}}
-{{- $issueLabel := .Title }}
-{{- range findRESubmatch `^#([0-9]+)\s` .Title 1 }}
+{{- /* 期号与钩子从新标题 `#N 发条周刊 | ...` 解析；解析不到时退回完整标题。 */ -}}
+{{- $issueLabel := "" }}
+{{- $issueTitle := .Title }}
+{{- range findRESubmatch `^#([0-9]+)\s+` .Title 1 }}
   {{- $issueLabel = printf "第 %s 期" (index . 1) }}
+{{- end }}
+{{- range findRESubmatch `^#[0-9]+\s+[^|]+\|\s*(.+)$` .Title 1 }}
+  {{- $issueTitle = index . 1 }}
 {{- end }}
 <section class="latest-weekly" aria-labelledby="latest-weekly-head">
   <div class="latest-weekly-head">
-    <h2 class="latest-weekly-title-wrap" id="latest-weekly-head">
-      <a class="latest-weekly-title" href="{{ .RelPermalink }}">{{ $issueLabel }}</a>
-      <span class="latest-weekly-kicker">最新一期周刊</span>
-    </h2>
+    <p class="latest-weekly-eyebrow">
+      {{ partial "weekly-mark.html" . }}
+      <span class="latest-weekly-brand">{{ site.Params.weeklyName | default "发条周刊" }}</span>
+      <span class="latest-weekly-kicker">最新一期</span>
+      {{- with $issueLabel }}<span class="latest-weekly-issue">{{ . }}</span>{{ end }}
+    </p>
     <p class="latest-weekly-actions"><a href="{{ "weekly/index.xml" | relURL }}">订阅周刊 RSS</a> · <a href="{{ "weekly/" | relURL }}">全部周刊</a></p>
   </div>
+  <h2 class="latest-weekly-title-wrap" id="latest-weekly-head">
+    <a class="latest-weekly-title" href="{{ .RelPermalink }}">{{ $issueTitle }}</a>
+  </h2>
   {{- with .Summary }}
   <p class="latest-weekly-desc">{{ . }}</p>
   {{- end }}
-  <p class="latest-weekly-foot">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (.Site.Params.dateFormat | default "2006-01-02") }}</time> · 每周日更新
-  </p>
+  <div class="latest-weekly-foot">
+    {{- with site.Params.weeklySlogan }}
+    <p class="latest-weekly-slogan">{{ partial "weekly-slogan.html" . }}</p>
+    {{- end }}
+    <p class="latest-weekly-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (.Site.Params.dateFormat | default "2006-01-02") }}</time><span aria-hidden="true"> · </span>每周日更新</p>
+  </div>
 </section>
 {{- end }}
 {{- end }}

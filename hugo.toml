@@ -45,6 +45,12 @@ disableKinds = ["taxonomy"]
 
   dateFormat = "2006-01-02"
 
+  # 周刊刊名与标语（栏目名，不是站点名；导航仍显示「周刊」）。
+  # 页面显示 / 首页卡片 / 订阅视图都读这里；各期标题里的刊名是字面量，
+  # 改名还要批量替换 content/weekly/*.md 的 title 与 archetypes/weekly.md。
+  weeklyName = "发条周刊"
+  weeklySlogan = "松一松、紧一紧，一周一圈；不急、不停，一直走！"
+
   # 两个 Bear Blog 风格开关（主题自带）
   groupByYear = true      # 列表页按年份分组，年份用 <h2> 当小标题
   showPostCount = true    # 列表页顶部显示「共 N 篇。」

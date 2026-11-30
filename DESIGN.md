@@ -465,7 +465,7 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
   <p class="featured-entry">精选文章</p>  ← 右上角，2026-11-28 加回
 </div>
 <ul class="recent-posts">    ← 5 条，日期 + 标题；**只取 posts，不含周刊**
-<section class="latest-weekly">  ← 最新一期周刊：期号 + summary + 日期 + 订阅 RSS
+<section class="latest-weekly">  ← 最新一期周刊：眉标（钟表标记 + 刊名 + 最新一期 + 期号徽章）+ 钩子标题 + summary + 底部标语 / 日期
 ```
 
 - **首页没有开头的「嗨！」h1**（2026-11-28 按用户要求删除）：正文第一行就是题记引用。
@@ -492,11 +492,12 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
   `.hl-project-*` 目前没有调用点（代表作区块未挂载），删掉也不影响构建。
 - 2026-11-21：周刊从 `recent-posts` 移出，单独成块 —— 否则同一期会在首页出现两次。
   周刊块只取 latest 一期，摘要取 front matter 的 `summary`；完整列表在 `/weekly/`。
+- **2026-11-30 卡片重做**：眉标是「钟表标记 + 发条周刊 + 最新一期」，期号徽章（`第 32 期`）紧跟在「最新一期」右边；`h2` 只放从标题解析出的钩子（`调整一下博客样式…`），让首页直接看到这一期写什么；摘要在上，标语与日期放在一条发丝线下方。底色与长文页引用框同款（浅色 `#eef4fd` / 深色 `#1a2230`），不用渐变；悬停标题转链接蓝并加下划线。钟表标记在 `partials/weekly-mark.html`，副标题解析与卡片结构在 `layouts/index.html`，样式在 `custom.css` 第 53 段。
 - 条数由 `params.homeRecentCount` 控制（当前 5），设 `0` 就退回上游原样（只剩正文）。
 
 #### 首页身份条（2026-11-27 移除）
 
-首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。`layouts/shortcodes/home-stats.html` 保留但不再调用；要恢复就在 `content/_index.md` 的简介后加回 `{{< home-stats >}}`，支持句仍可紧跟在后面。数字口径与 `/archive/` 一致（posts + weekly），天数按最早一篇到 `now` 的整天数算。
+首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。`layouts/shortcodes/home-stats.html` 保留但不再调用；要恢复就在 `content/_index.md` 的简介后加回 `{{< home-stats >}}`，支持句仍可紧跟在后面。数字口径是 posts + weekly（归档列表 2026-11-30 起只算 posts，两者不再一致），天数按最早一篇到 `now` 的整天数算。
 
 - `.recent-posts` 的样式在 `custom.css` 第 04 段：
   CSS Grid 两列（定宽日期 + 弹性标题），比上游 `ul.blog-posts` 的 `flex: 0 0 80px` 稳。
@@ -743,8 +744,8 @@ md 里**不要**再手写 `{#pin-yin}`。
   **不显示一句话导语**：`list.html` 只给 `Kind == "section"` 且非 weekly 的页传 `desc=true`；
   分类 / 标签词条页一律不显示摘要（2026-11-28 按用户要求改）。
 - `/archive/` 用 `layouts/_default/archive.html`（**站点层新增**，因为 `/archive/` 是普通内容页
-  不是 section，上游没有对应模板）。内容 = `posts` + `weekly` 全部 143 篇，按年分组。
-- **2026-11-21：计数行改成「共 143 篇，随机阅读一篇。」**，随机入口从页脚移到这里。
+  不是 section，上游没有对应模板）。内容 = `posts`（2026-11-30 起**不再混入周刊**；周刊统一去 `/weekly/`），按年分组；页顶有一句 `.archive-note` 指路。
+- **2026-11-21：计数行改成「共 N 篇，随机阅读一篇。」**，随机入口从页脚移到这里。
   结构照 `/weekly/` 的「共 N 期，请订阅 RSS」：`#post-count` 只包计数，
   随机链接在同一个 `<p>` 里、但**在 span 外面**（`#post-count` 只包计数；
   2026-11-21 前那个过滤脚本会重写 span 的 `textContent`，放进去会被抹掉，
@@ -801,10 +802,11 @@ md 里**不要**再手写 `{#pin-yin}`。
 `/archive/`（导航 Posts）顶部在「共 N 篇。」下面、文章列表上面只有一行入口：
 
 ```
-分类　8 类 · 143 篇　　系列　3 组 · 23 篇
+分类　8 类 · 145 篇　　系列　3 组 · 23 篇
 ```
 
 点进 **`/categories/`** 或 **`/series/`** 才是完整总览；归档页**不再铺开任何篇目**。
+⚠️ 这两个计数是**全站口径（posts + weekly）**，与落点页一致，所以会和归档列表的「共 N 篇」（只算 posts）不同；页面顶部的 `.archive-note` 已说明周刊去了 `/weekly/`。
 
 - **别把篇目搬回归档页，也别把「分类 / 系列」塞进主导航** —— 入口只属于 Posts 顶部。
 - 入口样式 `.series-entry`：一行内联链接，标签加粗、`N 组 · N 篇` 走三级灰；
@@ -836,7 +838,7 @@ md 里**不要**再手写 `{#pin-yin}`。
 ### 文章页
 
 - **`<h1>` 标题** + 日期行（`.byline`，15px，三级灰；一行 flex + 间距：日期、更新、阅读时长；**不再显示字数**） + 副标题 `.dek`（0.9em，三级灰，行高 1.8；开头「摘要：」加粗但同色） + 正文（周刊末尾的 `.weekly-outro` 里含订阅、留言、来信引导） + **分类 / 标签行** + **文末推荐** + 评论区 + **电脑端右侧目录**（>1200px；≤1200px 用正文顶部折叠目录）。顺序是 2026-11-06 晚调的：之前副标题夹在标题与日期行之间，用户要求日期行紧贴标题下方。
-- ⚠️ **分类入口在文末标签行**（2026-11-27 面包屑移除后）：`.post-taxonomy` 先显示 `▸分类词条`，再接 `#标签`；两者都是链接蓝、同一字号，只靠符号区分；周刊的分类与栏目名重复，跳过。
+- ⚠️ **分类入口在文末标签行**（2026-11-27 面包屑移除后）：`.post-taxonomy` 先显示 `▸分类词条`，再接 `#标签`；两者都是链接蓝、同一字号，只靠符号区分；周刊的分类固定是「周刊」，跳过。
   2026-11-28 评审后补可访问名：分类链接里加 `.sr-only` 的「分类：」，标签前加 `.sr-only` 的「标签：」——
   视觉不变，读屏不再听到一串无类别语义的链接。
   ⚠️ 别再单独加一行分类，也别把可见面包屑加回来。
@@ -887,7 +889,7 @@ md 里**不要**再手写 `{#pin-yin}`。
 
 #### 面包屑 / 文章层级（2026-11-27 起不显示）
 
-可见面包屑已移除：文章页标题上方不再有「首页 / 归档 / 分类」。分类入口并进文末标签行（`.post-taxonomy`，第 13 段）；周刊跳过与栏目名重复的「周刊」。`layouts/partials/breadcrumbs.html` 现在只输出 `BreadcrumbList` JSON-LD（文章 4 段、周刊 3 段），供搜索与结构化数据使用。
+可见面包屑已移除：文章页标题上方不再有「首页 / 归档 / 分类」。分类入口并进文末标签行（`.post-taxonomy`，第 13 段）；周刊跳过「周刊」分类（不提供额外信息）。`layouts/partials/breadcrumbs.html` 现在只输出 `BreadcrumbList` JSON-LD（文章 4 段、周刊 3 段），供搜索与结构化数据使用。
 
 ⚠️ 别再给文章页加回可见面包屑，也不要单独再加一行分类 —— 分类和标签共用文末一行。
 
@@ -1178,9 +1180,9 @@ CSS 拿不到 location，只能由模板给。
 | --- | --- | --- |
 | `layouts/_default/baseof.html` | ① `.Site.LanguageCode` → `.Site.Language.Locale`；② 补回 robots 分支（调 `noindex.html`）；③ skip-link（`<body>` 后第一个元素）+ `<main id="main" tabindex="-1">` + 长文页的 `.print-url`；④ `<body>` 支持 `bodyClass` front matter（`/roll/` 与首页的排版钩子） | ① 前者 Hugo 0.158 起弃用，将来移除会让整站构建失败；② 上游完全没有 robots 输出；③ 无障碍：没有它要按 8 次 Tab 才到正文（WCAG 2.4.1）。⚠️ skip-link 的目标是 `#main`，**不能**复用 `#top`（那是返回顶部的落点）；④ 只输出 class，不改原有 id。⚠️ 页内别再加 `/` 快捷键的 `keydown`：命令面板已全局监听，两处同时监听会一次开两个面板 |
 | `layouts/_default/single.html` | 去掉 `if eq .Type "blog"` 外层门槛；`hideDate` / `hideTitle` 开关；日期行「发布于 YYYY-MM-DD / 更新于 YYYY-MM-DD」普通灰字；文末三选一（系列坐标带 → 相关文章 → 上一篇/下一篇）；评论区；正文经 `inline-links.html` 加内链 | 上游把标题日期写死给 `blog` 段，其余是站点层新增（见第 4 节「文章页」）。「更新于」只在 `lastmod` 与 `date` **日历日不同**时显示 —— 当天发当天改，两个日期一样，并排是噪音；不做徽章（用户要求不强调）。`enableGitInfo = true` 让 `lastmod` 跟 Git 提交走 |
-| `layouts/_default/list.html` | 5 处界面文案英译中；列表本体改用 `partials/post-list.html`；传 `desc=(and (eq .Kind "section") (ne .Section "weekly"))`（只有 `/posts/` 显示一句话导语，`/weekly/` 与分类 / 标签词条页都不显示）；周刊页计数行 + RSS 订阅链接 | 上游文案写死英文、没走 i18n；列表与 `/archive/` 共用一份。周刊不要导语是用户要求；分类词条页 2026-11-28 起也不要摘要。⚠️ 订阅入口是普通文字链接，别加样式 |
+| `layouts/_default/list.html` | 5 处界面文案英译中；列表本体改用 `partials/post-list.html`；传 `desc=(and (eq .Kind "section") (ne .Section "weekly"))`（只有 `/posts/` 显示一句话导语，`/weekly/` 与分类 / 标签词条页都不显示）；周刊页计数行 + RSS 订阅链接 + 刊头标语 | 上游文案写死英文、没走 i18n；列表与 `/archive/` 共用一份。周刊不要导语是用户要求；分类词条页 2026-11-28 起也不要摘要。⚠️ 订阅入口是普通文字链接，别加样式；标语结构见 8.2 |
 | `layouts/_default/rss.xml` | ① `xmlns:content`，顶部**不挂** `<?xml-stylesheet?>`；② 首页 feed **只收文章页**（`Type` ∈ `posts`/`weekly`）；③ 补 `atom:updated` / `category` / 摘要式 `description` / 全文 `content:encoded`，条数上限 `params.RSS.pageLimit`（20）；④ `<image>`（144×144 PNG，走 `params.feedIcon`） | ① 浏览器打开 feed 看到的那一页由 `functions/_middleware.js` 内容协商到 `/feed/`，不用 XSLT（见下面「订阅源」）；② `/about/` `/roll/` `/privacy/` `/donate/` `/archive/` 这些 content 根下的普通页不该进订阅；③ 上游只发全文 `description`，没有「更新于」和分类；④ `<image>` 是订阅端**唯一有明文依据**的图标来源（见 8.6）。⚠️ `<image>` 必须在 `<item>` 之前 |
-| `layouts/index.html` | 首页：简介 + 最新一期周刊块 + 最近更新列表 + 精选入口；简介正文**不包 `<content>`** | 上游首页只有 `{{ .Content }}`；`<content>` 那层为什么不包见第 4 节「首页」。⚠️ 最近更新**只取 posts**，周刊只在周刊块出现。精选入口 2026-11-27 移除、2026-11-28 加回 |
+| `layouts/index.html` | 首页：简介 + 最新一期周刊块 + 最近更新列表 + 精选入口；简介正文**不包 `<content>`** | 上游首页只有 `{{ .Content }}`；`<content>` 那层为什么不包见第 4 节「首页」。⚠️ 最近更新**只取 posts**，周刊只在周刊块出现。精选入口 2026-11-27 移除、2026-11-28 加回。周刊卡片的眉标 / 期号徽章 / 钩子标题 / 底部标语结构见第 4 节「首页」 |
 | `layouts/404.html` | 一级标题 + 「回首页 / 随便看一篇 / 看全部文章」三个出路 | 上游只有 `<h1>404</h1>` + 一行颜文字，没有任何出路。⚠️ 别加回「搜索」按钮：页面上没有搜索输入框了，全站搜索走 `⌘K` / `/` |
 | `layouts/_default/_markup/render-link.html` | `</a>` 后**不留换行**；外链按 `externalLinksNewTab` 开新窗口；指向 `.md` 文件的站内链接换成正式网址（2026-11-24），找不到时报 WARN | 上游末尾多一个换行，链接后紧跟中文标点时被折叠成空格（「花墨 ：点评」）。见下面「`render-link.html` 那个换行」 |
 | `layouts/_default/_markup/render-image.html` | 正文图片：`width` / `height`（读 `data/image-dims.json`）+ 加载前占位色 `--ph`（读 `data/image-colors.json`）+ `srcset` / `sizes`（400/720/1080，走 Cloudflare Image Resizing `/cdn-cgi/image/…`）+ 首图 `fetchpriority="high"`；放大用原生 Popover，放大图是 `--zoom-src` 背景；图注取标题（没写取 alt，都空不输出） | 上游只输出 `src` / `alt`，图片晚到时页面跳动（CLS）。srcset 实测省 47–71%（见 8.5）。⚠️ 必须配第 21 段 `img { height: auto }`，否则图被竖向拉伸；⚠️ 首图不能同时写 `loading="lazy"`；⚠️ 每张图 DOM 里只有一个 `<img>`，放大层别再重复渲染一个 |
@@ -1433,6 +1435,12 @@ id 由 `partials/heading-slug.html` 从 `.Anchor` 算出：汉字逐字查 `data
 ### 8.2 周刊标题
 
 周刊 `<h1>` 的期号用阿拉伯数字（「第 30 期」）。标题整段用 `span.nowrap` 防孤行；`span.nowrap` 同时覆盖 `orphan-safe.html` 输出的片段，别改成裸 `.nowrap`（会把作用域放大到别的元素）。
+
+列表页与订阅视图把标题拆成「`#N` / `发条周刊` / `|` / 钩子」四段（`partials/weekly-title.html`），刊名读 `params.weeklyName`，标语读 `params.weeklySlogan`。标语出现在 `/weekly/` 的 h1 下方、首页最新一期卡片、`/feed/weekly/` 的 h1 下方；导航与分类仍叫「周刊」。
+
+`/weekly/` 的标语做成「刊头线」：`partials/weekly-slogan.html` 在分号处留 `<wbr>`，两半各包 `span.nowrap`，窄屏只在「；」后换行；`partials/weekly-mark.html` 输出 15px 钟表标记。样式在 `custom.css` 第 53 段（`.weekly-slogan` / `.weekly-slogan-mark` / `.weekly-slogan-text`）。
+
+导读卡片（`.weekly-brief`）按 frontmatter `brief` 固定输出四个板块，顺序为 `observe`→本周生活、`idea`→本周思考、`read`→本周看到、`use`→本周发现；标签与 emoji 在 `partials/weekly-brief.html`，空值整行不输出。
 
 ### 8.3 `/tools/`
 
