@@ -7,6 +7,7 @@
 
 | 日期 | 改了什么 |
 | --- | --- |
+| 2026-11-30 | 文章页新增阅读数：`.byline` 里用「日历 / 时钟 / 眼睛」三个 14px 图标 + 数字显示日期、阅读时长和阅读数，文字标签（发布于 / 阅读约 / 阅读 N 次）只留给读屏。数据来自 GoatCounter 的公开计数器。新增 `assets/js/views.js`（只在 posts / weekly 加载，尊重 DNT / GPC）与 `/stats/views?path=…` 同源代理（`functions/stats/[[path]].js`，路径白名单限 `/posts/.../`，边缘缓存 5 分钟）；加载前 `hidden`，接口失败保持隐藏。隐私页补一句阅读数说明。改动文件：`layouts/_default/single.html`、`layouts/partials/custom_head.html`、`assets/js/views.js`（新增）、`functions/stats/[[path]].js`、`assets/css/custom.css` 第 39 段、`content/privacy.md`、DESIGN / MAINTENANCE |
 | 2026-11-30 | 清理过时内容：删除仓库内 `.DS_Store` 与 `.hugo_build.lock`；更新注释里的旧口径（周刊导读「31 期」→各期、搜索索引「133 条」→每条、写作统计「145 个页面」→全部内容页、归档/首页身份条的 posts 口径、分类与栏目名「重复」的说法）；简化 `.latest-weekly-title-wrap` 已无用的 flex 属性。无行为变化。改动文件：`layouts/index.json`、`layouts/shortcodes/writing-stats.html`、`assets/css/custom.css`、README / DESIGN / MAINTENANCE |
 | 2026-11-30 | 周刊导读改成四个板块：本周生活 / 本周思考 / 本周看到 / 本周发现。frontmatter.brief 的映射固定为 `observe`→本周生活、`idea`→本周思考、`read`→本周看到、`use`→本周发现；标签与 emoji 改成 🌿 / 🧠 / 🔗 / 🔍，`archetypes/weekly.md` 改成四行都填，并删掉正文里过时的「本周在用」示例。第 32 期四行齐全，导读完整显示四块；老期缺字段时仍按空值不输出（只有 2–3 块）。改动文件：`layouts/partials/weekly-brief.html`、`archetypes/weekly.md`、MAINTENANCE |
 | 2026-11-30 | 归档页不再混入周刊：`layouts/_default/archive.html` 的列表、计数、年份分组、系列统计都改用 posts（`共 N 篇` 只算文章），页顶新增 `.archive-note`「周刊文章不在本页展示，前往周刊页面浏览」；分类 / 系列入口的计数仍按 posts + weekly 全站口径，与 `/categories/` `/series/` 一致。`content/archive.md` 的 description 与注释同步。改动文件：`layouts/_default/archive.html`、`content/archive.md`、`assets/css/custom.css` 第 09 段、DESIGN / MAINTENANCE |

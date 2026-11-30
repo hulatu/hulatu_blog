@@ -2209,6 +2209,24 @@
     margin: 0;
   }
 
+  /* 阅读数异步加载；加载前 hidden，避免占位或闪 0。 */
+  .byline-views {
+    white-space: nowrap;
+  }
+
+  .byline-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .byline-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    opacity: 0.85;
+  }
+
   .dek {
     font-size: 0.9em;
     color: var(--text-color-tertiary);

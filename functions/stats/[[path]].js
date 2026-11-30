@@ -9,6 +9,7 @@
  * 现在改成同源：
  *     /stats/count.js  →  反代 https://gc.zgo.at/count.js
  *     /stats/count     →  反代 https://hulatu.goatcounter.com/count
+ *     /stats/views     →  反代 https://hulatu.goatcounter.com/counter/<路径>.json
  * 浏览器只看见 hulatu.com，不触发第三方域名拦截。
  *
  * ── 路由 ──────────────────────────────────────────────────────────────
@@ -33,6 +34,8 @@
  *    所以 /stats/count 放行 GET / HEAD / POST，方法原样转发。
  * ⚠️ 脚本缓存 1 天（边缘 + 浏览器）：GoatCounter 的 count.js 极少变，
  *    真变了最多一天内生效。计数请求 `no-store`，否则会丢 PV。
+ * ⚠️ `/stats/views` 只读单篇文章的公开计数，路径白名单限 `/posts/.../`；
+ *    返回体很小，边缘缓存 5 分钟（浏览器 1 分钟），避免每次打开文章都打 GoatCounter。
  */
 
 const SCRIPT_URL = 'https://gc.zgo.at/count.js';
@@ -63,6 +66,50 @@ export async function onRequest(context) {
       headers: {
         'Content-Type': 'application/javascript; charset=utf-8',
         'Cache-Control': 'public, max-age=86400',
+      },
+    });
+  }
+
+  if (path === 'views') {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return new Response('Method Not Allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      });
+    }
+
+    const pagePath = new URL(request.url).searchParams.get('path') || '';
+    /* 只放行文章 / 周刊的规范路径；不允许空段、`..`、查询串或外站路径。 */
+    if (!/^\/posts\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(pagePath)) {
+      return new Response(JSON.stringify({ error: 'invalid path' }), {
+        status: 400,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    const target = `https://hulatu.goatcounter.com/counter${pagePath}.json`;
+    const upstream = await fetch(target, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!upstream.ok) {
+      return new Response('{}', {
+        status: 502,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    return new Response(await upstream.text(), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=60, s-maxage=300',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   }

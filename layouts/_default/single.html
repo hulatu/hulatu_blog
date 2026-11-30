@@ -33,12 +33,25 @@
        ⚠️ 必须同时比 After，防止 lastmod 被写成更早。
        byline 样式在 custom.css 第 39 段；用间距分隔，不用中点串。 */ -}}
 <p class="byline">
-  <span>发布于 <time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
+  <span class="byline-item">
+    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg>
+    <span><span class="sr-only">发布于</span><time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
+  </span>
   {{- if $showUpdated }}
-  <span>更新于 <time datetime='{{ .Lastmod.Format "2006-01-02" }}'>{{ .Lastmod.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
+  <span class="byline-item">
+    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+    <span><span class="sr-only">更新于</span><time datetime='{{ .Lastmod.Format "2006-01-02" }}'>{{ .Lastmod.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
+  </span>
   {{- end }}
   {{- if $longForm }}
-  <span class="byline-read">阅读约 {{ $readMins }} 分钟</span>
+  <span class="byline-item byline-read">
+    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 1.8"></path></svg>
+    <span><span class="sr-only">阅读约</span>{{ $readMins }} 分钟</span>
+  </span>
+  <span class="byline-item byline-views" data-views-path="{{ .RelPermalink }}" hidden>
+    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
+    <span><span class="sr-only">阅读</span><span data-views-count></span><span class="sr-only">次</span></span>
+  </span>
   {{- end }}
 </p>
 {{ end }}

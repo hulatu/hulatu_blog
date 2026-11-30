@@ -62,7 +62,7 @@
 {{- $css := slice $themeCSS $customCSS $upgradeCSS | resources.Concat "css/main.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 
-{{- /* 全站脚本：三个文件拼成一个长缓存文件（defer）。
+{{- /* 全站脚本：四个文件拼成一个长缓存文件（defer）。
          assets/js/palette.js  搜索面板 / 深浅色切换 / 随机漫游
          assets/js/hello.js    「问候」/「写信」邮箱浮层
          assets/js/toc.js      右侧目录显隐
@@ -70,10 +70,15 @@
        ⚠️ 放在 <head> 并用 defer：既不阻塞渲染，又保证它比正文里的 giscus.js /
           code-copy.js（同为 defer）**先执行** —— giscus 注入时要读 applyTheme
           写好的 #giscus-slot.dataset.theme。挪到 <body> 末尾会打乱这个顺序。
-       ⚠️ 三个文件都自带「找不到元素就 return」的守卫，所以全站共用一份没问题。
+       ⚠️ 四个文件都自带「找不到元素就 return」的守卫，所以全站共用一份没问题。
        ⚠️ 主题初值仍由上面那段内联脚本设置（必须同步执行，否则深色闪白）。 */ -}}
 {{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
 <script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- /* 文章阅读数：只给 posts / weekly 加，其他页不请求。 */ -}}
+{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
+{{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
+<script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}
 {{- /* 没有 JS 时，页头的搜索 / 深浅色图标按钮点了没反应，直接藏掉。 */ -}}
 <noscript><style>.hl-toolbar{display:none}</style></noscript>
 
