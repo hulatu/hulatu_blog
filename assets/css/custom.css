@@ -2209,7 +2209,13 @@
     margin: 0;
   }
 
-  /* 阅读数异步加载；加载前 hidden，避免占位或闪 0。 */
+  /* 阅读数异步加载；加载前 hidden，避免占位或闪 0。
+     ⚠️ `[hidden]` 的浏览器默认 `display:none` 特异性很低，会被 `.byline-item`
+        的 `inline-flex` 盖掉 —— 必须单独写这条，否则接口没回来时只剩一个空眼睛。 */
+  .byline-views[hidden] {
+    display: none;
+  }
+
   .byline-views {
     white-space: nowrap;
   }
