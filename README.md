@@ -277,7 +277,7 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
-| 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
+| 文章页 HTML | 中位数 27.1 KB，gzip 9.7 KB |
 <!-- status:end -->
 
 - 每页都有 JSON-LD（首页 `WebSite` / 文章页 `BlogPosting` / 独立页与 404 `WebPage` /

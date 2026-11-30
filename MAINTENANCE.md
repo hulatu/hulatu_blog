@@ -20,7 +20,7 @@
 | 分类 | 8 个：思考 40 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 根级独立页 | 15 个（`content/*.md`，不含首页 `_index.md`） |
-| 站点层 | `layouts/` 57 个文件 + `assets/js/` 8 个 + `assets/css/` 3 个 |
+| 站点层 | `layouts/` 57 个文件 + `assets/js/` 9 个 + `assets/css/` 3 个 |
 | 主题副本 | `themes/hugo-bearneo/` 27 个文件 |
 | 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
@@ -28,10 +28,10 @@
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
 | 标签词条页 | 239 个（`noindex`） |
-| CSS | `/css/main.min.*.css` 78.2 KB，gzip 15.9 KB |
+| CSS | `/css/main.min.*.css` 78.3 KB，gzip 15.9 KB |
 | 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
 | 搜索索引 | `/index.json` 143.5 KB，gzip 63.1 KB |
-| 文章页 HTML | 中位数 25.4 KB，gzip 9.4 KB |
+| 文章页 HTML | 中位数 27.1 KB，gzip 9.7 KB |
 | 首页 HTML | 12.2 KB，gzip 4.9 KB |
 <!-- status:end -->
 
@@ -48,7 +48,7 @@
 | 词条页 | 标签与分类的词条页数量以 `ls public/tags | wc -l` / `ls public/categories | wc -l` 为准（会随标签合并变化）；标签页 `noindex, follow`，分类页可索引并进 sitemap。索引页 `/tags/` 已关；`/categories/` 是正式总览页（普通内容页 `content/category.md`） |
 | sitemap | 构成 = 内容页 + 根级/列表页 + 分类词条页 + `/categories/` 总览页；与 noindex 页**零交集**。条数见上面的自动区块，或 `grep -c '<loc>' public/sitemap.xml` |
 | CSS | **外部指纹文件** `/css/main.min.<hash>.css`（theme.css + custom.css + upgrade.css 按序拼接，体积见上面的自动区块），`/css/*` 长缓存 |
-| JS | **全站 `/js/site.min.<hash>.js`**（`assets/js/palette.js` + `hello.js` + `toc.js` + `motion.js` 拼接，`<head>` 里 defer，`/js/*` 长缓存）+ giscus + 代码块复制按钮（后两个按需加载）。内联只剩主题引导、GoatCounter 加载器、Speculation Rules 与 JSON-LD |
+| JS | **全站 `/js/site.min.<hash>.js`**（`assets/js/palette.js` + `hello.js` + `toc.js` + `motion.js` 拼接，`<head>` 里 defer，`/js/*` 长缓存）+ 文章页按需加载的 `/js/views.min.<hash>.js`（阅读数）+ giscus + 代码块复制按钮。内联只剩主题引导、GoatCounter 加载器、Speculation Rules 与 JSON-LD |
 | 构建 | 干净构建 **0 警告** |
 | URL | 文章与周刊都落在 `/posts/…`；301 规则（`static/_redirects`，条数见上面的自动区块）：6 条 slug 兜底 + 4 条分页 + `/now/` + `/friends/` `/links/` + `/media/` `/stats/` + `/tags/` + `/colophon/` → `/map/`（`/categories/` 不再 301） |
 
@@ -183,6 +183,7 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
 
 assets/js/giscus.js       评论区脚本（只在挂评论的页加载）
 assets/js/code-copy.js    代码块复制按钮（只在含代码块的 5 页加载）
+assets/js/views.js        文章阅读数：请求 /stats/views，只在 posts / weekly 加载
 assets/js/footnote.js     脚注就地预览（只在含脚注的页加载，判断在 partials/footnote.html）
 assets/js/mermaid-init.js Mermaid 图的渲染：浅、深两份 SVG（只在有 mermaid 代码块的页加载）
 assets/js/vendor/mermaid.min.js  Mermaid 11.17.2 本体（3.6 MB，本站自带，不连 CDN；升级见 partials/mermaid.html）
@@ -412,7 +413,8 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | 改引用框 / 提示框 | 普通引用：`custom.css` 第 39-b 段；提示框：`layouts/_default/_markup/render-blockquote.html`（类型 → 默认中文标题）+ `custom.css` 第 61 段（颜色变量 `--callout-*`）。⚠️ 提示框必须仍输出 `<blockquote>`（搜索索引按它收「引用」）；标题用 `<b>` 不用 `<strong>`（否则进关键词）。样例页 `/style/`。⚠️ 自定义标题后面紧跟中文正文时，Hugo 会把正文并进标题（中文换行设置导致），钩子里有补救；嵌在别的引用里的提示框补救不到，在标题下面空一行 `>` 即可 |
 | 改站内搜索（索引内容 / 匹配规则 / 触发时机） | 索引 `layouts/index.json`（字段 `t/u/g/h/k/d`，`hugo.toml` 的 `[outputs] home` 含 `"JSON"`），前端只有命令面板（脚本 `assets/js/palette.js`，对话框 HTML 在 `layouts/partials/custom_body.html`）。⚠️ 索引 **约 137 KB / gzip 约 61 KB**（只收标题、章节、关键词、引用，不再收正文），命令面板只在呼出时 fetch（鼠标悬停在「搜索」按钮上也会预取，只认鼠标、只一次）；**别改成进页面或聚焦就拉**；⚠️ 拿不到索引时要让面板有可见反馈，不能静默变成「搜不出东西」；⚠️ 面板匹配顺序是标题 > 章节 > 关键词 > 引用，改规则要同步 DESIGN 8.7 |
 | 改分享卡上的日期 / 作者 / 标签（`article:*`） | `layouts/_partials/opengraph.html`。⚠️ 只对 `posts` / `weekly` 输出，首页与列表页的 `og:type` 是 `website`，挂 `article:*` 非法；⚠️ `article:author` 按协议是**作者主页 URL**（本站指 `/about/`），不是名字 |
-| 改「更新于」的显示条件 / 日期行排版 | `layouts/_default/single.html` 日期行（`$showUpdated`）。⚠️ 判据是「`lastmod` 晚于 `date` **且** 日历日不同」，不是「差 24 小时」——当天发当天改的两个日期长得一样，显示出来是噪音；⚠️ 日期行是 flex 一行（`.byline`，`custom.css` 第 39 段），日期、更新、阅读时长之间用间距分开，不用中点串；2026-11-27 起不再显示字数 |
+| 改「更新于」的显示条件 / 日期行排版 | `layouts/_default/single.html` 日期行（`$showUpdated`）。⚠️ 判据是「`lastmod` 晚于 `date` **且** 日历日不同」，不是「差 24 小时」——当天发当天改的两个日期长得一样，显示出来是噪音；⚠️ 日期行是 flex 一行（`.byline`，`custom.css` 第 39 段），日期、更新、阅读时长、阅读数之间用间距分开，不用中点串；2026-11-27 起不再显示字数 |
+| 改**文章阅读数** | 标记在 `layouts/_default/single.html` 的 `.byline`（`[data-views-path]`，加载前 `hidden`；数字写入 `[data-views-count]`，图标与读屏标签在两侧）；脚本 `assets/js/views.js`（只在 posts / weekly 加载，DNT / GPC 直接返回）；接口 `/stats/views?path=…` 由 `functions/stats/[[path]].js` 反代 GoatCounter 的 `/counter/<路径>.json`，路径白名单限 `/posts/.../`，边缘缓存 5 分钟。⚠️ Functions 路由已经在 `static/_routes.json` 的 `/stats/*` 里；改接口后按第 2 节「边缘函数」做线上核对 |
 | 改 Web App Manifest（名称 / 图标 / 主题色） | `static/manifest.webmanifest`。⚠️ 它是**手写 JSON、不能写注释**（加了整份解析失败且静默），所有取舍理由写在 `layouts/partials/favicon.html` 那段注释里；⚠️ `purpose` 别加 `maskable`（图标笔画贴边会被裁）；⚠️ `id` 一旦发布别再改 |
 | 改正文内链（加 / 删锚点词） | **`data/inline-links.json`**（`{a: 锚点, u: 目标URL}`）+ 逻辑在 `layouts/partials/inline-links.html`（挂在 `single.html` 的 `$content` 管线末尾）。⚠️ 加词条前先确认 ① 锚点逐字出现在**其他**文章正文里、② 锚点之间**不互为子串**（否则嵌套 `<a>`）、③ 目标 URL 拿产物目录当真值核对 —— 三条都栽过（见 DESIGN.md 8.10）。⚠️ 数据键带连字符，模板里必须 `index hugo.Data "inline-links"`，写成 `hugo.Data.inlineLinks` 会**静默 nil、0 警告**；⚠️ Hugo 0.168 没有 `strings.ReplaceAll`，用 `strings.Replace … -1` |
 | 改图片放大（放大方式 / 键盘可达性） | 结构在 `layouts/_default/_markup/render-image.html`（`--zoom-src` 挂在 figure 上），样式在第 26 段 ④⑤。⚠️ overlay 是**空壳**（只有 `class`，没有 `<img>`）；`.image-zoom-toggle` 那条**必须带 `display`**，只写定位会让上游的 `display:none` 留下、checkbox 又变回不可聚焦 |
