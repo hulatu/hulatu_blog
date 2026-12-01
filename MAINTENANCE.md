@@ -364,7 +364,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | 改**周刊刊名 / 标语** | 显示用读 `hugo.toml` 的 `params.weeklyName` / `weeklySlogan`（栏目页 h1 来自 `content/weekly/_index.md` 的 `title`，首页卡片、订阅视图、结构化数据读 params）。⚠️ 各期标题里的刊名是字面量，改刊名还要批量替换 `content/weekly/*.md` 的 `title` 与 `archetypes/weekly.md`；导航标签仍是「周刊」，分类仍是「周刊」。周刊页标语样式在 `custom.css` 第 53 段 `.weekly-slogan` |
 | 改**周刊导读卡片** | frontmatter.brief 四个 key → 四个板块（显示顺序固定）：`observe`→本周生活 / `idea`→本周思考 / `read`→本周看到 / `use`→本周发现；标签与 emoji 在 `layouts/partials/weekly-brief.html`，样式在 `custom.css` 第 53 段 `.weekly-brief`。⚠️ 空值整行不输出，老期只有 2–3 个字段时就只显示 2–3 块；写作时四行都填满才完整 |
 | 改**精选导读页** | `data/featured.yaml`（唯一数据源：intro / groups / items.file + note）+ `layouts/_default/featured.html`（样式第 53 段）。⚠️ `file` 是相对 `content/` 的路径，不是 slug/URL —— 改 slug 不会失联；`where ... "File.Path"` 找不到页面时静默跳过，改完数一遍 `.featured-item` 是否等于条目数。⚠️ 只放 5–8 篇，这一页是「先读这几篇」，不再有 `featured: true` 第二套数据 |
-| 改首页列表的对齐 / 间距 | `custom_head.html` 第 04 段。⚠️ 列表必须与 `最近更新：` 标题左对齐（`padding-left: 0`），失效时会缩进 40px；几何值（120px / .95rem / 1.2rem / 1.3 / 2rem）逐值照 yinji，改前想清楚 |
+| 改首页列表的对齐 / 间距 | `custom_head.html` 第 04 段。⚠️ 列表必须与 `最近更新：` 标题左对齐（`padding-left: 0`），失效时会缩进 40px；几何值（120px / .95rem / 1em / 1.3 / 1em）逐值照 yinji，改前想清楚。2026-12-01 起列表上、下与条目间距统一 1em（= 段落 17px） |
 | 改关于页 /「内容平台」一节 | `content/about.md`（纯 Markdown，全站没有头像） |
 | 改联系页 / 换 QQ、微信二维码 | `content/contact-qq.md` / `content/contact-wechat.md`（两处 `src` 仍是图床地址）+ `custom.css` 第 38 段（二维码 / 信息条样式）。⚠️ 两个文件用 front matter 的 `url:` 落在 `/contact/qq/`、`/contact/wechat/`；**别改成 `content/contact/` 目录**（会生成一个 `/contact/` 章节列表页）。关于页两个入口分别指过去 |
 | 改支持页 / 换收款码 | `content/donate.md`（结构 + 文案）+ `custom_head.html` 第 08 段（样式）。⚠️ 换码后要去 Cloudflare Purge `/images/donate/*`（30 天缓存） |
