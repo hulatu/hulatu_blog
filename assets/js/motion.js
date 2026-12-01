@@ -7,8 +7,8 @@
         必须在渲染前注册，所以写在 custom_head.html 的内联引导脚本里（第 67 段）。
      5. 图片放大：从原图位置「长」到全屏、关闭时缩回原位（同文档 View Transition，第 68 段）。
         放大本身是原生 Popover，这一段只是增强；不支持或减少动态效果时什么都不做。
-     6. 关于页相册拼贴：拖动、点击放大、音效、视频悬停播放（custom.css 第 72 段）。
-        视频悬停前不发请求；放大层走原生 Popover；音效用 Web Audio 合成、不加载音频文件。
+     6. 关于页相册拼贴：视频悬停播放（custom.css 第 72 段）。
+        视频悬停前不发请求；放大层走原生 Popover。
    ⚠️ 所有「先藏起来、再显示」的类都由这里自己加：这个文件没加载成功时，什么都不会被藏住。 */
 (function () {
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -209,95 +209,17 @@
     });
   }
 
-  /* ── 6. 关于页相册拼贴：拖动 + 视频悬停 + 放大音效 ───────────────
-     拖动：pointerdown 记下起始 offsetLeft/Top，pointermove 限制在画布内，
-           写回 left/top 的百分比（不是 px），窗口缩放后照片还在一起。
+  /* ── 6. 关于页相册拼贴：视频悬停播放 ───────────────────────────────
      视频：preload="none"，poster 常显；鼠标移进卡片才按 canPlayType 选一种格式、
            设 src 并 play()，移出就 pause() 并回到 0 秒。悬停前不发任何视频请求。
-     音效：Web Audio 合成，不加载任何音频文件。拖动 pick/drop、放大 zoom、
-           关闭 close；画布下方按钮可关掉，选择存 localStorage。
-     放大：短代码里的按钮走原生 Popover（第 5 段负责形变），
-           拖动超过 4px 的那次 click 在捕获阶段拦掉，避免拖完误开。
-     ⚠️ 照片没有其它点击行为；click 只在拖动结束后的那一次被拦。 */
+     放大：短代码里的按钮走原生 Popover（第 5 段负责形变），这一段不介入。
+     2026-12-01 按用户要求去掉拖动与 Web Audio 音效：照片位置只由
+     data/photo-collage.yaml 决定，点击就是放大，不再有拖拽手势。 */
   var collage = document.querySelector('.hl-collage[data-collage]');
   if (collage) {
     var hoverPlay = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var collageItems = collage.querySelectorAll('.hl-collage-item[data-grab]');
-    var topZ = 400;
 
-    /* 音效：第一次拖动/点击时才创建 AudioContext，页面加载不建。 */
-    var soundBtn = document.querySelector('[data-collage-sound]');
-    var soundLabel = soundBtn && soundBtn.querySelector('.hl-collage-sound-label');
-    var soundOn = true;
-    var audioCtx = null;
-    try { soundOn = localStorage.getItem('hl-collage-sound') !== 'off'; } catch (e) {}
-
-    function ensureAudio() {
-      if (!soundOn) return null;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function tone(from, to, dur, type, vol) {
-      var ctx = ensureAudio();
-      if (!ctx) return;
-      var t = ctx.currentTime;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(from, t);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), t + dur);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.02);
-    }
-
-    function sound(kind) {
-      if (!soundOn) return;
-      if (kind === 'pick') tone(620, 900, 0.06, 'triangle', 0.03);
-      else if (kind === 'drop') tone(260, 150, 0.10, 'sine', 0.04);
-      else if (kind === 'zoom') { tone(420, 880, 0.12, 'sine', 0.04); tone(880, 1320, 0.08, 'triangle', 0.018); }
-      else if (kind === 'close') tone(520, 260, 0.09, 'sine', 0.028);
-      else if (kind === 'tick') tone(880, 880, 0.04, 'triangle', 0.02);
-    }
-
-    function renderSound() {
-      if (!soundBtn) return;
-      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-      soundBtn.setAttribute('aria-label', '相册音效');
-      if (soundLabel) soundLabel.textContent = soundOn ? '音效 开' : '音效 关';
-    }
-
-    renderSound();
-
-    if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        if (soundOn) sound('close');
-        soundOn = !soundOn;
-        try { localStorage.setItem('hl-collage-sound', soundOn ? 'on' : 'off'); } catch (e) {}
-        renderSound();
-        if (soundOn) sound('tick');
-      });
-    }
-
-    /* 放大弹层：打开 / 关闭各响一声。toggle 在 showPopover / hidePopover 后触发。 */
-    each(document.querySelectorAll('.image-zoom-overlay[data-collage-zoom]'), function (pop) {
-      pop.addEventListener('toggle', function (e) {
-        if (e.newState === 'open') sound('zoom');
-        else if (e.newState === 'closed') sound('close');
-      });
-    });
-
-    each(collageItems, function (el) {
-      var drag = null;
-      var suppressClick = false;
+    each(collage.querySelectorAll('.hl-collage-item'), function (el) {
       var video = el.querySelector('video[data-collage-video]');
       var videoLoaded = false;
 
@@ -324,73 +246,6 @@
 
       el.addEventListener('pointerenter', startVideo);
       el.addEventListener('pointerleave', stopVideo);
-
-      /* 拖动后浏览器还会补一次 click；在捕获阶段拦掉，避免打开放大层。 */
-      el.addEventListener('click', function (e) {
-        if (!suppressClick) return;
-        suppressClick = false;
-        e.preventDefault();
-        e.stopPropagation();
-      }, true);
-
-      el.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (drag) return;
-        suppressClick = false;
-        sound('pick');
-        drag = {
-          id: e.pointerId,
-          x: e.clientX,
-          y: e.clientY,
-          left: el.offsetLeft,
-          top: el.offsetTop,
-          w: el.offsetWidth,
-          h: el.offsetHeight,
-          moved: false,
-          captured: false
-        };
-        el.style.zIndex = ++topZ;
-        el.classList.add('is-dragging');
-        collage.classList.add('is-dragging');
-        /* 先不 setPointerCapture：一旦捕获，pointerup / click 会被改派给 figure，
-           按钮的原生 Popover 就打不开了。等移动超过阈值再捕获。 */
-      });
-
-      el.addEventListener('pointermove', function (e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        if (!drag.moved && (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4)) {
-          drag.moved = true;
-          if (el.setPointerCapture && !drag.captured) {
-            try { el.setPointerCapture(e.pointerId); drag.captured = true; } catch (err) {}
-          }
-        }
-        var cw = collage.clientWidth;
-        var ch = collage.clientHeight;
-        var x = drag.left + (e.clientX - drag.x);
-        var y = drag.top + (e.clientY - drag.y);
-        x = Math.max(0, Math.min(cw - drag.w, x));
-        y = Math.max(0, Math.min(ch - drag.h, y));
-        el.style.left = (x / cw * 100).toFixed(3) + '%';
-        el.style.top = (y / ch * 100).toFixed(3) + '%';
-      });
-
-      function endDrag(e) {
-        if (!drag || (e && e.pointerId !== drag.id)) return;
-        var id = drag.id;
-        var moved = drag.moved;
-        var captured = drag.captured;
-        drag = null;
-        el.classList.remove('is-dragging');
-        collage.classList.remove('is-dragging');
-        if (captured && el.releasePointerCapture) {
-          try { el.releasePointerCapture(id); } catch (err) {}
-        }
-        suppressClick = moved;
-        if (moved) sound('drop');
-      }
-
-      el.addEventListener('pointerup', endDrag);
-      el.addEventListener('pointercancel', endDrag);
     });
   }
 })();

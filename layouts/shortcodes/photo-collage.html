@@ -1,8 +1,8 @@
 {{- /* ============================================================
-       相册拼贴：关于页的散落照片墙（2026-11-25）
+       相册拼贴：关于页的散落照片墙（2026-11-25，2026-12-01 去掉拖动与音效）
        数据在 data/photo-collage.yaml；样式在 custom.css 第 72 段；
-       拖动 / 点击放大 / 音效 / 视频悬停播放见 assets/js/motion.js 第 5、6 段。
-       ⚠️ 坐标一律用百分比，拖动后写回的也是百分比，窗口缩放不会错位。
+       点击放大 / 视频悬停播放见 assets/js/motion.js 第 5、6 段。
+       ⚠️ 坐标一律用百分比，窗口缩放不会错位；位置只由 YAML 决定，页面里不再能拖动。
        ⚠️ 图片只给 img.hulatu.com 拼边缘缩放；外站图原样输出。
        ⚠️ 放大层必须放在旋转的 figure 外面：figure 有 transform，
           会让 position: fixed 的后代以 figure 为包含块；放到 bar 后面。
@@ -74,7 +74,7 @@
            并输出 ZgotmplZ；必须整串过 safeCSS。 */ -}}
     {{- $itemStyle := printf "--x:%v;--y:%v;--w:%v;--rot:%v;--z:%d;--ar:%s" $item.x $item.y $item.w $rot $z $ar -}}
 
-<figure class="hl-collage-item{{ if eq $shape "stamp" }} hl-collage-item-stamp{{ end }}" data-grab data-shape="{{ $shape }}" style="{{ $itemStyle | safeCSS }}">
+<figure class="hl-collage-item{{ if eq $shape "stamp" }} hl-collage-item-stamp{{ end }}" data-shape="{{ $shape }}" style="{{ $itemStyle | safeCSS }}">
   {{- if eq $shape "stamp" }}
   <span class="hl-collage-stamp">
     <span class="hl-collage-stamp-paper">
@@ -114,15 +114,7 @@
   {{- end }}
 </section>
 <div class="hl-collage-bar">
-  <span class="hl-collage-hint">拖动摆放 · 点击放大</span>
-  <button type="button" class="hl-collage-sound" data-collage-sound aria-pressed="true" aria-label="相册音效">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-      <path class="hl-collage-sound-wave" d="M16 8.6a4.6 4.6 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-      <path class="hl-collage-sound-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-    <span class="hl-collage-sound-label">音效 开</span>
-  </button>
+  <span class="hl-collage-hint">点击放大</span>
 </div>
 {{- /* 放大层放在旋转 figure 外面，fixed 才以视口为包含块。 */ -}}
 {{- range $overlays }}

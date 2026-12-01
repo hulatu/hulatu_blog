@@ -3,7 +3,8 @@
 # 用法：在 content/about.md 里插入 {{< photo-collage >}}。
 # 这里的位置全部按 1040 × 520 的画布换算成百分比：
 #   x = left / 1040 × 100，y = top / 520 × 100，w = width / 1040 × 100。
-# 拖动后的新位置也会以百分比写回，所以缩放窗口不会错位。
+# 2026-12-01 起照片在页面上不再能拖动；位置只由这里的 x / y / w 决定，
+# 想调整就直接改数值（窗口缩放不会错位）。
 #
 # 每个元素：
 #   type    photo | video | stamp
@@ -25,7 +26,7 @@ items:
     alt: 本科毕业照
     shape: rect
     ar: "3 / 4"
-    x: 54.52
+    x: 45.00
     y: 55.00
     w: 13.46
     rot: -3
@@ -39,7 +40,7 @@ items:
     shape: circle
     ar: "1 / 1"
     x: 82.88
-    y: 28.27
+    y: 30.00
     w: 14.42
     rot: -2
     z: 90
@@ -51,8 +52,8 @@ items:
     alt: 回来途中的夕阳（循环片段）
     shape: rect
     ar: "4 / 5"
-    x: 43.75
-    y: 9.62
+    x: 34.00
+    y: 8.50
     w: 14.23
     rot: 2
     z: 12
@@ -62,8 +63,8 @@ items:
     alt: 硕士期间室友拍摄
     shape: rect
     ar: "3 / 4"
-    x: 33.56
-    y: 3.65
+    x: 18.50
+    y: 1.50
     w: 13.46
     rot: -3
     z: 13
@@ -73,8 +74,8 @@ items:
     alt: 我的自行车
     shape: rect
     ar: "3 / 4"
-    x: 1.83
-    y: 53.46
+    x: 1.50
+    y: 52.00
     w: 13.46
     rot: -4
     z: 14
@@ -84,8 +85,8 @@ items:
     alt: 我在图书馆看书
     shape: rect
     ar: "3 / 4"
-    x: 16.54
-    y: 35.96
+    x: 19.00
+    y: 33.50
     w: 13.46
     rot: 5
     z: 15
@@ -95,8 +96,8 @@ items:
     alt: 长沙旅游照
     shape: rect
     ar: "3 / 4"
-    x: 43.08
-    y: 53.46
+    x: 30.00
+    y: 51.50
     w: 13.46
     rot: 3
     z: 16
@@ -107,8 +108,8 @@ items:
     shape: stamp
     label: 开封
     sub: POSTE · III
-    x: 89.42
-    y: 66.54
+    x: 73.50
+    y: 62.00
     w: 8.85
     rot: 4
     z: 17
@@ -119,8 +120,8 @@ items:
     shape: stamp
     label: 郑州
     sub: POSTE · II
-    x: 83.85
-    y: 65.00
+    x: 67.50
+    y: 60.50
     w: 8.85
     rot: -2
     z: 18
@@ -131,8 +132,8 @@ items:
     shape: stamp
     label: 南昌
     sub: POSTE · I
-    x: 78.08
-    y: 67.69
+    x: 61.50
+    y: 62.00
     w: 8.85
     rot: -9
     z: 19
@@ -142,8 +143,8 @@ items:
     alt: 南昌北湖边
     shape: rect
     ar: "3 / 4"
-    x: 82.50
-    y: 4.23
+    x: 81.00
+    y: 5.00
     w: 13.46
     rot: 4
     z: 20
@@ -153,23 +154,11 @@ items:
     alt: 皮肤巅峰时刻的自拍
     shape: rect
     ar: "3 / 4"
-    x: 3.17
-    y: 7.88
+    x: 2.00
+    y: 6.00
     w: 13.46
     rot: -5
     z: 103
-
-  # 占位：南昌炒粉
-  - type: photo
-    src: https://img.hulatu.com/post/hk9EFx.jpeg
-    alt: 南昌炒粉
-    shape: rect
-    ar: "3 / 4"
-    x: 33.56
-    y: 59.81
-    w: 13.46
-    rot: -2
-    z: 22
 
   # 占位：双柚柠香冰萃
   - type: photo
@@ -177,23 +166,11 @@ items:
     alt: 双柚柠香冰萃
     shape: rect
     ar: "3 / 4"
-    x: 12.12
-    y: 58.85
+    x: 15.00
+    y: 55.50
     w: 13.46
     rot: 3
     z: 23
-
-  # 占位：金色麦浪
-  - type: photo
-    src: https://img.hulatu.com/post/fJxe0U.webp
-    alt: 金色麦浪
-    shape: rect
-    ar: "3 / 4"
-    x: 14.04
-    y: 2.50
-    w: 13.46
-    rot: 4
-    z: 101
 
   # 占位：在 KFC 阅读博客
   - type: photo
@@ -201,31 +178,19 @@ items:
     alt: 在 KFC 阅读博客
     shape: rect
     ar: "3 / 4"
-    x: 72.50
-    y: 17.88
+    x: 66.50
+    y: 13.00
     w: 13.46
     rot: 6
     z: 25
-
-  # 占位：抹茶冰激凌
-  - type: photo
-    src: https://img.hulatu.com/post/zCaE4N.jpeg
-    alt: 抹茶冰激凌
-    shape: rect
-    ar: "3 / 4"
-    x: 60.48
-    y: 58.85
-    w: 13.46
-    rot: 4
-    z: 26
 
   - type: photo
     src: https://img.hulatu.com/post/YNLtv0.webp
     alt: 我在地铁被小张偷拍
     shape: rect
     ar: "3 / 4"
-    x: 60.58
-    y: 7.12
+    x: 51.00
+    y: 2.50
     w: 13.46
     rot: -2
     z: 27

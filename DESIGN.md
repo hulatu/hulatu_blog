@@ -339,7 +339,8 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
   `0 8px 32px rgba(0,0,0,.3)`）。
 - **`hr` 是虚线**：`hr { border: 0; border-top: 1px dashed }`。
   首页「题记 + 简介」和「最近更新」之间那条分隔就是它，**不用加类名**；
-  首页这一条的下边距单独给到 2rem（`custom.css` 第 33 段），让「最近更新」上下一致。
+  首页这一条的上、下边距都是 1em（= 段落间距 17px，`custom.css` 第 33 段），
+  让「最近更新」上下对称，也与链接行到虚线的距离一致。
 - **长文页引用框**：`content.long-form blockquote` —— 3px
   `--link-color` 左线、浅蓝底（亮 `#eef4fd` / 深 `#1a2230`）、左上角
   2em 低饱和 `“`（opacity .3）、右侧圆角 12px。只挂 `posts` + `weekly`
@@ -473,8 +474,9 @@ hulatu.com（本站：上游主题 + 29 个站点层覆盖文件）
   视觉不占位，但读屏与搜索引擎拿到完整的 h1 → h2 大纲；可见标题仍从「最近更新」的 h2 开始。
 - 首页的 `content/_index.md` 带 `bodyClass: "home"`：`main` 顶部留 24px（`custom.css` 第 33-b 段），
   否则题记引用（`margin: 0`）会贴住页头。`bodyClass` 也是 `/roll/` 的排版钩子。
-- 「最近更新」那一行上下间距一致：h2 边距清零，上面虚线 `margin-bottom: 2rem`、
-  下面列表 `margin-top: 2rem`，各 32px（`custom.css` 第 33 段）。
+- 「最近更新」那一行上下间距一致：h2 边距清零，上面虚线 `margin-bottom: 1em`、
+  下面列表 `margin-top: 1em`，各 17px（`custom.css` 第 04 / 33 段）；
+  列表条目之间也是 1em，首页的小间距统一到段落节奏，整块下来更紧、更整齐。
 - **文案全在 `content/_index.md`**，模板只负责分隔线、列表、周刊块和精选入口。
 - **首页没有 Now 与代表作区块**（用户要求移除，相关模板与数据已删）。
 - **导航右侧的搜索按钮（「搜索 /」）与深浅色图标按钮由 `partials/nav.html` 静态输出**，
@@ -984,8 +986,10 @@ md 里**不要**再手写 `{#pin-yin}`。
 - 桌面目录 `position: fixed`，**贴正文列右缘 16px**（`left: calc(50vw + 680px/2 + 16px)`），宽 `min(200px, 可用右边界距)`；标签始终显示，不再需要悬停展开。长目录在 80dvh 内滚动，上下各 12px 渐隐。
 - 竖线在面板左缘 8px；每个条目的空心圆 9px、圆心 8.5px，落在同一条线上。层级只缩进标签（26 / 40 / 54px），圆仍在同一条竖线上。
 - 当前节：圆用链接蓝描边 + 4px 半透明光晕 + 3px 内点；标签转链接蓝并加粗到 600；带 `aria-current="location"`。悬停只变圆环与文字，不改变布局。
-- 手机顶部折叠目录的 `<summary>` 同步显示「目录 · 当前节」（`#tocMobileCurrent`，过长截断，空值时隐藏）。
+- 手机顶部折叠目录的 `<summary>` 同步显示「目录 · 当前节」（`#tocMobileCurrent`，过长截断，空值时隐藏）；展开后的列表项也会被点亮（`.toc-mobile-list a.active`，链接蓝 + 600）。
 - 滚动页面导致当前节变化时，`toc.js` 把当前节滚进面板可视区（只改 `toc.scrollTop`，不滚整页）。
+- **滚到页面底部**：最后几节可能始终越不过 100px 阅读线（短页面尤其明显，例如关于页的后两节），此时改为点亮视口里最后一个可见标题，保证目录最后几项也有亮起的时候。
+- **点目录后锁住被点的项**：平滑滚动期间 IntersectionObserver 会把高亮算回上一节，所以点击后先锁定该条目，直到用户下一次主动滚动（滚轮 / 触摸 / 键盘 / 拖滚动条）才交还给阅读线。
 - 手机折叠目录只给 **h2 ≥ 3** 的页；用原生 `<details>`，零 JS。类名不能用 `.toc-nav`（会抢走主题 `toc.html` 的 `querySelector`，且主题给 `.toc-nav a` 设了透明色）。
 - 目录锚点与正文 id 由 `render-heading` / Goldmark 生成，和目录是否显示无关；`partials/toc-anchors.html` 把主题目录里的 href 换成同一套拼音锚点。
 - 打印时两份目录都隐藏。
@@ -1249,7 +1253,7 @@ CSS 拿不到 location，只能由模板给。
 | `layouts/shortcodes/home-stats.html` | 首页身份条「文章 N 篇，周刊 N 篇，运行 N 天。」的 shortcode | **2026-11-27 起首页不再调用，文件保留**；要恢复就在 `content/_index.md` 加回 `{{< home-stats >}}`。只输出纯内联文本 + 句号，不加 span / class / `<br>` |
 | `layouts/shortcodes/writing-stats.html` | 关于页「写作统计」+ 过去 365 天发布热力图，构建期算好输出静态 span | 只统计 posts + weekly；字数算法同 byline（汉字每字 1、英文每词 1）；热力图按发布日期。⚠️ 别把 `.Plain` 换成 `.Content`（会把 HTML 标签算进字数）；样式第 51 段 |
 | `layouts/shortcodes/mail-link.html` | 正文里的邮箱浮层（`about.md`「联系我」、`roll.md`「交友原则」） | 复用 `hello.html`，不另写标记。⚠️ `hello.js` 必须遍历页面上所有 `.hello`；正文里的卡片左对齐（`content .hello-card`），居中会在窄屏溢出 |
-| `layouts/shortcodes/photo-collage.html` | 关于页相册拼贴，读 `data/photo-collage.yaml`，输出 18 个绝对定位元素（照片 / 视频 / 邮票） | 画布宽度跟正文一致，内部坐标全用百分比，拖动后 JS 也写回百分比；图片 240 / 邮票 160（q78）；视频按 `canPlayType` 只选 MP4 或 WebM 之一，悬停才设 `src`；照片 / 邮票点击放大（1200 / 600px，原生 Popover；VT 从缩略图长出来，白框 + 毛玻璃 + 说明），音效用 Web Audio 合成、画布下方可关；无彩虹光晕；样式第 72 段、脚本 `motion.js` 第 5/6 段。⚠️ 不要给 `.hl-collage` 加 `container-type`（实测和顶层 Popover 一起会卡死）；⚠️ `style` 里有 `3 / 4` 这类带斜杠的 CSS 值，必须整串 `safeCSS`，否则输出 `ZgotmplZ` |
+| `layouts/shortcodes/photo-collage.html` | 关于页相册拼贴，读 `data/photo-collage.yaml`，输出照片 / 视频 / 邮票等绝对定位元素（数量与位置全由 YAML 决定） | 画布宽度跟正文一致，内部坐标全用百分比（2026-12-01 起不能拖动，位置只由 YAML 决定）；图片 240 / 邮票 160（q78）；视频按 `canPlayType` 只选 MP4 或 WebM 之一，悬停才设 `src`；照片 / 邮票点击放大（1200 / 600px，原生 Popover；VT 从缩略图长出来，白框 + 毛玻璃 + 说明）；无彩虹光晕、无音效；样式第 72 段、脚本 `motion.js` 第 5/6 段。⚠️ 不要给 `.hl-collage` 加 `container-type`（实测和顶层 Popover 一起会卡死）；⚠️ `style` 里有 `3 / 4` 这类带斜杠的 CSS 值，必须整串 `safeCSS`，否则输出 `ZgotmplZ` |
 
 #### 样式、脚本与生成器
 

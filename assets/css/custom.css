@@ -322,18 +322,20 @@
   /*
   04 首页「最近更新」：两列 grid（120px 日期 + 标题），≤480px 收成单列并隐藏日期。
   ⚠️ 日期色用 `--text-color-tertiary`，不要写死 `#999`（深色下对比度不足）。
+  2026-12-01：列表上下与条目间距统一到 1em（= 段落间距 17px），
+  首页小间距全部走同一个节奏；标题行与列表之间不再多留 2rem。
   */
   .recent-posts {
     list-style: none;
     padding-left: 0;
-    margin-top: 2rem;
+    margin-top: 1em;
     margin-bottom: 0;
   }
 
   .recent-posts li {
     display: grid;
     grid-template-columns: 120px 1fr;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1em;
     line-height: 1.3;
   }
 
@@ -2042,10 +2044,11 @@
     white-space: nowrap;
   }
 
-  /* 首页「最近更新」那一行上下间距一致：上面的虚线与标题、标题与第一条列表各留 2rem。
+  /* 首页「最近更新」那一行上下间距一致：上面的虚线与标题、标题与第一条列表各留 1em。
+     1em = 段落间距 17px，与链接行到虚线的距离完全相同。
      ⚠️ 只作用于首页（body.home），其他页没有这一行。 */
   .home main hr {
-    margin-bottom: 2rem;
+    margin-bottom: 1em;
   }
 
   /*
@@ -2935,6 +2938,12 @@
     .toc-mobile-list a:hover {
       color: var(--link-color);
     }
+
+    /* 当前节：与桌面目录同一套强调（链接蓝 + 加粗），由 toc.js 点亮。 */
+    .toc-mobile-list a.active {
+      color: var(--link-color);
+      font-weight: 600;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -3567,8 +3576,8 @@
   `where` 找不到页面时是静默跳过，构建不会报错。
   */
   .latest-weekly {
-    margin: 2.4rem 0 0;
-    padding: 1rem 1.15rem 0.95rem;
+    margin: 2rem 0 0;
+    padding: 1rem 1.15rem;
     border-left: 3px solid var(--link-color);
     border-radius: 0 8px 8px 0;
     /* 与长文页引用框同款底色（#eef4fd / 深色 #1a2230），不用渐变。 */
@@ -3609,7 +3618,7 @@
   }
 
   .latest-weekly-title-wrap {
-    margin: 0.7rem 0 0;
+    margin: 0.65rem 0 0;
     font-size: 1.12rem;
     font-weight: 600;
     line-height: 1.45;
@@ -3660,7 +3669,7 @@
   }
 
   .latest-weekly-desc {
-    margin: 0.55rem 0 0;
+    margin: 0.5rem 0 0;
     font-size: 0.93rem;
     line-height: 1.65;
     color: var(--text-color-secondary);
@@ -3673,8 +3682,8 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.3rem 1rem;
-    margin-top: 0.85rem;
-    padding-top: 0.6rem;
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
     border-top: 1px solid var(--border-color);
   }
 
@@ -5196,23 +5205,23 @@
   }
 
 /*
-  72 关于页相册拼贴（2026-11-25）
+  72 关于页相册拼贴（2026-11-25，2026-12-01 去掉拖动与音效）
   短代码 layouts/shortcodes/photo-collage.html → 数据 data/photo-collage.yaml
      section.hl-collage[data-collage]                ← 宽度随正文、比例 1040:520 的点阵画布
-       figure.hl-collage-item[data-grab]             ← 绝对定位，--x/--y/--w/--rot/--z/--ar
+       figure.hl-collage-item                       ← 绝对定位，--x/--y/--w/--rot/--z/--ar
          span.hl-collage-card                        ← 拍立得白框（circle / rect）
            span.hl-collage-media > button / video     ← 媒体，aspect-ratio 由 --ar 控制
              button.image-zoom-label.hl-collage-zoom  ← 点击放大（原生 Popover）
            span.hl-collage-grain                     ← 胶片噪点
        邮票是另一套结构：paper 上挂 SVG 齿孔 mask，城市名绝对定位在右上。
-     .hl-collage-bar                                ← 画布下方提示 + 音效开关
+     .hl-collage-bar                                ← 画布下方提示
      div.image-zoom-overlay[data-collage-zoom]      ← 放大层，必须放在旋转 figure 外面
-  交互：拖动 / 点击放大 / 音效 / 视频悬停播放（motion.js 第 5、6 段）。
+  交互：点击放大 / 视频悬停播放（motion.js 第 5、6 段）。位置只在 YAML 里调整。
   2026-11-25 精简：素材按 720 画布重出（图 240 / 邮票 160、q78；视频 300px / 5s），
   视频改为悬停才加载播放，彩虹光晕整段删除（DOM 少 18 个 mix-blend 层）。
-  同日加点击放大（1200px 放大源，点击才下载；白框 + 毛玻璃 + 说明，VT 从缩略图长出来）
-  与 Web Audio 合成的拖动 / 放大音效。
-  ⚠️ 位置全用百分比；拖动时 JS 也写回百分比，窗口缩放不会错位。
+  同日加点击放大（1200px 放大源，点击才下载；白框 + 毛玻璃 + 说明，VT 从缩略图长出来）。
+  2026-12-01 按用户要求去掉拖动与 Web Audio 音效，照片不再可拖，鼠标不改抓取形状。
+  ⚠️ 位置全用百分比；窗口缩放不会错位。
   ⚠️ 画布宽度跟正文一致（width: 100%），内部仍按 1040×520 的坐标换算；
      靠 aspect-ratio 整体缩放，不要再加 left / translate 把它顶出正文。
   ⚠️ 不要给 .hl-collage 加 container-type：实测它和顶层 Popover 一起会把页面卡死；
@@ -5237,7 +5246,7 @@
     --hl-stamp-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 150%27%3E%3Cmask id=%27m%27%3E%3Crect width=%27100%27 height=%27150%27 fill=%27white%27/%3E%3Cg fill=%27black%27%3E%3Ccircle cx=%275%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%275%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2715%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2715%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2725%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2725%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2735%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2735%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2745%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2745%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2755%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2755%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2765%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2765%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2775%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2775%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2785%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2785%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%2795%27 cy=%270%27 r=%273.2%27/%3E%3Ccircle cx=%2795%27 cy=%27150%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%275%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%275%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2715%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2715%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2725%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2725%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2735%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2735%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2745%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2745%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2755%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2755%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2765%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2765%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2775%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2775%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2785%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2785%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%2795%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%2795%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%27105%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%27105%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%27115%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%27115%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%27125%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%27125%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%27135%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%27135%27 r=%273.2%27/%3E%3Ccircle cx=%270%27 cy=%27145%27 r=%273.2%27/%3E%3Ccircle cx=%27100%27 cy=%27145%27 r=%273.2%27/%3E%3C/g%3E%3C/mask%3E%3Crect width=%27100%27 height=%27150%27 fill=%27white%27 mask=%27url%28%23m%29%27/%3E%3C/svg%3E");
   }
 
-  /* 画布下面的小工具条：拖动/放大提示 + 音效开关。 */
+  /* 画布下面的小工具条：只有一行点击放大的提示。 */
   .hl-collage-wrap {
     width: 100%;
   }
@@ -5245,7 +5254,6 @@
   .hl-collage-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     margin: 8px 0 3rem;
     font-size: 12px;
@@ -5255,67 +5263,6 @@
 
   .hl-collage-hint {
     letter-spacing: 0.02em;
-  }
-
-  .hl-collage-sound {
-    -webkit-appearance: none;
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
-    padding: 2px 8px;
-    border: 1px solid var(--hl-hair);
-    border-radius: 999px;
-    background: var(--hl-bg);
-    color: var(--hl-mute);
-    font: inherit;
-    font-size: 12px;
-    line-height: 1.4;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-  }
-
-  .hl-collage-sound:hover {
-    border-color: var(--hl-mute);
-    background: var(--hl-bg-subtle);
-    color: var(--hl-ink);
-  }
-
-  .hl-collage-sound[aria-pressed="true"] {
-    color: var(--hl-ink);
-  }
-
-  .hl-collage-sound svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  .hl-collage-sound-slash {
-    display: none;
-  }
-
-  .hl-collage-sound[aria-pressed="false"] .hl-collage-sound-wave {
-    display: none;
-  }
-
-  .hl-collage-sound[aria-pressed="false"] .hl-collage-sound-slash {
-    display: block;
-  }
-
-  /* 触屏把音效开关的命中区撑到约 45px，外观不变。 */
-  @media (pointer: coarse) {
-    .hl-collage-sound {
-      position: relative;
-    }
-
-    .hl-collage-sound::after {
-      content: "";
-      position: absolute;
-      inset: -11px;
-      border-radius: inherit;
-    }
   }
 
   /* 木纹纸的暗角，压在照片下面。 */
@@ -5340,23 +5287,12 @@
     z-index: var(--z, 1);
     transform: perspective(600px) rotate(calc(var(--rot) * 1deg));
     transform-origin: 50% 50%;
-    touch-action: none;
-    cursor: grab;
     -webkit-user-select: none;
     user-select: none;
   }
 
   .hl-collage-item:focus {
     outline: none;
-  }
-
-  .hl-collage-item.is-dragging {
-    z-index: 400;
-    cursor: grabbing;
-  }
-
-  .hl-collage.is-dragging {
-    cursor: grabbing;
   }
 
   /* 拍立得卡框 */
@@ -5573,16 +5509,6 @@
     }
   }
 
-  .hl-collage-item.is-dragging .hl-collage-card,
-  .hl-collage-item.is-dragging .hl-collage-stamp-paper {
-    transition: none;
-    transform: scale(1.03);
-  }
-
-  .hl-collage-item.is-dragging .hl-collage-card {
-    box-shadow: 0 4px 8px rgba(17, 19, 21, 0.1), 0 26px 48px -14px rgba(17, 19, 21, 0.36);
-  }
-
   /* 小屏和原站一样整块隐藏（连提示条和放大层一起）；手机读者不受影响。 */
   @media (max-width: 719px) {
     .hl-collage-wrap {
@@ -5597,9 +5523,7 @@
     }
 
     .hl-collage-item:hover .hl-collage-card,
-    .hl-collage-item:hover .hl-collage-stamp-paper,
-    .hl-collage-item.is-dragging .hl-collage-card,
-    .hl-collage-item.is-dragging .hl-collage-stamp-paper {
+    .hl-collage-item:hover .hl-collage-stamp-paper {
       transform: none;
     }
   }
