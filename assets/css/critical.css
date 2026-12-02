@@ -19,6 +19,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 nav a { margin-right: 8px; }
 content { line-height: 1.8; }
 content ul, content ol { padding-left: 1.5em; }
+content ul ul, content ol ol, content ul ol, content ol ul { padding-left: 1.2em; }
 hr { border-width: 1px 0px 0px; border-style: dashed none none; border-color: currentcolor; border-image: none; }
 i { font-style: normal; }
 time { font-family: var(--font-secondary); font-size: 15px; }
@@ -39,7 +40,7 @@ div.toc::-webkit-scrollbar { display: none; }
 .toc-nav { padding: 1.5rem; }
 .toc-nav ul { list-style: none; padding: 0px; margin: 0px; }
 .toc-nav li { margin: 8px 0px; }
-.toc-nav a { display: block; text-decoration: none; color: transparent; padding: 0px 12px; transition: 0.2s; font-size: 0.9rem; line-height: 1.4; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.toc-nav a { display: block; text-decoration: none; color: transparent; padding: 0px 12px; font-size: 0.9rem; line-height: 1.4; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .toc-nav:hover a { color: var(--text-color-tertiary); }
 .toc-nav a::before { content: ""; display: inline-block; width: 16px; height: 4px; background-color: var(--text-color-tertiary); border-radius: 16px; margin-right: 12px; vertical-align: middle; }
 .toc-nav a.active, .toc-nav a:hover { text-decoration: none; color: var(--text-color-primary); }
@@ -180,6 +181,14 @@ a { color: rgb(0, 0, 0); text-decoration: none; }
 ul.blog-posts li.year-heading { display: block; }
 ul.blog-posts h2 { font-size: 1.17em; margin: 1.3em 0px 0.45em; }
 ul.blog-posts .year-count { margin-left: 0.55em; font-size: 0.62em; font-weight: 400; letter-spacing: 0.02em; color: var(--text-color-tertiary); font-variant-numeric: tabular-nums; }
+ul.blog-posts-collapsible > li.year-group { display: block; }
+.archive-year > summary { display: flex; align-items: baseline; gap: 0.55em; margin: 1.3em 0px 0.45em; cursor: pointer; list-style: none; font-size: 1.17em; font-weight: 600; user-select: none; }
+.archive-year > summary::-webkit-details-marker { display: none; }
+ul.blog-posts .archive-year > summary span { flex: 0 0 auto; }
+ul.blog-posts .archive-year > summary .year-count { margin-left: 0px; }
+.archive-year > summary::after { content: "+"; margin-left: auto; font-weight: 400; color: var(--text-color-tertiary); line-height: 1; }
+.archive-year[open] > summary::after { content: "−"; }
+.archive-year > .year-posts { margin: 0px; }
 .recent-posts-head { font-size: 1.17em; margin: 0px; }
 .recent-posts-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .recent-posts-head-row .featured-entry { margin: 0px; font-size: 0.9em; line-height: 1.4; white-space: nowrap; }
@@ -340,8 +349,7 @@ html .back-top, html .giscus-toggle { transition: scale .18s var(--hl-ease-out);
 html .hl-ctrl-btn:active, html .back-top:active, html .code-copy:active, html .giscus-toggle:active, html .hello-copy:active { transition-duration: 0.08s; }
 }
 @media (prefers-reduced-motion: no-preference){
-content :is(h2, h3, h4):target, content sup[id^="fnref"]:target { border-radius: 4px; animation: hl-target-flash 1.4s var(--hl-ease-out); }
-:is(a, button, summary, [tabindex]):focus-visible { animation: hl-focus-in .14s var(--hl-ease-out); }
+content :is(h2, h3, h4):target, content sup[id^="fnref"]:target { border-radius: 4px; animation: hl-target-flash .3s var(--hl-ease-out); }
 }
 @media (prefers-reduced-motion: reduce){
 a, .hl-cmd-item { transition: none; }
@@ -349,6 +357,7 @@ a, .hl-cmd-item { transition: none; }
 @media (prefers-reduced-motion: no-preference){
 details { interpolate-size: allow-keywords; }
 details::details-content { block-size: 0px; overflow: visible clip; transition: block-size .18s var(--hl-ease-out),content-visibility .18s allow-discrete; }
+details[open]::details-content { block-size: auto; transition-duration: 0.26s; }
 }
 :root { --hl-ease-out: cubic-bezier(0.33,1,0.68,1); --hl-ease-in: cubic-bezier(0.32,0,0.67,0); }
 :root { --mark-bg: rgba(250,204,21,0.38); }

@@ -58,7 +58,6 @@
           <img id="{{ $thumbId }}" src="{{ $imgSrc | safeURL }}" alt="{{ $item.alt }}" loading="lazy" decoding="async" draggable="false" class="zoomable-image" />
         </button>
         {{- end }}
-        <span class="hl-collage-grain" aria-hidden="true"></span>
       </span>
       {{- with $item.label }}
       <span class="hl-collage-stamp-label" aria-hidden="true">
@@ -78,7 +77,6 @@
         <img id="{{ $thumbId }}" src="{{ $imgSrc | safeURL }}" alt="{{ $item.alt }}" loading="lazy" decoding="async" draggable="false" class="zoomable-image" />
       </button>
       {{- end }}
-      <span class="hl-collage-grain" aria-hidden="true"></span>
     </span>
   </span>
   {{- end }}

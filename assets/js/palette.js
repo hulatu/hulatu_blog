@@ -217,9 +217,11 @@
   if (openCmdBtn) openCmdBtn.addEventListener('click', openCmd);
 
   if (openCmdBtn) {
+    var warmIndex = function () { loadIndex(); };
     openCmdBtn.addEventListener('pointerenter', function (e) {
-      if (e.pointerType === 'mouse') loadIndex();
+      if (e.pointerType === 'mouse') warmIndex();
     }, { once: true });
+    openCmdBtn.addEventListener('touchstart', warmIndex, { once: true, passive: true });
   }
   if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
 
