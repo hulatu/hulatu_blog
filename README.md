@@ -8,7 +8,7 @@
 
 <br>
 
-[![内容](https://img.shields.io/static/v1?label=%E5%86%85%E5%AE%B9&message=113%20%E7%AF%87&color=1b1917&style=flat-square)](https://hulatu.com/archive/)
+[![内容](https://img.shields.io/static/v1?label=%E5%86%85%E5%AE%B9&message=114%20%E7%AF%87&color=1b1917&style=flat-square)](https://hulatu.com/archive/)
 [![周刊](https://img.shields.io/static/v1?label=%E5%91%A8%E5%88%8A&message=32%20%E6%9C%9F&color=c0392b&style=flat-square)](https://hulatu.com/weekly/)
 [![Hugo](https://img.shields.io/static/v1?label=Hugo&message=0.170&color=ff4088&style=flat-square&logo=hugo&logoColor=white)](https://gohugo.io/)
 [![部署](https://img.shields.io/static/v1?label=%E9%83%A8%E7%BD%B2&message=Cloudflare%20Pages&color=f38020&style=flat-square&logo=cloudflare&logoColor=white)](#-发布)
@@ -271,8 +271,8 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 
 | 项 | 当前值 |
 | --- | --- |
-| 内容 | 文章 **113** 篇 + 周刊 **32** 期 = **145** 个内容页（另有 2 个 section index，共 147 个 Markdown）；草稿 0 篇 |
-| 分类 | 8 个：思考 40 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
+| 内容 | 文章 **114** 篇 + 周刊 **32** 期 = **146** 个内容页（另有 2 个 section index，共 148 个 Markdown）；草稿 0 篇 |
+| 分类 | 8 个：思考 41 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 产出 HTML | 413 个 |
