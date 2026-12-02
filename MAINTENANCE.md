@@ -16,8 +16,8 @@
 
 | 项 | 当前值 |
 | --- | --- |
-| 内容 | 文章 **113** 篇 + 周刊 **32** 期 = **145** 个内容页（另有 2 个 section index，共 147 个 Markdown）；草稿 0 篇 |
-| 分类 | 8 个：思考 40 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
+| 内容 | 文章 **114** 篇 + 周刊 **32** 期 = **146** 个内容页（另有 2 个 section index，共 148 个 Markdown）；草稿 0 篇 |
+| 分类 | 8 个：思考 41 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 根级独立页 | 15 个（`content/*.md`，不含首页 `_index.md`） |
 | 站点层 | `layouts/` 57 个文件 + `assets/js/` 9 个 + `assets/css/` 3 个 |
@@ -28,8 +28,8 @@
 | 产出 HTML | 413 个 |
 | sitemap | 165 条 |
 | 标签词条页 | 239 个（`noindex`） |
-| CSS | `/css/main.min.*.css` 78.3 KB，gzip 15.9 KB |
-| 全站 JS | `/js/site.min.*.js` 22.4 KB，gzip 7.8 KB |
+| CSS | `/css/main.min.*.css` 76.9 KB，gzip 15.7 KB |
+| 全站 JS | `/js/site.min.*.js` 20.5 KB，gzip 7.1 KB |
 | 搜索索引 | `/index.json` 143.5 KB，gzip 63.1 KB |
 | 文章页 HTML | 中位数 27.1 KB，gzip 9.7 KB |
 | 首页 HTML | 12.2 KB，gzip 4.9 KB |
