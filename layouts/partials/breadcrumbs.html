@@ -1,10 +1,3 @@
-{{- /* 文章层级结构化数据（BreadcrumbList JSON-LD）。
-       2026-11-27 起**不再输出可见面包屑**：文章页标题上方没有「首页 / 归档 / 分类」，
-       分类入口并进文末标签行（single.html 的 .post-taxonomy）。
-       周刊仍然不加分类：周刊的分类固定是「周刊」，不提供额外信息。
-       ⚠️ 只给文章页（posts / weekly）；/about/ /roll/ 等一级页面不输出。
-       ⚠️ 分类用 .GetTerms 取词条页对象（有 LinkTitle / RelPermalink）。
-       ⚠️ 视觉上已经没有 nav；不要按 <nav class=breadcrumbs> 做验收。 */ -}}
 {{- $isPost := and .IsPage (in (slice "posts" "weekly") .Type) -}}
 {{- if $isPost -}}
 
@@ -23,10 +16,7 @@
       {{- $catName = $first.LinkTitle -}}
       {{- $catURL = $first.RelPermalink -}}
     {{- end -}}
-  {{- end -}}
-
-  {{- /* JSON-LD 含当前文章。文章 4 段（首页 / 归档 / 分类 / 当前），周刊 3 段。 */ -}}
-  {{- $items := slice
+  {{- end -}}{{- $items := slice
     (dict "@type" "ListItem" "position" 1 "name" "首页" "item" .Site.Home.Permalink)
     (dict "@type" "ListItem" "position" 2 "name" $sectionName "item" (absURL $sectionURL)) -}}
   {{- $pos := 2 -}}
@@ -35,10 +25,5 @@
     {{- $items = $items | append (dict "@type" "ListItem" "position" $pos "name" . "item" (absURL $catURL)) -}}
   {{- end -}}
   {{- $items = $items | append (dict "@type" "ListItem" "position" (add $pos 1) "name" $.Title "item" $.Permalink) -}}
-  {{- $ld := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
-
-{{- /* ⚠️ 必须 `jsonify | safeJS`：少了 safeJS，整段会被 html/template 包成 JS 字符串。
-       ⚠️ jsonify 之后不能再接 replace 等过滤器（返回类型降级，safeJS 也救不回）。
-       ⚠️ jsonify 已把 < > & 转义成 \u003c 等，不需要再防 </script>。 */ -}}
-<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- $ld := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- end -}}

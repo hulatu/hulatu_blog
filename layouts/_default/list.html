@@ -1,12 +1,8 @@
-{{- /* 站点层覆盖：翻译上游写死的英文文案（篇数 / 搜索 / 筛选）。
-       列表本体在 partials/post-list.html，与 /archive/ 共用。 */ -}}
 {{ define "main" }}
 <content>
   {{ if not .Data.Singular }}
   <h1>{{ .Title }}</h1>
-  {{ else }}
-  {{- /* 词条页（/tags/xxx/、/categories/xxx/）：标题就是词条名。 */ -}}
-  <h1>{{ .Title }}</h1>
+  {{ else }}<h1>{{ .Title }}</h1>
   <small><a href="{{ "archive/" | relURL }}">全部文章</a></small>
   {{ end }}
 
@@ -25,10 +21,6 @@
   {{- else }}
   <p id="post-count">共 {{ len .Pages }} 篇。</p>
   {{- end }}
-  {{- end }}
-
-  {{- /* 导语只给栏目页（/posts/）；周刊与分类 / 标签词条页都不显示。
-         词条页一律 desc=false，避免以后给分类写 description 时又冒出来。 */ -}}
-  {{ partial "post-list.html" (dict "pages" .Pages "empty" "No posts yet" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
+  {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "No posts yet" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
 </content>
 {{ end }}

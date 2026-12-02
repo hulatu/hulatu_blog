@@ -1,30 +1,10 @@
-{{- /* /archive/ 的页面模板。
-       /archive/ 是普通内容页（不是 section），上游只有 list.html，所以单独给这一页
-       一个模板；列表本体与 /posts/ /weekly/ 共用 partials/post-list.html。
-
-       ⚠️ 别改成 section（content/archive/_index.md）：section 的 .Pages 是空数组。
-       ⚠️ 页面必须有 h1（站名不是 h1）。 */ -}}
-{{ define "main" }}
-{{- /* 列表只收 posts；周刊不混进归档（2026-11-30 用户要求，避免时间线太乱）。
-       `$all` 仍保留 posts + weekly，只给分类 / 系列入口的计数用，
-       让入口数字与各自的落点页一致。 */ -}}
-{{- $all := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
+{{ define "main" }}{{- $all := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
 {{- $posts := (where site.RegularPages "Type" "posts").ByDate.Reverse -}}
 <content>
   <h1>{{ .Title }}</h1>
   <p class="archive-note">周刊文章不在本页展示，前往 <a href="{{ "weekly/" | relURL }}">周刊页面</a> 浏览。</p>
-  {{ if .Site.Params.showPostCount }}
-  {{- /* 2026-11-21：随机入口放在计数行（升级包页脚按钮已移除）。
-         归档页搜索框 2026-11-21 晚已彻底删除（partial、调用点、postSearch 参数、
-         CSS 47 段一并移除），全站搜索只剩 ⌘K / 命令面板。
-         ⚠️ 随机链接仍放在 #post-count 外面，结构照 /weekly/ 的「共 N 期，请订阅 RSS」；
-            将来若再加过滤脚本，别把链接塞进 span（会被 textContent 重写抹掉）。 */ -}}
-  <p><span id="post-count">共 {{ len $posts }} 篇</span>，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>
-  {{ end }}
-
-  {{- /* 系列计数：入口只显示「几组 · 几篇」，具体篇目在 /series/。
-         计数用 $all（含周刊），与 /series/ 的口径一致。 */ -}}
-  {{- $seriesNames := slice -}}
+  {{ if .Site.Params.showPostCount }}<p><span id="post-count">共 {{ len $posts }} 篇</span>，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>
+  {{ end }}{{- $seriesNames := slice -}}
   {{- $seriesTotal := 0 -}}
   {{- range $all -}}
     {{- with .Params.series -}}
@@ -32,12 +12,7 @@
       {{- $seriesTotal = add $seriesTotal 1 -}}
     {{- end -}}
   {{- end -}}
-  {{- $seriesNames = $seriesNames | uniq | sort -}}
-
-  {{- /* 分类 / 系列入口。
-         2026-11-21 晚：在「系列」旁边补上「分类」入口 —— 分类词条页一直存在，
-         但此前没有任何站内入口。分类计数用 $all，与 /categories/ 的口径一致。 */ -}}
-  {{- $categoryCount := len .Site.Taxonomies.categories -}}
+  {{- $seriesNames = $seriesNames | uniq | sort -}}{{- $categoryCount := len .Site.Taxonomies.categories -}}
   {{- if or $categoryCount $seriesNames }}
   <p class="archive-browse">
     {{- if $categoryCount }}
@@ -55,13 +30,7 @@
   </p>
   {{ end }}
 
-  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。") }}
-
-  {{- /* 标签：出现 ≥3 篇的常显，其余折叠。不合并、不删标签。
-       ⚠️ 别写成 `with .Site.Taxonomies.tags` 再在里面用 `.Site` —— `with` 会重绑 `.`，
-          导致 0 次迭代且构建 0 警告。先存进变量再 range。
-       ⚠️ 链接落 /tags/<slug>/ 词条页；/tags/ 索引页已关。 */ -}}
-  {{- $tagList := .Site.Taxonomies.tags }}
+  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。") }}{{- $tagList := .Site.Taxonomies.tags }}
   {{- if $tagList }}
   {{- $tags := slice -}}
   {{- range $name, $pages := $tagList -}}

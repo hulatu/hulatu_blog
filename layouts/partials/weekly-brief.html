@@ -1,13 +1,3 @@
-{{- /* 周刊导读卡片（2026-11-26 数据化改造）。
-       数据来自 frontmatter 的 brief 字段，写作时只改那几行文本。
-       四个板块按显示顺序固定为：
-         observe → 本周生活
-         idea    → 本周思考
-         read    → 本周看到
-         use     → 本周发现
-       四个 key 固定、顺序固定；空值整行不输出（老期可能只有 2–3 个板块）。
-       阅读时间只在 byline 显示，不再放进卡片；来信引导在周刊文末（single.html）。
-       ⚠️ 样式在 custom.css 的 .weekly-brief 系列，别在正文里手写 HTML。 */ -}}
 {{- $brief := .brief -}}
 {{- $items := slice -}}
 {{- with $brief.observe }}{{ $items = $items | append (dict "emoji" "🌿" "label" "本周生活" "text" .) }}{{ end -}}

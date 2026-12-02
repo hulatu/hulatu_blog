@@ -1,27 +1,3 @@
-#!/usr/bin/env python3
-"""从 Garmin Connect 同步跑步记录到 data/runs.json。
-
-本地使用：
-    ./publish.sh   # 自动用本机令牌同步并提交推送
-    或直接：python3 scripts/sync-garmin.py
-
-本机令牌由 scripts/garmin-token.py 生成，保存在 ~/.garminconnect/garmin_tokens.json，
-存在时优先使用，不需要每次输账号密码。
-
-也可把 garmin-token.py 打印的长字符串存为 GitHub Secret：GARMINTOKENS，
-手动触发 GitHub Actions 同步（见 .github/workflows/sync-garmin.yml）。
-
-环境变量：
-    GARMIN_EMAIL      Garmin 账号邮箱（仅本机兜底用；CI 不再提供）
-    GARMIN_PASSWORD   Garmin 密码（仅本机兜底用；CI 不再提供）
-    GARMIN_REGION     可选，cn 表示中国区账号（garmin.cn），不设时自动从令牌识别
-    GARMINTOKENS      登录令牌（scripts/garmin-token.py 生成），优先使用；CI 里必填
-    GARMIN_MFA_CODE   可选，账号开启两步验证时填当前验证码
-    GARMIN_TOKEN_ONLY 设为 1 时只允许令牌登录，令牌缺失或无效直接失败、不回退密码
-                      （2026-11-22 起 GitHub Actions 里设为 1）
-    GARMIN_TYPES      可选，要同步的运动类型，逗号分隔，默认 running
-    GARMIN_LIMIT      可选，每次最多拉取多少条，默认 100
-"""
 
 from __future__ import annotations
 
@@ -35,18 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "runs.json"
-# 2026-11-22：`updated` 固定写台北时间（与 sync-lastmod.py 同一口径）。GitHub 的机器是 UTC，
-# 同步挪到 00:10（Asia/Taipei）之后，UTC 时间正好还是前一天，/run/ 上的「数据更新于」会差一天。
 TZ = timezone(timedelta(hours=8))
 
-
 def _token_text_indicates_cn(token_text: str) -> bool:
-    """判断令牌是否属于中国区（garmin.cn）账号。
 
-    garminconnect 0.3.x 的令牌是 JSON，其中 di_token 是 JWT，
-    明文里不再有 prod-cn 字样，需要解码 JWT 的 iss 字段判断。
-    旧格式令牌若直接含 garmin.cn / prod-cn，也能兼容识别。
-    """
     lowered = token_text.lower()
     if "garmin.cn" in lowered or "prod-cn" in lowered:
         return True
@@ -55,7 +23,6 @@ def _token_text_indicates_cn(token_text: str) -> bool:
 
     raw = token_text
     if not raw.lstrip().startswith("{"):
-        # 兼容旧脚本导出的 base64 令牌
         try:
             raw = base64.b64decode(raw).decode("utf-8")
             if "garmin.cn" in raw.lower() or "prod-cn" in raw.lower():
@@ -78,9 +45,8 @@ def _token_text_indicates_cn(token_text: str) -> bool:
         pass
     return False
 
-
 def token_expiry_note(token_text: str) -> str:
-    """只读令牌里访问令牌的过期时间（JWT 的 exp），用于日志诊断；不输出任何令牌内容。"""
+
     try:
         data = json.loads(token_text)
         part = (data.get("di_token") or "").split(".")[1]
@@ -92,7 +58,6 @@ def token_expiry_note(token_text: str) -> str:
     except Exception:
         return "无法从令牌里读出有效期"
 
-
 def load_existing() -> dict:
     if not DATA_FILE.exists():
         return {"updated": "", "activities": []}
@@ -100,7 +65,6 @@ def load_existing() -> dict:
         return json.loads(DATA_FILE.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
         sys.exit(f"读取 {DATA_FILE} 失败：{exc}")
-
 
 def to_item(activity: dict, allowed_types: set[str]) -> dict | None:
     atype = activity.get("activityType") or {}
@@ -130,11 +94,9 @@ def to_item(activity: dict, allowed_types: set[str]) -> dict | None:
         item["calories"] = round(calories)
     return item
 
-
 def fingerprint(item: dict) -> tuple:
-    """生成除活动 id 外的内容指纹，用于防止 Garmin 返回不同 id 的重复记录。"""
-    return tuple(sorted((k, str(v)) for k, v in item.items() if k != "id"))
 
+    return tuple(sorted((k, str(v)) for k, v in item.items() if k != "id"))
 
 def _pace_seconds(item: dict) -> int | None:
     distance_km = float(item.get("distance_km") or 0)
@@ -143,23 +105,20 @@ def _pace_seconds(item: dict) -> int | None:
         return None
     return int(round(duration_s / distance_km))
 
-
 def _format_pace(seconds: int | None) -> str | None:
     if seconds is None:
         return None
     seconds = int(round(seconds))
     return f"{seconds // 60}:{seconds % 60:02d}"
 
-
 def add_pace(item: dict) -> dict:
-    """给单条跑步记录补充配速字段，供本站 `/run/` 页直接展示。"""
+
     enriched = dict(item)
     pace = _pace_seconds(item)
     if pace is not None:
         enriched["pace_s"] = pace
         enriched["pace"] = _format_pace(pace)
     return enriched
-
 
 def _record(item: dict) -> dict:
     return {
@@ -172,7 +131,6 @@ def _record(item: dict) -> dict:
         "avg_hr": item.get("avg_hr"),
         "calories": item.get("calories"),
     }
-
 
 def _summarise(items: list[dict], year: str | None = None, month: str | None = None) -> dict:
     count = len(items)
@@ -197,9 +155,8 @@ def _summarise(items: list[dict], year: str | None = None, month: str | None = N
         summary["month"] = month
     return summary
 
-
 def compute_stats(activities: list[dict]) -> dict:
-    """生成本站 `/run/` 页需要的派生统计数据。"""
+
     enriched = [add_pace(item) for item in activities]
     enriched.sort(key=lambda x: (x.get("date", ""), str(x.get("id", ""))))
 
@@ -310,18 +267,13 @@ def compute_stats(activities: list[dict]) -> dict:
         "by_year": by_year,
     }
 
-
 def main() -> None:
-    # 去掉令牌里的空白/换行（复制时可能混入）
     tokens = "".join(os.environ.get("GARMINTOKENS", "").split())
     email = os.environ.get("GARMIN_EMAIL", "").strip()
     password = os.environ.get("GARMIN_PASSWORD", "")
     region_env = os.environ.get("GARMIN_REGION", "").strip().lower()
-    # 显式设置 GARMIN_REGION 时以它为准；未设置时从令牌内容自动识别
     is_cn = region_env == "cn"
 
-    # 本机令牌：garmin-token.py 生成后保存在 ~/.garminconnect/garmin_tokens.json，
-    # 存在时优先使用；令牌的 iss / 域名会标明是否中国区账号。
     local_tokenstore = Path.home() / ".garminconnect"
     local_token_file = local_tokenstore / "garmin_tokens.json"
     use_local_store = local_token_file.is_file()
@@ -335,8 +287,6 @@ def main() -> None:
         if _token_text_indicates_cn(tokens):
             is_cn = True
 
-    # 2026-11-22：CI（GARMIN_TOKEN_ONLY=1）只认令牌，缺了就直接失败，不回退密码 ——
-    # workflow 里已经不再注入账号密码，回退也只会得到一句更难懂的错误。
     token_only = os.environ.get("GARMIN_TOKEN_ONLY", "").strip() == "1"
     if token_only:
         email, password = "", ""
@@ -375,9 +325,7 @@ def main() -> None:
         return code
 
     def cause_chain(exc: BaseException) -> str:
-        """把 garminconnect 包在外面的异常一层层拆开，露出真正的原因（429 / 401 / 超时…）。
-        2026-11-22：它会把「接口连续 3 次没响应」也报成 AuthenticationError
-        （Failed to retrieve social profile），只看最外层分不清是令牌坏了还是 Garmin 在限流。"""
+
         parts, seen = [], set()
         while exc is not None and id(exc) not in seen:
             seen.add(id(exc))
@@ -386,7 +334,6 @@ def main() -> None:
         return "\n    ← ".join(parts)
 
     def do_login():
-        # 始终带上账号密码作为兜底；有令牌时优先用令牌
         client = Garmin(
             email=email or None,
             password=password or None,
@@ -394,11 +341,9 @@ def main() -> None:
             is_cn=is_cn,
         )
         if use_local_store:
-            # 直接用本机令牌，避免输密码 / 两步验证
             print("使用本机令牌登录（~/.garminconnect）……")
             client.login(str(local_tokenstore))
         elif tokens:
-            # 有令牌时直接用令牌登录，避免每次从数据中心 IP 输密码被限流
             print("使用 GARMINTOKENS 令牌登录……")
             client.login(tokens)
         else:
@@ -406,9 +351,6 @@ def main() -> None:
             client.login()
         return client
 
-    # 2026-11-22：令牌登录失败时隔 90 秒再试一次。Garmin 的接口偶尔连续拒绝几次
-    # （实测：同一个令牌 22:38 成功、23:09 失败），多数是临时限流，不是令牌坏了。
-    # 账号密码登录不重试 —— 连续输错密码可能触发账号锁定。
     if tokens and not use_local_store:
         print(token_expiry_note(tokens))
     attempts = 2 if (use_local_store or tokens) else 1
@@ -446,12 +388,6 @@ def main() -> None:
     except Exception as exc:
         sys.exit(f"拉取活动列表失败：{exc}")
 
-    # 2026-11-22：令牌回写。访问令牌过期时库会用 refresh token 换一套新的，而 Garmin 换完
-    # 会让旧的 refresh token 作废（令牌轮换）。令牌以 JSON 字符串传入时（CI 的 GARMINTOKENS），
-    # 库没有地方保存新令牌 —— 下一次运行拿着已作废的旧令牌，刷新失败，最终报
-    # 「Failed to retrieve social profile」（2026-11-22 第 82、83 次运行就是这样）。
-    # 所以这里把续期后的令牌写到 GARMIN_TOKEN_OUT，由 workflow 下一步回写到 Secret。
-    # 本机令牌（~/.garminconnect）库自己会保存，不需要这一步。⚠️ 绝不 print 令牌内容。
     token_out = os.environ.get("GARMIN_TOKEN_OUT", "").strip()
     if tokens and not use_local_store and token_out:
         try:
@@ -496,8 +432,6 @@ def main() -> None:
         added += 1
 
     merged = sorted(merged_rows, key=lambda x: (x["date"], x["id"]))
-    # `updated` = 最近一次**成功**同步的时间（/run/ 上的「数据更新于」）。
-    # 每日提交（→ 每日重建）不靠它：workflow 里有一步无论同步成败都会写 `checked`，见 sync-garmin.yml。
     data["updated"] = datetime.now(TZ).isoformat(timespec="seconds")
     data["activities"] = [add_pace(item) for item in merged]
     data["stats"] = compute_stats(data["activities"])
@@ -507,10 +441,7 @@ def main() -> None:
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    # 2026-11-22：删掉了给 profile 子站写 sites/profile/data/run_summary.json 的那段 ——
-    # 子站 2026-10-12 已下线，每次同步都会把已删除的 sites/ 目录重新建出来。
     print(f"同步完成：新增 {added} 条，共 {len(merged)} 条跑步记录")
-
 
 if __name__ == "__main__":
     main()

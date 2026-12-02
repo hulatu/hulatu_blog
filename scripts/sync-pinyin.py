@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """维护 data/pinyin.json —— 标题锚点用的「汉字 → 拼音」字典。
 
 ── 这个脚本为什么不改 md 了 ────────────────────────────────────────────
@@ -45,11 +44,8 @@ DICT = ROOT / "data" / "pinyin.json"
 HEADING = re.compile(r"^(#{1,6})[ \t]+(.*)$")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
 SETEXT = re.compile(r"^[ \t]*(=+|-{2,})[ \t]*$")
-# 与 heading-slug.html 的 `\p{Han}` 保持同一套范围（含兼容区与扩展 A）。
 HAN = re.compile(r"[\u3005\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
-# 拼音转写交给 macOS 的 Foundation：NSStringTransformToLatin 按词给带声调的拼音，
-# 去掉声调就是 xi guan 这种可读形式（多音字走系统词典，比自建字表靠谱）。
 JXA = r"""
 function run(argv) {
   ObjC.import("Foundation");
@@ -63,7 +59,6 @@ function run(argv) {
   return out.join("\n");
 }
 """
-
 
 def iter_heading_texts(path: Path):
     """遍历一个 md 文件里的标题文字，跳过 front matter 与围栏代码块。
@@ -104,7 +99,6 @@ def iter_heading_texts(path: Path):
                 yield line.rstrip()
                 skip_next = True
 
-
 def collect_chars():
     """全站标题里出现过的汉字，按「字 → 出现的标题数」计数。"""
     counts: dict[str, int] = {}
@@ -114,7 +108,6 @@ def collect_chars():
             for ch in HAN.findall(text):
                 counts[ch] = counts.get(ch, 0) + 1
     return counts, len(files)
-
 
 def transliterate(chars: list[str]) -> dict[str, str]:
     payload = chars
@@ -144,7 +137,6 @@ def transliterate(chars: list[str]) -> dict[str, str]:
         result[ch] = slug
     return result
 
-
 def write_dict(data: dict[str, str]) -> None:
     keys = sorted(data)
     lines = ["{"] + [
@@ -153,7 +145,6 @@ def write_dict(data: dict[str, str]) -> None:
     ] + ["}"]
     text = "\n".join(lines).replace(",\n}", "\n}") + "\n"
     DICT.write_text(text, encoding="utf-8")
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -195,7 +186,6 @@ def main() -> int:
     write_dict(data)
     print(f"已写入 {DICT.relative_to(ROOT)}：{len(data)} 条")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

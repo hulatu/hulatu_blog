@@ -1,6 +1,3 @@
-<!-- hulatu.com 全局 / 搜索面板（脚本在 assets/js/palette.js） -->
-{{- /* 2026-11-23：外层改成原生 <dialog>（palette.js 用 showModal 打开）。焦点自动困在面板里、
-       背后页面自动 inert、Esc 关闭都由浏览器负责。整块仍是满屏遮罩，点遮罩空白处关闭。 */ -}}
 <dialog class="hl-cmd-overlay" id="hlCmdOverlay" aria-label="站内快捷搜索">
   <div class="hl-cmd-dialog">
     <div class="hl-cmd-input-wrap">
@@ -10,8 +7,6 @@
       <button type="button" class="hl-cmd-close" id="hlCmdClose" aria-label="关闭搜索">×</button>
       <span class="hl-kbd">ESC</span>
     </div>
-    {{- /* 2026-11-23：combobox + listbox（palette.js renderCmd 的注释里有完整说明）。
-           #hlCmdStatus 是读屏播报「找到 N 篇」的 live region，视觉隐藏（.sr-only，custom.css 第 33 段）。 */}}
     <ul class="hl-cmd-results" id="hlCmdResults" role="listbox" aria-label="搜索结果"></ul>
     <p class="sr-only" id="hlCmdStatus" role="status" aria-live="polite"></p>
     <div class="hl-cmd-foot">
@@ -20,7 +15,3 @@
     </div>
   </div>
 </dialog>
-
-{{- /* 面板与深浅色切换的脚本 2026-11-22 起在 assets/js/palette.js，
-       由 custom_head.html 拼进 /js/site.min.<hash>.js（defer、长缓存）。
-       ⚠️ 上面这段面板 HTML 的 id（hlCmdOverlay / hlCmdInput / hlCmdResults / hlCmdStatus / hlCmdHint）脚本在用，改名两边一起改。 */ -}}

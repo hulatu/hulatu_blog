@@ -1,13 +1,3 @@
-{{- /* 正文里的邮箱浮层 shortcode，把页脚「打个招呼」那套邮箱卡片复用到正文。
-       调用点：content/about.md 和 content/roll.md。
-
-       参数与 partials/hello.html 一致：text（触发词）、email（默认取
-       site.Params.Author.email）、subject（可选邮件主题）。
-       标记、样式、脚本：partials/hello.html + assets/js/hello.js + custom.css 第 48 段。
-
-       ⚠️ 脚本遍历页面上所有 `.hello`，不能退回 querySelector 只绑第一个。
-       ⚠️ 正文里的卡片在 custom.css 里单独左对齐（`content .hello-card`）——
-          页脚居中没问题，正文列表里居中会在窄屏溢出左边。 */ -}}
 {{- $text := .Get "text" | default "写信" -}}
 {{- $email := .Get "email" | default site.Params.Author.email -}}
 {{- $subject := .Get "subject" | default "" -}}

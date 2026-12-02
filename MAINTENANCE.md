@@ -12,7 +12,7 @@
 > 区块下面那张手写表只讲口径和约定，不再写数量。
 
 <!-- status:begin（scripts/sync-status.py 自动生成，别手改） -->
-源码统计每次重算；构建统计取自上一次干净构建（`./deploy.sh`）的 `public/`。这里之外出现的数字都是带日期的历史记录。
+源码统计每次重算；构建统计取自上一次干净构建（`./deploy.sh`）的 `public/`。文档里除本区块外不写数量。
 
 | 项 | 当前值 |
 | --- | --- |
@@ -20,9 +20,9 @@
 | 分类 | 8 个：思考 41 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 根级独立页 | 15 个（`content/*.md`，不含首页 `_index.md`） |
-| 站点层 | `layouts/` 57 个文件 + `assets/js/` 9 个 + `assets/css/` 3 个 |
+| 站点层 | `layouts/` 57 个文件 + `assets/js/` 9 个 + `assets/css/` 4 个 |
 | 主题副本 | `themes/hugo-bearneo/` 27 个文件 |
-| 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
+| 脚本 | `scripts/` 17 个；GitHub Actions 2 个 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 301 | `static/_redirects` 17 条 |
 | 产出 HTML | 415 个 |
@@ -72,7 +72,6 @@ hugo.toml                 站点配置（导航、参数、permalinks、输出�
 deploy.sh                 生产构建 → public/（干净构建 + livereload 自检 + rsync --delete）
 publish.sh                提交 + 推送（git add 前先跑几个同步脚本，见第 2 节）
 DESIGN.md / MAINTENANCE.md / README.md
-CHANGELOG.md              变更记录：删过的文件、下线的子站、改动时间线（正文只写现状）
 
 content/
   _index.md               首页正文（题记 + 简介 + 「支持」链接 + 平台链接行；无「嗨！」h1）
@@ -122,8 +121,8 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
   _default/archive.html             ★ /archive/ 列表页（只收 posts）+ 顶部周刊指路 + 「分类 / 系列」一行入口（→ /categories/ /series/）
                                     + 底部标签：≥3 篇的常显、其余折叠（个数随标签变化）
   _default/series.html              ★ /series/ 系列总览页
-  _default/run.html                 ★ /run/ 跑步数据页（2026-10-12 从子站搬入）
-  shortcodes/home-stats.html        ★ 首页身份条 shortcode（2026-11-27 起首页不再调用，保留）
+  _default/run.html                 ★ /run/ 跑步数据页
+  shortcodes/home-stats.html        ★ 首页身份条 shortcode
   shortcodes/writing-stats.html     ★ About 底部的字数统计 + 365 天热力图（纯构建期）
   shortcodes/mail-link.html          ★ 正文邮箱浮层：调 partials/hello.html
                                     （/about/ 的「写信」；页脚「问候」同源）
@@ -134,58 +133,12 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
   _default/_markup/render-link.html ★ 只为去掉 `</a>` 后面那个换行
   _default/_markup/render-image.html ★ 给正文 <img> 补真实 width/height
                                     （读 data/image-dims.json）
-                                    ⚠️ 2026-10-14：overlay 不再重复一个 <img>，
-                                    URL 走 figure 上的 --zoom-src 画背景（省一半节点）
-                                    ⚠️ 2026-10-25：加 srcset(400/720/1080) + 图床
-                                    边缘转换(/cdn-cgi/image/width=W,format=auto,
-                                    quality=82/) + 首图 fetchpriority=high。
-                                    实测省 47–71%，见 DESIGN.md 8.5
-  partials/nav.html                 完全由 [[menu.main]] 驱动（6 项）
-                                    + aria-current="page"（精确匹配 RelPermalink）
-  partials/header.html              ★ 站名从 <h1> 换成 <p class="title">
-                                    —— 文章页原本有**两个 h1**（站名 + 文章标题，134/344 页）
-                                    ⚠️ <p> 与 <h1> 的默认样式差四处（color/font-size/
-                                       font-weight/margin），全靠 custom_head 第 00c 段补
-                                    ⚠️ 别给 <a> 加 display:block，会改变点击区域
-  partials/favicon.html             ★ head 里输出 6 条 link
-                                    （SVG / 512 / 192 / apple-touch / ico / manifest）
-                                    ⚠️ href 用 **`relURL`**（原来 `absURL`）
-                                       —— 这 6 条只服务当前这个 HTML 页，同源即可；
-                                       绝对地址在将来做镜像域名时会把 6 个请求拽回慢域名
-                                    ⚠️ 上游只输出 1 条 shortcut icon，且本站指向 SVG
-                                       ⇒ 订阅端与图标聚合服务拿不到图（不吃 SVG、
-                                       /favicon.ico 又是 404），表现为「订阅里的头像
-                                       和网站不一样」，站内完全看不出来
-                                    ⚠️ 光栅四件套全部由 static/favicon.svg 生成，
-                                       改图标只改 SVG 再跑 DESIGN.md 8.6 那几行
-  partials/footer.html              版权独立成行 + 订阅行挪到第 3 行
-                                    + copyrightNote/licenseName/licenseURL
-                                    + 「打个招呼」浮层（partials/hello.html、
-                                      assets/js/hello.js，样式在 custom.css 第 48 段）
-  partials/custom_head.html         CSS 管道（theme → custom → upgrade.css）+ site.js + 主题引导 +
-                                    图床预连 + 单个 theme-color + GoatCounter
-                                    ⚠️ 样式段号全部在 assets/css/custom.css；
-                                       `.hl-*` 升级包组件在 custom_head 末尾，别混
-                                       空号 03 / 06 / 11 / 27 / 34 / 35 保留编号，不再复用
-                                    ⚠️ 手机端折叠目录在 custom.css 第 46 段，标记在 single.html 中段
-  partials/feed-view.html           ★ 订阅源浏览器视图：标题 + 简介 +
-                                    订阅地址 + 条目「日期/标题/摘要」
-                                    ⚠️ 页面集合口径必须与 _default/rss.xml 逐字一致
-  partials/orphan-safe.html         孤行保护（标题末 2 字包 nowrap）
-  partials/back-top.html            返回顶部（只长文页，纯 CSS、零 JS）
-  partials/code-copy.html           代码块复制按钮的脚本引入（只含代码的页）
-  partials/breadcrumbs.html         ★ 只输出 BreadcrumbList JSON-LD（可见面包屑已移除），只给文章页
-  partials/seo_tags.html            ★ SEO 头：覆盖上游同名 partial
-                                    —— 删 keywords / name=title / 整套微数据，
-                                    换按页型分四类的 JSON-LD，补 og:image 宽高
-  partials/giscus.html              评论区（无外框，只剩「评论」+ 细线「＋ 变 －」）
-  404.html                          ★ 404 页（上游只有两行字）
 
 assets/js/giscus.js       评论区脚本（只在挂评论的页加载）
 assets/js/code-copy.js    代码块复制按钮（只在含代码块的 5 页加载）
 assets/js/views.js        文章阅读数：请求 /stats/views，只在 posts / weekly 加载
 assets/js/footnote.js     脚注就地预览（只在含脚注的页加载，判断在 partials/footnote.html）
-assets/js/mermaid-init.js Mermaid 图的渲染：浅、深两份 SVG（只在有 mermaid 代码块的页加载）
+assets/js/mermaid-init.js Mermaid 图的渲染：浅、深两份 SVG（只在有 mermaid 代码块的页加载）。⚠️ 2026-12-02 起改为 IntersectionObserver 懒加载：先只加载这 1 KB 初始化脚本，图表进入视口前 300px 才注入 3.4 MB 本体；`document.prerendering` 阶段不加载。库地址与 SRI 由 `partials/mermaid.html` 输出的 `#hl-mermaid-assets` JSON 提供，别把 `<script src=mermaid.min.js>` 直接写回模板
 assets/js/vendor/mermaid.min.js  Mermaid 11.17.2 本体（3.6 MB，本站自带，不连 CDN；升级见 partials/mermaid.html）
 
 themes/hugo-bearneo/      ★ 上游副本；style.html 有 6 处登记改动（见 DESIGN.md 第 5 节），其余逐字节未改
@@ -212,8 +165,6 @@ data/                     runs.json（/run/ 页）· featured.yaml（/featured/ 
 scripts/                  脚本，见第 4 节
 .github/workflows/        build.yml（构建校验）/ sync-garmin.yml（每日同步跑步数据，兼全站每日重建）
 ```
-
-> 删掉的文件、下线的子站及其来龙去脉见 [CHANGELOG.md](CHANGELOG.md)；要取回旧文件，用 `git log --diff-filter=D --name-only` 定位提交。
 
 ---
 
@@ -253,15 +204,9 @@ hugo --gc --minify --cleanDestinationDir --destination /tmp/hb-check
 ```
 sync-pinyin.py           补 data/pinyin.json 缺的汉字（标题锚点用；只写 JSON）
 sync-lastmod.py          刷改过的文章的 lastmod
-sync-image-dims.py       补抓新图尺寸 → data/image-dims.json      ← 2026-10-18 接入
-gen-og.js                全量重画分享卡 → static/images/og/       ← 2026-10-18 接入
+sync-image-dims.py       补抓新图尺寸 → data/image-dims.json      ← 接入
+gen-og.js                全量重画分享卡 → static/images/og/       ← 接入
 ```
-
-⚠️ **2026-11-22**：脚本正式跑之前先查 `.git/index.lock` 和未完成的 rebase，发现就立即退出；
-`git add` 失败也会停止（旧版不检查退出码，会打印「没有需要提交」并把 push/pull 带偏）。
-`sync-lastmod.py` 刷新改过的文章的 `lastmod`：文章页「更新于」、RSS、sitemap、JSON-LD `dateModified` 都读它。
-⚠️ 后两个是「**离线生成、提交进仓库**」的派生数据，**没有构建期钩子**：Hugo 拿不到图床图片的尺寸，也算不出分享卡。漏跑时**构建 0 警告**，只是静默降级（分享卡退回通用图 / `<img>` 缺宽高）。2026-10-18 实测到过真实的漏：129 篇文章只有 127 张卡。
-⚠️ 为什么**不**放进 `deploy.sh`：`sync-image-dims.py` 要联网抓图床，而「构建零网络依赖」是本站的架构底线（图床挂了也要能构建）。
 
 ### 新建文章
 
@@ -334,7 +279,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | `draft` | ✅ | |
 | `toc` | ✅ | `false` 关掉**两侧目录**。闸门 `default .Site.Params.toc .Params.toc`，`hugo.toml` 的 `params.toc = true` → 不写 `toc` 的页（`/about/` `/privacy/`、文章页）>1200px 有右侧悬浮目录、≤1200px 有正文顶部折叠目录 |
 | `hideDate` | ✅ | `true` 藏掉页面日期行（`date` 字段仍要留） |
-| `mermaid` | ⛔ 不用写 | 2026-11-23 起页面里有 `mermaid` 代码块就自动加载画图脚本，这个字段不再读（全站没人写过） |
+| `mermaid` | ⛔ 不用写 | 页面里有 `mermaid` 代码块就自动加载画图脚本，这个字段不再读（全站没人写过） |
 | `menu` | ✅ | 有值时 `single.html` 不输出 `<h1>` / 日期行 |
 
 ### 周刊 front matter（`archetypes/weekly.md`）
@@ -358,31 +303,31 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | --- | --- |
 | 改导航（增删项 / 改标签 / 换落点） | `hugo.toml` 的 `[[menu.main]]`，**不用碰模板**（当前 **6 项**：关于 `/about/` / 邻居 `/roll/` / **工具 `/tools/`** / 周刊 `/weekly/` / 归档 `/archive/` / 订阅 `/index.xml`）。⚠️「首页」不在菜单里：页头站名就是回首页的链接，首页时站名变蓝。⚠️ ≥481px 站名在左、导航紧随其后（不靠右）；搜索 / 深浅色胶囊高 **20px**，与 6 项链接的文字高度一致（不是 25.5px 行盒）。≤480px 站名单独一行，6 项 + 「搜索」按钮（≤560px 隐藏 `/` 键位）与深浅色图标在 390px 仍是一行，工具栏靠右 —— 别再压 gap 或字号 |
 | 改首页文案 | `content/_index.md` |
-| 恢复首页身份条（已移除） | 2026-11-27 起首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。shortcode 仍在 `layouts/shortcodes/home-stats.html`；在 `content/_index.md` 的简介段后加回 `{{< home-stats >}}` 即可，支持句仍可紧跟。⚠️ 只输出纯内联文本 + 句号，不加 span/class/`<br>`；数字口径是 posts + weekly（归档列表 2026-11-30 起只算 posts，两者不再一致），天数按最早一篇到 `now` 的整天数算 |
+| 恢复首页身份条（已移除） | 首页不再显示「文章 N 篇，周刊 N 篇，运行 N 天」。shortcode 仍在 `layouts/shortcodes/home-stats.html`；在 `content/_index.md` 的简介段后加回 `{{< home-stats >}}` 即可，支持句仍可紧跟。⚠️ 只输出纯内联文本 + 句号，不加 span/class/`<br>`；数字口径是 posts + weekly（归档列表  起只算 posts，两者不再一致），天数按最早一篇到 `now` 的整天数算 |
 | 改首页列表条数 | `hugo.toml` 的 `homeRecentCount`（设 0 退回上游原样） |
 | 改**首页最新周刊块** | `layouts/index.html` 的 `.latest-weekly`。取 weekly section 最新一篇；期号与钩子从标题 `#N 发条周刊 \| …` 解析，期号徽章放在眉标「最新一期」右边，`h2` 只放钩子；摘要在上，标语与日期在底部发丝线下；钟表标记用 `partials/weekly-mark.html`。样式在 `custom.css` 第 53 段。⚠️ 最近更新列表**只取 posts**，周刊只在这个块出现，别把周刊加回列表（同一期会重复两次） |
 | 改**周刊刊名 / 标语** | 显示用读 `hugo.toml` 的 `params.weeklyName` / `weeklySlogan`（栏目页 h1 来自 `content/weekly/_index.md` 的 `title`，首页卡片、订阅视图、结构化数据读 params）。⚠️ 各期标题里的刊名是字面量，改刊名还要批量替换 `content/weekly/*.md` 的 `title` 与 `archetypes/weekly.md`；导航标签仍是「周刊」，分类仍是「周刊」。周刊页标语样式在 `custom.css` 第 53 段 `.weekly-slogan` |
 | 改**周刊导读卡片** | frontmatter.brief 四个 key → 四个板块（显示顺序固定）：`observe`→本周生活 / `idea`→本周思考 / `read`→本周看到 / `use`→本周发现；标签与 emoji 在 `layouts/partials/weekly-brief.html`，样式在 `custom.css` 第 53 段 `.weekly-brief`。⚠️ 空值整行不输出，老期只有 2–3 个字段时就只显示 2–3 块；写作时四行都填满才完整 |
 | 改**精选导读页** | `data/featured.yaml`（唯一数据源：intro / groups / items.file + note）+ `layouts/_default/featured.html`（样式第 53 段）。⚠️ `file` 是相对 `content/` 的路径，不是 slug/URL —— 改 slug 不会失联；`where ... "File.Path"` 找不到页面时静默跳过，改完数一遍 `.featured-item` 是否等于条目数。⚠️ 只放 5–8 篇，这一页是「先读这几篇」，不再有 `featured: true` 第二套数据 |
-| 改首页列表的对齐 / 间距 | `custom_head.html` 第 04 段。⚠️ 列表必须与 `最近更新：` 标题左对齐（`padding-left: 0`），失效时会缩进 40px；几何值（120px / .95rem / 1em / 1.3 / 1em）逐值照 yinji，改前想清楚。2026-12-01 起列表上、下与条目间距统一 1em（= 段落 17px） |
+| 改首页列表的对齐 / 间距 | `custom_head.html` 第 04 段。⚠️ 列表必须与 `最近更新：` 标题左对齐（`padding-left: 0`），失效时会缩进 40px；几何值（120px / .95rem / 1em / 1.3 / 1em）逐值照 yinji，改前想清楚。列表上、下与条目间距统一 1em（= 段落 17px） |
 | 改关于页 /「内容平台」一节 | `content/about.md`（纯 Markdown，全站没有头像） |
 | 改联系页 / 换 QQ、微信二维码 | `content/contact-qq.md` / `content/contact-wechat.md`（两处 `src` 仍是图床地址）+ `custom.css` 第 38 段（二维码 / 信息条样式）。⚠️ 两个文件用 front matter 的 `url:` 落在 `/contact/qq/`、`/contact/wechat/`；**别改成 `content/contact/` 目录**（会生成一个 `/contact/` 章节列表页）。关于页两个入口分别指过去 |
 | 改支持页 / 换收款码 | `content/donate.md`（结构 + 文案）+ `custom_head.html` 第 08 段（样式）。⚠️ 换码后要去 Cloudflare Purge `/images/donate/*`（30 天缓存） |
 | 改页脚 | `hugo.toml` 的 `copyright` / `copyrightNote` / `licenseName` / `licenseURL` / `[params.footer]` 四个开关。⚠️ 订阅行末尾那两条友链**不在配置里**，写在 `layouts/partials/footer.html` 的订阅块里（`safeHTML` 存成变量、三个互斥分支各引用一次）。⚠️「打个招呼」浮层是另一套三件套：`partials/hello.html`（标记）+ `assets/js/hello.js`（内联脚本）+ `custom.css` 第 48 段，**三处一起改**。正文 `/about/` 的「写信」走 `shortcodes/mail-link.html`，用的是同一套；脚本遍历所有 `.hello`，别改回 `querySelector` |
 | 改**站内跳转预渲染** | `custom_head.html` 末尾那个 `<script type="speculationrules">`。⚠️ `eagerness` 是 `moderate`，**别改成 `eager`** —— 列表页一屏十几个链接会同时预渲染，把带宽吃光。⚠️ 规则里 `href_matches` 写 `/*` 是相对本文档解析的，只命中同源路径；别换成跨源全通配。⚠️ 模板注释里**绝不能出现星号加斜杠的连续两字符**（那就是注释结束符），我这次就写坏过一次，构建直接报 `comment ends before closing delimiter` |
-| 改**图标 link 的绝对 / 相对** | `layouts/partials/favicon.html`（6 条全用 `relURL`）。⚠️ 别改回 `absURL`：这 6 条只服务当前 HTML 页，绝对地址在镜像域名下会把请求拽回 hulatu.com。**需要绝对地址的是 feed 里的图标**（走 `params.feedIcon`） |
+| 改**图标 link 的绝对 / 相对** | `layouts/partials/favicon.html`（现 3 条：`icon` svg / `apple-touch-icon` / `manifest`，全用 `relURL`）。⚠️ 2026-12-02 删掉了 `icon-192/512` 和 `shortcut icon` 三条 link：192/512 由 manifest 提供，ico 文件保留但不声明。Chrome 仍会从 manifest 抓一次 `icon-192.png`，这是 PWA 安装所需，别再往 head 里加回 link。⚠️ 如果 Helium 标签页图标因去掉 `shortcut icon` 而变化，把那条 link 加回去即可（代价是每页多 15KB）。⚠️ 别改回 `absURL`：这 6 条只服务当前 HTML 页，绝对地址在镜像域名下会把请求拽回 hulatu.com。**需要绝对地址的是 feed 里的图标**（走 `params.feedIcon`） |
 | 改**图床预连的触发条件** | `custom_head.html` 顶部的图床预连段，条件是 `and (strings.Contains .Content "img.hulatu.com") (strings.Contains .Content "<img")`。⚠️ **两个条件缺一不可**：只判主机名会误命中 `/`、`/about/`、`/privacy/`（那三页里是 `<a href>` 或纯文本）。⚠️ 验收别数 `rel=preconnect` —— giscus 的预连也长这样（135 个长文页都有），会把结论带偏 |
-| 改**标签（增 / 删 / 合并）** | 标签只来自各篇的 `tags:` 行，模板一处都不用动 —— `/archive/` 底部由 `layouts/_default/archive.html` 从 `site.Taxonomies.tags` 生成：**出现 ≥3 篇的常显（按篇数降序）**，其余收进「其余标签（N）」折叠（按名称）。⚠️ **删/合并标签必须同时处理 `static/_redirects`**：被删掉的 `/tags/<词>/` 会变成 404，得补 301；删 / 合并时记得同步补 301、删旧词条页。⚠️ 改完数一遍 `/archive/` 的 `class=tag-index` 里 `<a>` **总数**（常显 + 折叠），应等于 `tags/` 目录数（2026-11-23 为 **235**） |
+| 改**标签（增 / 删 / 合并）** | 标签只来自各篇的 `tags:` 行，模板一处都不用动 —— `/archive/` 底部由 `layouts/_default/archive.html` 从 `site.Taxonomies.tags` 生成：**出现 ≥3 篇的常显（按篇数降序）**，其余收进「其余标签（N）」折叠（按名称）。⚠️ **删/合并标签必须同时处理 `static/_redirects`**：被删掉的 `/tags/<词>/` 会变成 404，得补 301；删 / 合并时记得同步补 301、删旧词条页。⚠️ 改完数一遍 `/archive/` 的 `class=tag-index` 里 `<a>` **总数**（常显 + 折叠），应等于 `tags/` 目录数 |
 | 改颜色 / 字体 / 宽度 / 圆角 | 升级包配色在 `assets/css/upgrade.css` 的 `--hl-*`（大部分颜色在这里改）；主题基础令牌在 `assets/css/theme.css` 的 `:root`（生效副本，`themes/…/style.html` 是镜像，两处同步，改完在 DESIGN.md 第 5 节登记） |
 | 改正文标题的上下间距 / **标题后的 `#`** | `custom.css` 第 02 段。⚠️ h2/h3 后的 `#` **默认常显**、颜色 `--link-color`、字号 1em；触屏也不隐藏；`aria-label` / `title` 带标题文本。别再加「一、二、三」编号。样式在第 19 段，模板输出在 `_markup/render-heading.html` |
-| 改**正文段落间距** | `custom.css` 第 02 段末尾的 `content > p { margin-bottom: 32px }`（正文 17px × 1.8 = 30.6px 行盒，段距略大于行盒；2026-11-27 由 1.5em / 27px 改成 32px）。⚠️ **必须写 `content > p`**：写成 `content p` 会覆盖上游的 `blockquote p { margin: 0 }`（同特异性、本文件后加载），引用块里凭空多出一行段距。⚠️ **段落本身只写 `margin-bottom`**：给所有 `content > p` 写 `margin-top` 会把「标题 → 正文」的默认间距一起改掉，也会让 /roll/ 首段贴住上方。标题后首段的 `margin-top: 0` 由相邻选择器 `content h2 + p` 等单独处理 |
+| 改**正文段落间距** | `custom.css` 第 02 段末尾的 `content > p { margin-bottom: 32px }`。⚠️ **必须写 `content > p`**：写成 `content p` 会覆盖上游的 `blockquote p { margin: 0 }`（同特异性、本文件后加载），引用块里凭空多出一行段距。⚠️ **段落本身只写 `margin-bottom`**：给所有 `content > p` 写 `margin-top` 会把「标题 → 正文」的默认间距一起改掉，也会让 /roll/ 首段贴住上方。标题后首段的 `margin-top: 0` 由相邻选择器 `content h2 + p` 等单独处理 |
 | 改**长文页引用框** | `custom.css` 第 39-b 段（`content.long-form blockquote`）。构图：3px `--link-color` 左线 + 浅蓝底 + 左上大引号；亮色底 `#eef4fd`、深色 `#1a2230`。⚠️ 只作用于 `posts` + `weekly` —— `single.html` 里 `$longForm` 给 `<content>` 加 `long-form` 类，独立页不挂。⚠️ 引号是 `::before` 绝对定位（5em / opacity .3），正文靠 `padding-left: 3.2em` 绕开，框上 `overflow: hidden` 防溢出；移动端 ≤800px 收到 2em / 3.6em。⚠️ 打印已在同段清掉底色与引号，别在 `@media print` 里另写一套 |
 | 改**正文行高 / 字号** | 行高**唯一来源**是 `assets/css/theme.css` 的 `content`（**1.8**）；`themes/.../style.html` 是镜像，两处同步。`custom.css` 第 39 段**不再覆盖行高**。字号：所有阅读页统一 **17px**（`--font-size-primary: 17px`），文章 / 周刊不再单独放大。`body` 那条 1.5 **不要动**（页头 / 导航 / 页脚是外壳，不是阅读面）。改完回读：`content` 应 **17px / 30.6px**，`content > p` 的 `margin-bottom` 应 **32px**，`header nav a` 行盒约 25.5px。⚠️ `<content>` 里的**标题另有行高**（h1 1.25、h2–h6 1.4，第 38 段），不继承正文 1.8；行高改了必须同步复核段间距 |
 | 改文末「系列坐标带」/「上一篇 / 下一篇」 | 模板 `layouts/_default/single.html`，样式 `custom_head.html` 第 09 / 10 段（**改类名要两边一起改**） |
 | 改「系列」入口 / 总览页 | 入口：`layouts/_default/archive.html`，样式 `custom_head.html` 第 09 段；总览页：`layouts/_default/series.html` + `content/series.md`，样式第 09b 段（「点进去才看」） |
 | 改归档页底部的标签 | 模板 `layouts/_default/archive.html`（`</ul>` 后那段）+ 样式第 09 段的 `.tag-index*`<br>⚠️ 结构：`<section class="tag-index">` → `<h2>标签</h2>` → `.tag-index-top`（≥3 篇，32 个，`sort ... "count" "desc"`）→ `.tag-index-more`（其余 187 个，默认关闭的 `<details>`，按 `name` 排）<br>⚠️ 显示名用 `$pages.Page.Title`（Hugo 会把 `ai` 标题化成 `AI`），别改成 map 的 key，否则会变回小写<br>⚠️ 别写成 `{{ with .Site.Taxonomies.tags }}` 再 `range .Site.…` —— `with` 重绑 `.`，静默 0 迭代、只留一个空块，**构建 0 警告**<br>⚠️ 链接落 `/tags/<slug>/` 词条页；`/tags/` 索引页是关掉的，别改过去（会 404） |
 | 改「系列」带里的序号对齐 | `custom_head.html` 第 09 段的 `.post-series-ord`（`min-width: 1.5em` + `text-align: right`）。不写的话「9」与「11」宽度不同（8.1 vs 16.3px），上下两行标题左端错开 8.1px；只兜得住 2 位 |
-| ⚠️ 在 `custom_head.html` 写元素选择器前先数标签 | `grep -c '<nav' public/…/index.html`。2026-10-11 栽过：裸 `nav{display:flex}` 命中一页 5 个 `<nav>`，把 `.post-series` 挤成左右两栏（右边空 208px）、TOC 的 `<ul>` 撑出容器 92.8px。**必须写 `header nav`** |
+| ⚠️ 在 `custom_head.html` 写元素选择器前先数标签 | `grep -c '<nav' public/…/index.html`。栽过：裸 `nav{display:flex}` 命中一页 5 个 `<nav>`，把 `.post-series` 挤成左右两栏（右边空 208px）、TOC 的 `<ul>` 撑出容器 92.8px。**必须写 `header nav`** |
 | 改代码块配色 | `custom_head.html` 第 12 段（浅 / 深两套 `--code-*`）。⚠️ 前提是 `[markup.highlight] noClasses = false` —— 改回 `true` 代码块立刻变回「看不见」 |
 | 改**样式样本页** `/style/` | `content/style.md`。它把所有 Markdown 元素排一遍，改字号 / 行高 / 段距 / 引用框后先打开它对照。⚠️ front matter 必须留 `longForm: true`：否则 `<content>` 没有 `long-form` 类，引用框会显示成独立页的旧样式。⚠️ 它不挂目录（`toc: false`），也不是长文页，别加进 `$longForm` 判断 |
 | 改**写作统计 / 365 天热力图** | `layouts/shortcodes/writing-stats.html` + `custom.css` 第 51 段，调用点在 `content/about.md` 的「写作统计」。⚠️ 统计口径：posts + weekly、按 `.Date`（不是 lastmod）计数、字数用「汉字每字 + 英文每词」（byline 已不显示字数，这套算法仍在这里使用）。⚠️ 热力图在构建期生成 365 个 `<span>`，没有 JS；格子尺寸只改 `.writing-stats` 的 `--heat-cell` / `--heat-gap`，不要再去分别改 `.heatmap` 和 `.heat-cell` |
@@ -407,40 +352,41 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 | 加 301 | `static/_redirects`（**首条命中即生效**，splat 要排在精确路径之后） |
 | 改响应头 / 缓存 | `static/_headers` |
 | 换 favicon / 站点图标 / 分享图 | **母版是 `~/Documents/生活素材/图片/H_avatar.jpg`**：按 DESIGN.md 8.6 的步骤用 potrace 描摹成 `static/favicon.svg`，再跑第 3 步生成 `icon-512/192.png`、`apple-touch-icon.png`、`favicon.ico`、`images/feed-icon.png`，最后**把 `partials/favicon.html` 里的 `$iconV` 加 1**（不加等于没换，浏览器 7 天内不会重抓）。（feed `<image>` 用，路径在 `hugo.toml` 的 `params.feedIcon`，宽高在 `rss.xml` 里写死 144）。⚠️ 光栅图**别手工裁**，会和 SVG 分叉；⚠️ 改完阅读器要手动刷新图标（订阅时抓一次就长期缓存）。分享图是 `static/images/share.png`（只是**兜底** `og:image`，由 `params.images` 引用，和文章卡一样由 `scripts/gen-og.js` 生成，改文案改脚本里的 `siteSvg()`；文章页各有一张 `static/images/og/<slug>.png`，由 `scripts/gen-og.js` 生成，`publish.sh` 每次重画）。⚠️ 换兜底图后改 `hugo.toml` 的 `params.ogImageWidth` / `ogImageHeight` 跟上（`seo_tags.html` 读这两个参数输出 og 宽高）。⚠️⚠️ **拼 `favicon.ico` 那句必须带 `-type TrueColorAlpha`**：少了它每层只剩 3–4 种颜色，抗锯齿全丢，浏览器标签页就是阶梯锯齿 —— 默认浏览器 Helium 走的是 `/favicon.ico` 而不是 SVG，所以这条链路一错，标签页必糊。见 DESIGN.md 8.6 |
-| 改 SEO 头（keywords / JSON-LD / og / referrer / theme-color） | `layouts/partials/seo_tags.html`（2026-10-14 新增，整份覆盖上游同名 partial）。⚠️ `theme-color` 现在只有一条 `<meta id="hl-theme-color">`（`custom_head.html`），由 `assets/js/palette.js` 的 `applyTheme()` 在深浅色切换时改；`color-scheme` 与 `input{font-size}` 在第 26 段；`referrer` 在 `baseof.html`。⚠️ 上游那份是「HTML 规范还在 2015 年」的写法，**别回退** |
+| 改 SEO 头（keywords / JSON-LD / og / referrer / theme-color） | `layouts/partials/seo_tags.html`。⚠️ `theme-color` 现在只有一条 `<meta id="hl-theme-color">`（`custom_head.html`），由 `assets/js/palette.js` 的 `applyTheme()` 在深浅色切换时改；`color-scheme` 与 `input{font-size}` 在第 26 段；`referrer` 在 `baseof.html`。⚠️ 上游那份是「HTML 规范还在 2015 年」的写法，**别回退** |
 | 改分享卡片图 / JSON-LD 的 `image` | **`layouts/partials/og-image.html`**（是唯一取值处，`og:image` / `twitter:image` / JSON-LD `image` 三处都调它）。⚠️ 返回的是**绝对 URL**，调用方不要再套 `absURL` |
-| 改分类页的标题 / 描述 | `content/categories/<词>/_index.md`（8 个，2026-10-26 新增）。⚠️ `title` 必须写，否则 `<title>` 会退化成「 \| 胡拉图说」；标签页没有对应文件（它们仍是 noindex） |
+| 改分类页的标题 / 描述 | `content/categories/<词>/_index.md`。⚠️ `title` 必须写，否则 `<title>` 会退化成「 \| 胡拉图说」；标签页没有对应文件（它们仍是 noindex） |
 | 改引用框 / 提示框 | 普通引用：`custom.css` 第 39-b 段；提示框：`layouts/_default/_markup/render-blockquote.html`（类型 → 默认中文标题）+ `custom.css` 第 61 段（颜色变量 `--callout-*`）。⚠️ 提示框必须仍输出 `<blockquote>`（搜索索引按它收「引用」）；标题用 `<b>` 不用 `<strong>`（否则进关键词）。样例页 `/style/`。⚠️ 自定义标题后面紧跟中文正文时，Hugo 会把正文并进标题（中文换行设置导致），钩子里有补救；嵌在别的引用里的提示框补救不到，在标题下面空一行 `>` 即可 |
 | 改站内搜索（索引内容 / 匹配规则 / 触发时机） | 索引 `layouts/index.json`（字段 `t/u/g/h/k/d`，`hugo.toml` 的 `[outputs] home` 含 `"JSON"`），前端只有命令面板（脚本 `assets/js/palette.js`，对话框 HTML 在 `layouts/partials/custom_body.html`）。⚠️ 索引 **约 137 KB / gzip 约 61 KB**（只收标题、章节、关键词、引用，不再收正文），命令面板只在呼出时 fetch（鼠标悬停在「搜索」按钮上也会预取，只认鼠标、只一次）；**别改成进页面或聚焦就拉**；⚠️ 拿不到索引时要让面板有可见反馈，不能静默变成「搜不出东西」；⚠️ 面板匹配顺序是标题 > 章节 > 关键词 > 引用，改规则要同步 DESIGN 8.7 |
 | 改分享卡上的日期 / 作者 / 标签（`article:*`） | `layouts/_partials/opengraph.html`。⚠️ 只对 `posts` / `weekly` 输出，首页与列表页的 `og:type` 是 `website`，挂 `article:*` 非法；⚠️ `article:author` 按协议是**作者主页 URL**（本站指 `/about/`），不是名字 |
-| 改「更新于」的显示条件 / 日期行排版 | `layouts/_default/single.html` 日期行（`$showUpdated`）。⚠️ 判据是「`lastmod` 晚于 `date` **且** 日历日不同」，不是「差 24 小时」——当天发当天改的两个日期长得一样，显示出来是噪音；⚠️ 日期行是 flex 一行（`.byline`，`custom.css` 第 39 段），日期、更新、阅读时长、阅读数之间用间距分开，不用中点串；2026-11-27 起不再显示字数 |
+| 改「更新于」的显示条件 / 日期行排版 | `layouts/_default/single.html` 日期行（`$showUpdated`）。⚠️ 判据是「`lastmod` 晚于 `date` **且** 日历日不同」，不是「差 24 小时」——当天发当天改的两个日期长得一样，显示出来是噪音；⚠️ 日期行是 flex 一行（`.byline`，`custom.css` 第 39 段），日期、更新、阅读时长、阅读数之间用间距分开，不用中点串；不再显示字数 |
 | 改**文章阅读数** | 标记在 `layouts/_default/single.html` 的 `.byline`（`[data-views-path]`，加载前 `hidden`；数字写入 `[data-views-count]`，图标与读屏标签在两侧）；脚本 `assets/js/views.js`（只在 posts / weekly 加载，DNT / GPC 直接返回）；接口 `/stats/views?path=…` 由 `functions/stats/[[path]].js` 反代 GoatCounter 的 `/counter/<路径>.json`，路径白名单限 `/posts/.../`，边缘缓存 5 分钟。⚠️ Functions 路由已经在 `static/_routes.json` 的 `/stats/*` 里；改接口后按第 2 节「边缘函数」做线上核对 |
 | 改 Web App Manifest（名称 / 图标 / 主题色） | `static/manifest.webmanifest`。⚠️ 它是**手写 JSON、不能写注释**（加了整份解析失败且静默），所有取舍理由写在 `layouts/partials/favicon.html` 那段注释里；⚠️ `purpose` 别加 `maskable`（图标笔画贴边会被裁）；⚠️ `id` 一旦发布别再改 |
 | 改正文内链（加 / 删锚点词） | **`data/inline-links.json`**（`{a: 锚点, u: 目标URL}`）+ 逻辑在 `layouts/partials/inline-links.html`（挂在 `single.html` 的 `$content` 管线末尾）。⚠️ 加词条前先确认 ① 锚点逐字出现在**其他**文章正文里、② 锚点之间**不互为子串**（否则嵌套 `<a>`）、③ 目标 URL 拿产物目录当真值核对 —— 三条都栽过（见 DESIGN.md 8.10）。⚠️ 数据键带连字符，模板里必须 `index hugo.Data "inline-links"`，写成 `hugo.Data.inlineLinks` 会**静默 nil、0 警告**；⚠️ Hugo 0.168 没有 `strings.ReplaceAll`，用 `strings.Replace … -1` |
 | 改图片放大（放大方式 / 键盘可达性） | 结构在 `layouts/_default/_markup/render-image.html`（`--zoom-src` 挂在 figure 上），样式在第 26 段 ④⑤。⚠️ overlay 是**空壳**（只有 `class`，没有 `<img>`）；`.image-zoom-toggle` 那条**必须带 `display`**，只写定位会让上游的 `display:none` 留下、checkbox 又变回不可聚焦 |
-| 改文末「相关文章」 | 模板 `single.html` 的 ② 段 + 第 09 段的 `.post-related*` 规则 + **`hugo.toml` 的 `[related]`**（权重 / 阈值都在那）。⚠️ 文末三块**互斥**：系列带 → 相关文章 → 上一篇/下一篇，只渲染第一块成立的；相关文章不再显示推荐理由，右侧恢复日期。⚠️ 改阈值前先数产物里 `.post-related` 有几个 —— 2026-10-05 那次就是吃默认 `threshold = 80` 导致**一条都推不出来**、构建 0 警告。现在 20，非系列长文 120/120 篇有相关文章 |
+| 改文末「相关文章」 | 模板 `single.html` 的 ② 段 + 第 09 段的 `.post-related*` 规则 + **`hugo.toml` 的 `[related]`**（权重 / 阈值都在那）。⚠️ 文末三块**互斥**：系列带 → 相关文章 → 上一篇/下一篇，只渲染第一块成立的；相关文章不再显示推荐理由，右侧恢复日期。⚠️ 改阈值前先数产物里 `.post-related` 有几个 —— 那次就是吃默认 `threshold = 80` 导致**一条都推不出来**、构建 0 警告。现在 20，非系列长文 120/120 篇有相关文章 |
 | 改图片加载（srcset / 边缘转换 / 首图优先） | `layouts/_default/_markup/render-image.html`（一个文件搞定四件事，见 DESIGN.md 8.5）+ `custom_head.html` 顶部的 `preconnect`。⚠️ `quality=82` 是目视比过的，别往 70 以下调（截图类图片会出色带）；⚠️ 首图 `fetchpriority="high"` **不能同时带 `loading="lazy"`**，同时写 high 会被忽略；⚠️ `sizes` 的 `680px` 是正文内容盒宽度（body 是 content-box），媒体阈值 `720px` 对应 `calc(100vw - 40px)`；改 `--width-max` 要回来同步这两个数 |
 | 改订阅源（feed 字段 / 浏览器打开 feed 时那一页） | ① feed 本身：`layouts/_default/rss.xml`；② 浏览器视图：`layouts/partials/feed-view.html` + `content/feed/`（只有 front matter）+ `custom_head.html` 第 28 段；③ 谁分派：`functions/_middleware.js`。⚠️ ①② 的**页面集合口径必须逐字一致**（`site` / `weekly` 两套），不一致就是「网页比订阅少一篇」且**构建 0 警告**；③ 改完按第 2 节「边缘函数」跑一遍线上核对 —— 它是**静默失效**的 |
-| 改周刊页的计数行 / RSS 订阅入口 | `layouts/_default/list.html`（`$isWeekly` = Kind section + Section weekly；`#post-count` 是 `<span>`、订阅链接在它**外面**）。⚠️ 订阅入口是**普通文字链接，不要加样式**（2026-10-14 用户看过带边框 + 图标的徽章后要求简化）；⚠️ 归档页搜索框已删除，没有脚本再改写 `#post-count`，但**仍别把链接塞进 span** —— 与归档页保持同一套结构口径 |
+| 改周刊页的计数行 / RSS 订阅入口 | `layouts/_default/list.html`（`$isWeekly` = Kind section + Section weekly；`#post-count` 是 `<span>`、订阅链接在它**外面**）。⚠️ 订阅入口是**普通文字链接，不要加样式**；⚠️ 归档页搜索框已删除，没有脚本再改写 `#post-count`，但**仍别把链接塞进 span** —— 与归档页保持同一套结构口径 |
 
 ### `scripts/` 现状
 
 | 脚本 | 状态 |
 | --- | --- |
-| `sync-pinyin.py` | ✅ 在用（2026-11-04 取代 `add-heading-anchors.py`）。只维护 `data/pinyin.json`，**不改 md**；CI 也跑 `--check`。云端构建机是 Linux、没有拼音库，所以这张表必须本机补好再提交 |
+| `sync-pinyin.py` | ✅ 在用。只维护 `data/pinyin.json`，**不改 md**；CI 也跑 `--check`。云端构建机是 Linux、没有拼音库，所以这张表必须本机补好再提交 |
 | `sync-garmin.py` / `garmin-token.py` | ✅ 在用（每日 CI 同步跑步数据 → `data/runs.json`） |
-| `sync-lastmod.py` | ✅ 在用：发布前刷新**这次真正改过**的文章的 `lastmod`（文章页「更新于」、sitemap、JSON-LD `dateModified` 都读它）。⚠️ 一次要刷超过 10 篇就**一篇都不写**并报警（全站维护几乎不可能是内容修订；`--bulk-ok` 放行），`featured` / `comments` 字段改动不算修订。起因：2026-09-28 / 10-13 / 10-26 / 11-05 / 11-21 五次批量误刷，11-21 那次 143/144 篇一起显示「更新于」，已从 git 历史恢复 |
+| `sync-lastmod.py` | ✅ 在用：发布前刷新**这次真正改过**的文章的 `lastmod`（文章页「更新于」、sitemap、JSON-LD `dateModified` 都读它）。⚠️ 一次要刷超过 10 篇就**一篇都不写**并报警（全站维护几乎不可能是内容修订；`--bulk-ok` 放行），`featured` / `comments` 字段改动不算修订。起因：/ 10-13 / 10-26 / 11-05 / 11-21 五次批量误刷，11-21 那次 143/144 篇一起显示「更新于」，已从 git 历史恢复 |
 | `sync-image-dims.py` | ✅ 在用（HTTP 探测图床图片真实宽高 → `data/image-dims.json`，供 `render-image.html` 消费）。**在 `publish.sh` 里自动跑**，只补缺的 |
-| `check-cache.sh` | ✅ 在用（2026-10-25 新增，**手动跑**）。自查线上首页是否被边缘缓存锁住：打 `/` 与 `/?cb=随机` 对比 `cf-cache-status` + 内容指纹，命中就打印后台 Purge / Edge TTL 的操作路径。退出码 0=正常 / 1=被锁 / 2=网络拿不到。⚠️ 不进 `publish.sh` —— 它依赖外网，而发布流程要能离线跑 |
+| `check-cache.sh` | ✅ 在用。自查线上首页是否被边缘缓存锁住：打 `/` 与 `/?cb=随机` 对比 `cf-cache-status` + 内容指纹，命中就打印后台 Purge / Edge TTL 的操作路径。退出码 0=正常 / 1=被锁 / 2=网络拿不到。⚠️ 不进 `publish.sh` —— 它依赖外网，而发布流程要能离线跑 |
 | `check-links.sh` | ✅ 在用：构建后检查站内路径和页内锚点；`deploy.sh` 会调用，CI 也跑同一套 lychee 参数。未安装 lychee 时本地脚本提示并跳过 |
-| `check-html.sh` | ✅ 在用（2026-11-15 新增，**CI 已接入**）：查八类问题 —— 同页重复 id、同名 landmark、`<img>` 缺 alt、标题跳级、锚点 `aria-label` 全同、产物含 livereload/localhost、打印字号被屏幕 px 覆盖、文字/背景对比度低于 4.5。只依赖 python3，不需要 lychee。用法 `bash scripts/check-html.sh public`；不给目录就临时构建一份。⚠️ 本机若开着 `hugo server`，它会往 `public/` 注入 livereload 与 localhost，脚本会（正确地）报「产物污染」—— 验收请用 `./deploy.sh` 或临时目录构建。退出码 0=干净 / 1=有问题 / 2=环境问题。⚠️ 与 `check-links.sh` 分工不同：那个查「指向的东西存不存在」，这个查「结构本身对不对」，**别合并**（依赖面不一样） |
-| `gen-og.js` | ✅ 在用（2026-10-17 重写，2026-10-18 接入 `publish.sh`）：每篇文章一张 1200×630 分享卡 → `static/images/og/`。⚠️ 依赖 sharp，`publish.sh` 会自己找 `node` 与 `NODE_PATH`。**增量**：按每张卡的 SVG 原文算 sha1，记在 `resources/og-cache.json`（本机缓存，已 gitignore），标题 / 日期 / 版式都没变就跳过；改了版式会自动全部重画；`--force` 强制全量 |
+| `check-html.sh` | ✅ 在用：查八类问题 —— 同页重复 id、同名 landmark、`<img>` 缺 alt、标题跳级、锚点 `aria-label` 全同、产物含 livereload/localhost、打印字号被屏幕 px 覆盖、文字/背景对比度低于 4.5。只依赖 python3，不需要 lychee。用法 `bash scripts/check-html.sh public`；不给目录就临时构建一份。⚠️ 本机若开着 `hugo server`，它会往 `public/` 注入 livereload 与 localhost，脚本会（正确地）报「产物污染」—— 验收请用 `./deploy.sh` 或临时目录构建。退出码 0=干净 / 1=有问题 / 2=环境问题。⚠️ 与 `check-links.sh` 分工不同：那个查「指向的东西存不存在」，这个查「结构本身对不对」，**别合并**（依赖面不一样） |
+| `gen-critical-css.mjs` | ✅ 新增：重生成 `assets/css/critical.css`（首屏关键样式）。先 `hugo --minify -d public`，再 `node scripts/gen-critical-css.mjs`；用无头 Chromium 在首页 / 归档 / 周刊 / 分类 / 标签 / 文章上按 1280、768、390 三种宽度和明暗主题取样，取「命中视口内元素」的规则并集，按源顺序输出。**改过 `assets/css/*.css` 或新增首屏组件后必须重跑**，否则首屏会闪一下（FOUC），不报错。浏览器用 `CHROME_BIN` 指定，默认找 Chrome / Chromium / Helium / Edge。⚠️ 生成的 CSS 内联进每个页面的 `<head>`，完整样式表改为 `<link rel=preload as=style onload>` 异步加载 |
+| `gen-og.js` | ✅ 在用：每篇文章一张 1200×630 分享卡 → `static/images/og/`。⚠️ 依赖 sharp，`publish.sh` 会自己找 `node` 与 `NODE_PATH`。**增量**：按每张卡的 SVG 原文算 sha1，记在 `resources/og-cache.json`（本机缓存，已 gitignore），标题 / 日期 / 版式都没变就跳过；改了版式会自动全部重画；`--force` 强制全量 |
 | `new-post.sh` | ✅ 在用：`new posts/xxx` 建文件 + 用系统默认应用打开；`hugo new …` 由 `.zshrc` 里的 `hugo()` 包装函数做到同样效果。两个函数都在 `~/.config/zsh/.zshrc`，不在仓库里 |
 | `backup-blog.sh` / `cleanup-junk.sh` / `_frontmatter.py` | ✅ 工具 |
-| `sync-status.py` | ✅ 2026-11-22 新增：把篇数 / 文件数 / sitemap / 体积写进本文第 0 节和 README「站点现状」的自动区块，并更新 README 徽章。`publish.sh` 发布前自动跑；`--check` 只检查，`--print` 只打印。构建统计读**上一次** `./deploy.sh` 的 `public/`，`hugo server` 的开发版产物会被识别并跳过 |
-| `sync-image-colors.py` | ✅ 2026-11-23 新增，`publish.sh` 在 `sync-image-dims.py` 之后自动跑：图床把每张图缩成 24×24 JPEG → macOS 自带 `sips` 转 BMP → 取平均色，写 `data/image-colors.json`。`render-image.html` 把它输出成 `--ph`，图片加载前的占位块就是这张图的主色（第 64 段）。只补缺的；`--all` 全部重算；不是 macOS 或断网就跳过 |
+| `sync-status.py` | ✅ 新增：把篇数 / 文件数 / sitemap / 体积写进本文第 0 节和 README「站点现状」的自动区块，并更新 README 徽章。`publish.sh` 发布前自动跑；`--check` 只检查，`--print` 只打印。构建统计读**上一次** `./deploy.sh` 的 `public/`，`hugo server` 的开发版产物会被识别并跳过 |
+| `sync-image-colors.py` | ✅ 新增，`publish.sh` 在 `sync-image-dims.py` 之后自动跑：图床把每张图缩成 24×24 JPEG → macOS 自带 `sips` 转 BMP → 取平均色，写 `data/image-colors.json`。`render-image.html` 把它输出成 `--ph`，图片加载前的占位块就是这张图的主色（第 64 段）。只补缺的；`--all` 全部重算；不是 macOS 或断网就跳过 |
 | `migrate-layouts.py` | 🕓 一次性：把 `layouts/` 迁到 Hugo 0.146+ 的新结构（`_partials` / `_shortcodes` / `_markup`、`_default/` 下的模板提到根目录）。**自带验收**：改前改后各构建一次逐字节比对（404.html 除外），不一致就自动回滚；一致才改写文档里的旧路径，再构建复核一次。`--dry-run` 只列计划。跑完可删 |
-| `backup-images.py` | ✅ 2026-11-22 新增：由 `backup-blog.sh` 调用，把正文引用的 `img.hulatu.com/post/` 原图增量镜像到 `<备份目录>/images/`，附 `manifest.tsv`（地址 / 路径 / 字节 / sha256）。仓库里没有这些图，不跑它等于没备份图片。`SKIP_IMAGES=1` 可跳过 |
+| `backup-images.py` | ✅ 新增：由 `backup-blog.sh` 调用，把正文引用的 `img.hulatu.com/post/` 原图增量镜像到 `<备份目录>/images/`，附 `manifest.tsv`（地址 / 路径 / 字节 / sha256）。仓库里没有这些图，不跑它等于没备份图片。`SKIP_IMAGES=1` 可跳过 |
 
 ---
 
@@ -450,7 +396,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 
 - 文章 / 周刊：`/posts/YYYY/MM/DD/slug/`（126 条，由 `[permalinks]` 生成）
 - 根级页：`/`、`/about/`、`/roll/`、`/privacy/`、`/archive/`、`/weekly/`、`/donate/`、`/run/`
-- 订阅源浏览器视图：`/feed/`、`/feed/weekly/`（2026-10-15 新增，`noindex`，**不进导航**；
+- 订阅源浏览器视图：`/feed/`、`/feed/weekly/`（新增，`noindex`，**不进导航**；
   线上由 `functions/_middleware.js` 把浏览器导航的 `/index.xml` 分派到这里，订阅器不受影响）
 - 词条页：`/tags/<tag>/`（213）、`/categories/<cat>/`（8）
 - `/posts/` 存在但 `noindex`，且全站没有页面链到它 —— 导航的 `Posts` 指的是 `/archive/`
@@ -474,6 +420,7 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
 
 - `/*` 统一输出安全头，并给 HTML 默认缓存 `public, max-age=0, s-maxage=300, must-revalidate`。
 - 静态资源用**更具体的规则覆盖**，但必须先 `! Cache-Control` 再重设：Cloudflare 会把所有匹配规则的响应头合并，只写新值会得到冲突的 `Cache-Control`。
+- **一个路径块只能写一个路径**。实测把 `/js/*` 和 `/css/*` 写在同一个块里，只有最后的 `/css/*` 拿到 `immutable`，`/js/*` 落到 `/*` 的 `max-age=0`；图标块里只有最后的 manifest 生效。2026-12-02 已把所有多路径块拆开，不要为了少写几行再合并。
   - `/images/*` 30 天；`/js/*` `/css/*` 一年 + immutable（文件名带哈希）。
   - `/favicon.svg` 与 4 个根级图标 / manifest 7 天（文件名不带哈希，不能 immutable）。
   - `/robots.txt` 1 天。
@@ -593,7 +540,7 @@ print(f"不配平={bad} 缺h1={h1} 注入={inj} (都应 0)")
 print(f"figure={fig} img={img} 带宽高={dim} (=img) lazy={lazy} %!d页={badd} (应 0)")
 PY
 # ⚠️ 21 段 img{height:auto} 不在时，旧产物 21 张图会塌成 720x2px
-# 期望值（2026-11-23 实测）：figure=378 img=384 带宽高=384 lazy=296，其余都是 0
+# 期望值：figure=378 img=384 带宽高=384 lazy=296，其余都是 0
 #   img 比 figure 多的是不经 render-image.html 的图（如直接写在 Markdown 里的收款码），它们没有 figure
 # ⚠️ img 远大于 figure（接近 2 倍）就是图片放大 overlay 又在重复渲染 <img>（见 DESIGN.md 8.5）
 ```
@@ -661,7 +608,7 @@ print('f) 代码块配色规则在外置 CSS 里 (True):', '--code-keyword' in c
 for n in ['roll', 'about', 'privacy', 'donate']:
     print(f'g) /{n}/ 页面标题 (各 1 个):', [re.sub(r'<[^>]+>', '', h) for h in re.findall(r'<h1[^>]*>(.*?)</h1>', main(pages[n + '/index.html']), re.S)])
 PY
-# 期望（2026-11-23 实测）：a 0；b 长文 144 = 系列带 23 + 相关文章 121 + 上一篇/下一篇 0，多块/无块 0；
+# 期望：a 0；b 长文 144 = 系列带 23 + 相关文章 121 + 上一篇/下一篇 0，多块/无块 0；
 #   c 144、两个入口、随机 1；d 3 / 23；e h1 1、四个分组标签、hr 0；f True / 0 / 8 = 8；
 #   g 收藏 / 关于 / 隐私政策 / 支持
 # ⚠️ 页面结构是 `<main id=main tabindex=-1>`（skip-link 的落点），别再按裸 `<main>` 匹配
@@ -672,10 +619,10 @@ PY
 
 ```bash
 # 6) 文章层级 JSON-LD：每个文章页应有 BreadcrumbList，文章 4 段 / 周刊 3 段
-#    ⚠️ 2026-10-14 起文章页有**两个** ld+json 块：seo_tags.html 的 BlogPosting 在前、
+#    ⚠️ 文章页有**两个** ld+json 块：seo_tags.html 的 BlogPosting 在前、
 #    breadcrumbs.html 的 BreadcrumbList 在后。所以**必须按 @type 挑** BreadcrumbList 那一个，
 #    不能用 re.search 拿「第一个」—— 拿到 BlogPosting 会全判不合格（构建 0 警告，静默）。
-#    ⚠️ 2026-11-27 起可见面包屑已移除，不再按 <nav class=breadcrumbs> 验收；只看 JSON-LD。
+#    ⚠️ 可见面包屑已移除，不再按 <nav class=breadcrumbs> 验收；只看 JSON-LD。
 python3 - <<'PY'
 import json, glob, re
 from collections import Counter
@@ -721,7 +668,7 @@ print('keywords 页 (应 0):',kw,'| itemprop 页 (应 0):',it,'| pubdate 页 (�
 print('ld+json / theme-color / og:image:width 覆盖 (三项都应 = HTML 总数):',ld,tc,og)
 print('旧 referrer 值残留 (应 0):',ref)
 print('JSON-LD 类型分布:',dict(shapes))
-# 期望（2026-11-23 实测，HTML 408 页）：WebSite 1、WebPage 17、CollectionPage 246、
+# 期望：WebSite 1、WebPage 17、CollectionPage 246、
 #   BlogPosting 144（= 内容页数）、BreadcrumbList 144（文章页每页 2 块，所以块总数 552 > 页数 408，正常）
 #   **零 PARSE-FAIL**（JSON-LD 语法错会让整块失效且构建 0 警告）
 PY
@@ -794,7 +741,7 @@ print('c) 外置 CSS 里有 header nav 规则 (True):', bool(re.search(r'header\
 print('d) ★ 外置 CSS 里的「裸 nav」选择器 (0):', len(re.findall(r'(?:^|[{},])nav(?=[{,:\[])', css)))
 print('e) 外置 CSS 里 .post-series-ord 带 min-width (True):', bool(re.search(r'\.post-series-ord\s*\{[^}]*min-width', css)))
 PY
-# 期望（2026-11-23 实测）：0) 1 / 0；a) 235 = 235，常显 35 / 折叠 200，重复 0；b) c) e) True；d) 0
+# 期望：0) 1 / 0；a) 235 = 235，常显 35 / 折叠 200，重复 0；b) c) e) True；d) 0
 # ⚠️ CSS 全部外置成一个 `/css/main.min.<hash>.css`，页面里不再有站点规则的内联 <style>，
 #    所以 b–e 读的是那个文件，不再逐页扫。0) 保证每一页都引用了它。
 # ⚠️ d) 只抓「整个选择器就是 nav」的写法（`nav{`、`nav,`、`nav:hover`、`@media{nav{`）；
@@ -804,15 +751,14 @@ PY
 #    （把 needle 里的空格也去掉了）→ 永远 False；反向测试过的写法就是上面这几条正则。
 ```
 
-
 改完模板还要手工扫一眼这几处（回归面）：
 
-- 首页：题记引用 → 段落 → 含「支持」链接的段落（**不再有身份条数字**）→ 平台链接行 → 虚线 `<hr>` → `<h2 class=recent-posts-head>最近更新：</h2>`（右侧是「精选文章」入口，2026-11-28 加回）→ 5 条（只取 posts）→ `.latest-weekly`（最新一期周刊）。⚠️ 2026-11-28 起开头「嗨！」h1 已删，模板顶部有一个 `.sr-only` h1「胡拉图说」（视觉不占位）；`bodyClass: "home"` 给正文顶部留 24px（`custom.css` 第 33-b 段）
+- 首页：题记引用 → 段落 → 含「支持」链接的段落（**不再有身份条数字**）→ 平台链接行 → 虚线 `<hr>` → `<h2 class=recent-posts-head>最近更新：</h2>`→ 5 条（只取 posts）→ `.latest-weekly`（最新一期周刊）。⚠️ 开头「嗨！」h1 已删，模板顶部有一个 `.sr-only` h1「胡拉图说」（视觉不占位）；`bodyClass: "home"` 给正文顶部留 24px（`custom.css` 第 33-b 段）
   ⚠️ 如看到「文章 N 篇…运行 N 天」说明 `content/_index.md` 又把 `{{< home-stats >}}` 加回来了；shortcode 文件仍在，但首页默认不调用。
   ⚠️ 简介正文外面不该有 `<content>`（照 yinji 去掉的，行高走 body 的 1.5；正文是 1.8，简介保持紧凑，别包 `content`）；列表左边界要和 `Recent Posts:` 标题对齐（实测左边界相同），缩进 40px 就是 `.recent-posts{padding-left:0}` 被吞了 → 去跑第 4 条哨兵
 - `/archive/`：页顶 `.archive-note`「周刊文章不在本页展示，前往周刊页面浏览」→「共 **N** 篇，随机阅读一篇。」（`<span id=post-count>` 动态算，**只算 posts**，别写死）+ **分类 / 系列**一行入口（类数与篇数动态，**按 posts + weekly 全站口径**，与落点页一致）+ 年份分组（年份标题后带「N 篇」）+ 底部标签（常显/折叠数量随标签增删变化）。顶部搜索框已删除，见「站内搜索」
 - 导航 **6 项** + 站名（站名是首页入口，首页时变蓝）；⚠️ 靠第 00 段 `header nav{flex-wrap:wrap;column-gap:8px}` 保证只在项与项之间折
-- 页脚两行：`通过 RSS 订阅，或直接 ✉️ 问候， 🔒 隐私. 🚇 开往. 🌀 虫洞. 🗺️ 网站地图.` / `基于 … 制作，版权所有 …，本站内容采用 CC BY-NC-SA 4.0 协议。`（2026-11-21 晚已去掉「🔍 搜索」入口）
+- 页脚两行：`通过 RSS 订阅，或直接 ✉️ 问候，🔒 隐私. 🚇 开往. 🌀 虫洞. 🗺️ 网站地图.` / `基于 … 制作，版权所有 …，本站内容采用 CC BY-NC-SA 4.0 协议。`
   ⚠️ **RSS 前面不要图标**；其余入口保留 emoji。顺序固定为 隐私 → 搜索 → 开往 → 虫洞 → 网站地图。分隔符统一 `.`，`·` 为 0 个。
   哨兵：`<footer>` 里 `<br>` 恰好 **1 个**、`go.html` 恰好 **2 次**（开往 + 虫洞）、`·` **0 次**
   ⚠️「打个招呼」是悬停胶囊：**触发词仍是 `mailto:` 链接**（`.hello-link`），悬停 / 键盘聚焦浮出 `.hello-card`，点 `.hello-copy` 复制并显示「已复制」，1.6 秒复原；失败时显示「复制失败，请手动选中」并通过 `.hl-toast` 的 `role=status` 播报；触屏（`hover: none`）改为点触发词开合胶囊。**卡片里只有邮箱 + 复制图标** —— 没有「邮箱」标签、提示行、mailto 入口或小三角（用户同日明确要求），别再加回去。三件套：`partials/hello.html` + `assets/js/hello.js` + `custom.css` 第 48 段，改名要三处同改（`.is-copied` / `.is-failed` / `.is-open` 也是契约）。⚠️ `/about/` 的「写信」也用它（`shortcodes/mail-link.html`）；脚本遍历页面上所有 `.hello`，正文卡片用第 52 段左对齐，避免窄屏溢出
@@ -824,14 +770,14 @@ PY
 - `/about/`：介绍块纯 Markdown，**没有头像**（全站一张头像都没有）；页面标题「关于」；章节顺序是「这个站 → 联系我 → 写作统计」，「联系我」的 QQ / WeChat 指向 `/contact/qq/` / `/contact/wechat/`
 - `/contact/qq/` 与 `/contact/wechat/`：**一页一张二维码**。每页一个 `.oa-wrap`（256px 居中）+ `.oa-tip` + `.oa-profile`（头像 H / 胡拉图 / 扫码加我好友），与 `/wechat/` 共用第 38 段样式；**没有**标题 / 日期 / TOC / 评论区；码 256×256、信息条**必须同宽 256**。⚠️ `/contact/` 本身是 404 —— 两个 md 在 content 根目录、靠 `url:` 落到子路径，别再建 `content/contact/` 章节页
 - `/donate/`：两个收款码并排居中（窄屏一列），**没有**日期行 / TOC / 评论区（**有标题**）
-- `/privacy/` `/posts/` `/donate/` `/contact/qq/` `/contact/wechat/` `/wechat/` `/404.html` 与全部词条页、`/feed/` 两页：`<meta name=robots content="noindex, follow">`（2026-11-23 构建实测合计 **244 页**）。⚠️ `/feed/` 那两页的 `noindex` 写在 `content/feed/*.md` 的 front matter 里，别删
+- `/privacy/` `/posts/` `/donate/` `/contact/qq/` `/contact/wechat/` `/wechat/` `/404.html` 与全部词条页、`/feed/` 两页：`<meta name=robots content="noindex, follow">`。⚠️ `/feed/` 那两页的 `noindex` 写在 `content/feed/*.md` 的 front matter 里，别删
 - `/run/`：`<h1>跑步</h1>` + 导语 + 4 个 `.stats` 格子 + 月度柱状图 + 按年 `<details>` 记录表 + 更新时间行；**没有**面包屑 / TOC / 评论区（走 `layouts/_default/run.html`，不经过 single.html）；数据每天由 CI 的 `sync-garmin.py` 刷新
 
 ---
 
 ## 8. 待办 / 已知缺口
 
-2. **非文章页基本没有页面级 `<h1>`**（有意接受上游行为，见 DESIGN.md 8.11）；首页是例外，2026-11-28 评审后补了一个 `.sr-only` h1，视觉仍不显示。
+2. **非文章页基本没有页面级 `<h1>`**（有意接受上游行为，见 DESIGN.md 8.11）；首页是例外，评审后补了一个 `.sr-only` h1，视觉仍不显示。
 3. **Cloudflare 后台收尾**（仓库侧无法代劳）：`run.` / `profile.` / `shot.` / `share.` 四个子域名的 CNAME 已删，Pages 项目本身若还留在后台建议一并删掉 —— 它们指向的 `sites/` 目录已不存在，构建只会失败。
 4. **⚠️ 确认 Pages 项目的 Functions 目录**：必须是仓库根的 `functions`。被改过或 Functions 被关掉的话，浏览器打开 `/index.xml` 会退回 raw XML，而**构建与部署都不报错** —— 核对命令见第 2 节「边缘函数」那三条 `curl`。
 5. **删掉废弃的部署凭据**：每日重建已改由 `sync-garmin.yml` 的自动提交触发，不再需要 Deploy Hook。旧仓库里的 `CLOUDFLARE_DEPLOY_HOOK` secret 与 Cloudflare 里那个 hook 应删除（它是带凭据的地址，谁拿到都能触发部署）；迁移时**别再配**。
@@ -850,7 +796,5 @@ PY
    Repository access 选 **Only select repositories → `hulatu/hulatu_blog`**；Permissions 只开 **Repository → Secrets: Read and write**（其余全部 No access）；过期时间按自己习惯（到期前 GitHub 会发邮件）。
    把生成的 token 存成仓库 Secret **`GH_SECRETS_TOKEN`**。没配时：令牌没续期就照常同步；一旦续期，job 会标红提醒（新令牌没写回，下一次续期会失败）。
    ⚠️ 令牌已经坏了（报 `Failed to retrieve social profile` 且日志显示访问令牌已过期）：本机运行 `python3 scripts/garmin-token.py --fresh`，把打印的整段 JSON 更新到 `GARMINTOKENS`。
-
-> 被删掉的孤儿资源与失效脚本都在 git 历史里；要恢复就 `git log --diff-filter=D` 取回，别照着旧待办去找已经不存在的文件。
 
 ---
