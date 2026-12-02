@@ -75,4 +75,4 @@
       })();
 </script>
   {{- end -}}
-{{- end -}}<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/stats/*"}},{"not":{"href_matches":"/feed/*"}}]},"eagerness":"moderate"}]}</script>
+{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/tags/*"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"href_matches":"/posts/*"},"eagerness":"moderate"}]}</script>

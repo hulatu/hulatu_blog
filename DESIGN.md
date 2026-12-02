@@ -1234,11 +1234,11 @@ Firefox / Safari 目前仍支持 XSLT，但**这套方案不需要任何浏览�
 3. **图床预连**：只有当前页 `.Content` 同时含 `img.hulatu.com` 与 `<img` 时才输出 `preconnect` / `dns-prefetch`（不要加 `crossorigin`，`<img>` 走的是 no-cors 连接池）。
 4. **单个 `theme-color`**：`<meta id="hl-theme-color">` 初始 `#FCFCFA`，由 `assets/js/palette.js` 的 `applyTheme()` 在切换时改成 `#111214`（浅色回 `#FCFCFA`）。不要再写两条 media 版本 —— 手动切换后它们不会跟。
 5. **GoatCounter**。
-6. **Speculation Rules**：站内预渲染。
+6. **Speculation Rules**：站内分层预取 —— `prefetch` 给 `/tags/*`、`/posts/*`、`/weekly/*`，`prerender` 只给 `/posts/*`，都是 `eagerness: moderate`；别改回全站 `prerender` 或 `immediate`。
 
 样式段号（01–59）仍指 `assets/css/custom.css`；升级包组件的 `.hl-*` 在 `assets/css/upgrade.css`，不在 custom.css。新的站点补丁继续写 custom.css，不要再往 upgrade.css 里加东西。
 
-⚠️ 别加回 `<link rel=preload as=style>`：它与带 `integrity` + `crossorigin` 的 stylesheet 凭据模式不一致，浏览器会把同一个 CSS 当成两个缓存键、下载两次。
+⚠️ 关于 `<link rel=preload as=style>`：旧的警告是「凭据模式不一致会下载两次」。现在 preload 和由 `onload` 转正的 stylesheet **都带 `integrity` + `crossorigin=anonymous`**，凭据模式一致，实测 CSS 只下载 1 次，所以这条 preload 是刻意保留的。要改就两处一起改，别只改一边。
 
 ## 6. Do / Don't
 

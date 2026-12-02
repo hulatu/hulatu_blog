@@ -1,13 +1,66 @@
 {{- $pages := .pages -}}
 {{- $empty := .empty | default "这里还没有内容。" -}}
 {{- $group := site.Params.groupByYear -}}
-{{- $desc := .desc -}}{{- $yearCounts := dict -}}
-{{- if $group -}}
+{{- $desc := .desc -}}
+{{- $collapsible := .collapsible -}}{{- $yearCounts := dict -}}
+{{- if and $group (not $collapsible) -}}
   {{- range $pages -}}
     {{- $y := printf "%d" .Date.Year -}}
     {{- $yearCounts = merge $yearCounts (dict $y (add (index $yearCounts $y | default 0) 1)) -}}
   {{- end -}}
 {{- end -}}
+{{- if and $group $collapsible -}}
+  {{- $years := slice -}}
+  {{- $currentYear := "" -}}
+  {{- $bucket := slice -}}
+  {{- range $pages -}}
+    {{- $y := printf "%d" .Date.Year -}}
+    {{- if ne $y $currentYear -}}
+      {{- if $currentYear -}}
+        {{- $years = $years | append (dict "year" $currentYear "pages" $bucket) -}}
+      {{- end -}}
+      {{- $currentYear = $y -}}
+      {{- $bucket = slice -}}
+    {{- end -}}
+    {{- $bucket = $bucket | append . -}}
+  {{- end -}}
+  {{- if $currentYear -}}
+    {{- $years = $years | append (dict "year" $currentYear "pages" $bucket) -}}
+  {{- end -}}
+<ul class="blog-posts blog-posts-collapsible">
+  {{- $firstYear := "" -}}
+  {{- if $years -}}
+    {{- $first := index $years 0 -}}
+    {{- $firstYear = $first.year -}}
+  {{- end -}}
+  {{- range $years -}}
+    {{- $year := .year -}}
+    {{- $yearPages := .pages -}}
+  <li class="year-group">
+    <details class="archive-year"{{ if eq $year $firstYear }} open{{ end }}>
+      <summary>
+        <span class="archive-year-name">{{ $year }}</span>
+        <span class="year-count">{{ len $yearPages }} 篇</span>
+      </summary>
+      <ul class="blog-posts year-posts">
+        {{- range $yearPages -}}
+        <li>
+          <span class="grouped">
+            <i><time datetime='{{ .Date.Format "2006-01-02" }}'>
+              {{- .Date.Format (default "02 Jan." site.Params.dateFormat) -}}
+            </time></i>
+          </span>
+          <a href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}{{- if $desc }}{{ with .Description }}<span class="hl-post-desc">{{ . }}</span>{{ end }}{{- end }}</a>
+        </li>
+        {{- end -}}
+      </ul>
+    </details>
+  </li>
+  {{- else -}}
+  <li>{{ $empty }}</li>
+  {{- end }}
+</ul>
+{{- else -}}
 <ul class="blog-posts">
   {{- $currentYear := 0 -}}
   {{- range $pages -}}
@@ -34,3 +87,4 @@
   <li>{{ $empty }}</li>
   {{- end -}}
 </ul>
+{{- end -}}

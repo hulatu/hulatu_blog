@@ -30,7 +30,7 @@
   </p>
   {{ end }}
 
-  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。") }}{{- $tagList := .Site.Taxonomies.tags }}
+  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。" "collapsible" true) }}{{- $tagList := .Site.Taxonomies.tags }}
   {{- if $tagList }}
   {{- $tags := slice -}}
   {{- range $name, $pages := $tagList -}}

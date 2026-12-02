@@ -114,11 +114,15 @@ layouts/                  ★ 站点层覆盖（另有 data/ 下的词表与站�
   _default/list.html                5 处文案英译中；列表本体调 partials/post-list.html
                                     ⚠️ 搜索框不在这里（/archive/ 顶部的也已删除）
   partials/post-list.html           按年分组 + orphan-safe 标题，list / archive 共用
+                                    ⚠️ 新增可选参数 collapsible：传 true 时按年输出
+                                    <details class="archive-year">，最新一年默认 open；
+                                    只有 /archive/ 传，list / 标签 / 首页仍是平铺列表
   _default/rss.xml                  ★ 首页 feed 只收文章页 + atom:updated / category /
                                     摘要 description / 全文 content:encoded + pageLimit 20
                                     + <image> 站点图标（144×144 PNG，走
                                     params.feedIcon；必须在 <item> 之前）
   _default/archive.html             ★ /archive/ 列表页（只收 posts）+ 顶部周刊指路 + 「分类 / 系列」一行入口（→ /categories/ /series/）
+                                    + 文章列表按年折叠（最新一年默认展开，其余点击展开）
                                     + 底部标签：≥3 篇的常显、其余折叠（个数随标签变化）
   _default/series.html              ★ /series/ 系列总览页
   _default/run.html                 ★ /run/ 跑步数据页
@@ -463,6 +467,19 @@ curl -sI "https://hulatu.com/about/?cb=$RANDOM" | grep -iE "cf-cache-status|^age
 - `img.hulatu.com` + `/cdn-cgi/image/` 那条规则**保持不动**：图片管线吃 1 年边缘缓存靠它。
 - 仓库里没有 wrangler、没有 `CF_API_TOKEN`，`deploy.sh` / `publish.sh` 都**不 purge**。
 - 本机到这个 POP 经常 timeout，**别把请求失败当成没上线**；用带随机查询串的方式才准。
+
+### 站内预取规则（2026-12-02 起）
+
+`layouts/partials/custom_head.html` 末尾的 `speculationrules` 是**分层**的，不要合并回一条全站 `prerender`：
+
+- `prefetch`：`/tags/*`、`/posts/*`、`/weekly/*`，`eagerness: moderate` —— 只取 HTML，覆盖标签页之间反复切换。
+- `prerender`：仅 `/posts/*`，`eagerness: moderate` —— 从列表点进文章时接近瞬时。
+
+⚠️ **不要用 `eagerness: immediate`**：归档页有 114 个标签链接，会被无条件批量预取（约 1.4 MB gzip）。也不要恢复 `href_matches: "/*"`，那会让 xml/json/feed/stats 一起被预取。
+
+⚠️ **缓存一致性**：浏览器预取会把 HTML 存进自己的 HTTP 缓存。若之后按报告第十五节把 Cloudflare 边缘 TTL 从 300 秒延长到 1 小时/1 天，**发布文章后除了 Purge 边缘，还必须清掉浏览器里已预取的路径**（或保持 Browser TTL 为条件请求），否则用户会点到旧版页面。仓库里没有 `CF_API_TOKEN`，Purge 只能在 Cloudflare Dashboard 手动做，发布脚本不会代劳。
+
+配套：`assets/js/palette.js` 里搜索按钮的索引预取同时监听 `pointerenter`（mouse）和 `touchstart`（触屏），两者都 `once`；改这段时别把触屏那条删掉。
 - `functions/_middleware.js` 对缓存**无能为力**：命中边缘时请求根本进不到函数层。
 
 ---
