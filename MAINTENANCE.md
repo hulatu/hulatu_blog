@@ -25,13 +25,13 @@
 | 脚本 | `scripts/` 16 个；GitHub Actions 2 个 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
 | 301 | `static/_redirects` 17 条 |
-| 产出 HTML | 413 个 |
-| sitemap | 165 条 |
-| 标签词条页 | 239 个（`noindex`） |
+| 产出 HTML | 415 个 |
+| sitemap | 166 条 |
+| 标签词条页 | 240 个（`noindex`） |
 | CSS | `/css/main.min.*.css` 76.9 KB，gzip 15.7 KB |
 | 全站 JS | `/js/site.min.*.js` 20.5 KB，gzip 7.1 KB |
-| 搜索索引 | `/index.json` 143.5 KB，gzip 63.1 KB |
-| 文章页 HTML | 中位数 27.1 KB，gzip 9.7 KB |
+| 搜索索引 | `/index.json` 144.2 KB，gzip 63.5 KB |
+| 文章页 HTML | 中位数 27.2 KB，gzip 9.7 KB |
 | 首页 HTML | 12.2 KB，gzip 4.9 KB |
 <!-- status:end -->
 

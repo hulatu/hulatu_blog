@@ -275,9 +275,9 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 | 分类 | 8 个：思考 41 / 周刊 32 / 工具 22 / 记录 19 / 运动 13 / 学习科研 10 / 饮食 5 / 健康 4 |
 | 系列 | 3 组 23 篇：跑步 14 / 综述写作 5 / 居家流水账 4 |
 | 链接页 | `content/roll.md` **14** 项（朋友 + 聚合站） |
-| 产出 HTML | 413 个 |
-| sitemap | 165 条 |
-| 文章页 HTML | 中位数 27.1 KB，gzip 9.7 KB |
+| 产出 HTML | 415 个 |
+| sitemap | 166 条 |
+| 文章页 HTML | 中位数 27.2 KB，gzip 9.7 KB |
 <!-- status:end -->
 
 - 每页都有 JSON-LD（首页 `WebSite` / 文章页 `BlogPosting` / 独立页与 404 `WebPage` /
