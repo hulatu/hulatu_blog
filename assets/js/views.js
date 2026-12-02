@@ -1,9 +1,4 @@
-/* 文章阅读数：只在长文页加载（custom_head.html 按 posts / weekly 输出）。
-   数据走同源 /stats/views（functions/stats/[[path]].js 反代 GoatCounter 的计数器）：
-   先请求本站，避免第三方域名被拦截插件挡掉；失败就保持隐藏，不显示错误的 0。
 
-   ⚠️ 尊重 Do Not Track / Global Privacy Control：它们本来就让 GoatCounter 不计数，
-      这里也不再发读取请求。 */
 (function () {
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
 
@@ -36,6 +31,5 @@
       el.hidden = false;
     })
     .catch(function () {
-      /* 统计接口失败时保持隐藏，文章不受影响。 */
     });
 })();

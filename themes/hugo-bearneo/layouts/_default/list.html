@@ -9,14 +9,11 @@
   {{ if .Site.Params.postSearch }}
   <input id="search-input" type="text" placeholder="Search..." style="margin-top: 16px" />
   <script>
-    // 等待 DOM 完全加载后执行
     document.addEventListener('DOMContentLoaded', function () {
-      // 缓存 DOM 元素
       const searchInput = document.getElementById('search-input');
       const posts = document.querySelectorAll('.blog-posts li');
       const years = document.querySelectorAll('.blog-posts h3');
 
-      // 更新搜索结果
       function updateSearchResults(searchTerm) {
         let visiblePosts = 0;
         const displayedYears = new Set();
@@ -49,7 +46,7 @@
         updateSearchResults(this.value.toLowerCase().trim());
       });
     });
-  </script>
+</script>
   {{ end }}
   {{ if .Site.Params.showPostCount }}
   {{ $visiblePages := where .Pages "Params.hidden" "!=" true }}

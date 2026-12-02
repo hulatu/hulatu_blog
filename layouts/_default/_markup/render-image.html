@@ -1,25 +1,7 @@
-{{- /* 图片渲染钩子：① width/height（治 CLS）② srcset/sizes ③ 图床边缘转换
-       ④ 首图 fetchpriority=high。尺寸读 data/image-dims.json，构建期零网络依赖。
-       ⚠️ 新图要重跑 scripts/sync-image-dims.py，否则没有尺寸。
-       ⚠️ 图床前缀只给 img.hulatu.com；外站图原样输出。
-       ⚠️ quality=82 是目视下限，别再往 70 以下调（截图会出色带）。
-       ⚠️ 首图 high 不能同时写 lazy；用 .Page.Store 计数，别混 .Scratch。
-       ⚠️ 数字是 float64，printf %d 前必须 int()，否则产物出现 %!d(float64=…)。
-       ⚠️ 带连字符的 data key 用 index hugo.Data "image-dims"；with 会重绑 .，
-          所以先把 $dest 存下来。
-       ⚠️ 放大层用原生 Popover（原来是 checkbox + 两个 label）：
-          <button popovertarget> 打开，弹层里整块是一个 popovertargetaction="hide" 的按钮。
-          Esc / 读屏语义 / 顶层显示都是浏览器自带的，仍然零 JS。
-          放大图仍是 --zoom-src 背景（每张图 DOM 里只有一个 <img>），画在 .image-zoom-pic 上；
-          弹层关着时是 display:none，背景图不会被提前下载。样式在 custom.css 第 68 段。
-          assets/js/motion.js 第 5 段只做「从原图位置长出来」的增强，没有它也能用。 */ -}}
 {{- $dest := .Destination -}}
 {{- $alt := .Text -}}
 {{- $id := printf "img-%s" (substr (md5 $dest) 0 8) -}}
-{{- $zoom := $.Page.Site.Params.imageZoom -}}
-
-{{- /* ① 原图尺寸 */ -}}
-{{- $w := 0 -}}
+{{- $zoom := $.Page.Site.Params.imageZoom -}}{{- $w := 0 -}}
 {{- $h := 0 -}}
 {{- $dim := "" -}}
 {{- with index hugo.Data "image-dims" -}}
@@ -28,25 +10,13 @@
     {{- $h = int (index . 1) -}}
     {{- $dim = printf ` width="%d" height="%d"` (int (index . 0)) (int (index . 1)) -}}
   {{- end -}}
-{{- end -}}
-
-{{- /* ② 边缘转换 + srcset。只有图床的图才拼前缀，外站图原样输出。
-       ⚠️ GIF 不走边缘转换：Cloudflare 图片缩放对部分动图直接 403（2026-11-25 实测
-       ZiNZLY.gif、oow88O.gif 全档位 403，原图 200），走原图才能显示。 */ -}}
-{{- $src := $dest -}}
-{{- /* ⚠️ 必须 safeHTMLAttr：$srcsetAttr 插在属性名位置，普通空串会被转成 zgotmplz。 */ -}}
-{{- $srcsetAttr := "" | safeHTMLAttr -}}
+{{- end -}}{{- $src := $dest -}}{{- $srcsetAttr := "" | safeHTMLAttr -}}
 {{- if and (strings.HasPrefix $dest "https://img.hulatu.com/") (not (strings.HasSuffix (lower $dest) ".gif")) -}}
   {{- $path := strings.TrimPrefix "https://img.hulatu.com/" $dest -}}
   {{- $fmtW := "https://img.hulatu.com/cdn-cgi/image/width=%d,format=auto,quality=82/%s" -}}
   {{- $fmtF := "https://img.hulatu.com/cdn-cgi/image/format=auto,quality=82/%s" -}}
-  {{- if and $w (le $w 720) -}}
-    {{- /* 原图 ≤720px：只转格式，不缩宽（二次缩小会糊）。 */ -}}
-    {{- $src = printf $fmtF $path -}}
-  {{- else -}}
-    {{- /* 候选宽度只保留 ≤ 原图宽的档位，避免向图床要一张会被放大回去的图。
-           $w 为 0（尺寸表里没这条）时全保留，退化成三档。 */ -}}
-    {{- $cands := slice -}}
+  {{- if and $w (le $w 720) -}}{{- $src = printf $fmtF $path -}}
+  {{- else -}}{{- $cands := slice -}}
     {{- range (slice 400 720 1080) -}}
       {{- if or (eq $w 0) (le . $w) -}}{{- $cands = $cands | append . -}}{{- end -}}
     {{- end -}}
@@ -55,31 +25,15 @@
       {{- range $cands -}}
         {{- $parts = $parts | append (printf "%s %dw" (printf $fmtW . $path) .) -}}
       {{- end -}}
-      {{- $srcsetAttr = printf ` srcset="%s" sizes="(max-width: 720px) calc(100vw - 40px), 680px"` (delimit $parts ", ") | safeHTMLAttr -}}
-      {{- /* src 取最大可用档；内容区 680px（2026-11-27 由 720 收到 680），DPR2 由浏览器选 1080。 */ -}}
-      {{- $src = printf $fmtW (index $cands (sub (len $cands) 1)) $path -}}
-    {{- else if eq (len $cands) 1 -}}
-      {{- /* 防御分支：候选表只剩一档时兜底。 */ -}}
-      {{- $src = printf $fmtW (index $cands 0) $path -}}
+      {{- $srcsetAttr = printf ` srcset="%s" sizes="(max-width: 720px) calc(100vw - 40px), 680px"` (delimit $parts ", ") | safeHTMLAttr -}}{{- $src = printf $fmtW (index $cands (sub (len $cands) 1)) $path -}}
+    {{- else if eq (len $cands) 1 -}}{{- $src = printf $fmtW (index $cands 0) $path -}}
     {{- end -}}
   {{- end -}}
-{{- end -}}
-
-{{- /* ③ 首图 high、其余 lazy。两者互斥，别同时写。 */ -}}
-{{- $loadAttr := ` loading="lazy" decoding="async"` -}}
+{{- end -}}{{- $loadAttr := ` loading="lazy" decoding="async"` -}}
 {{- if not (.Page.Store.Get "imgFirst") -}}
   {{- $loadAttr = ` fetchpriority="high" decoding="async"` -}}
   {{- .Page.Store.Set "imgFirst" true -}}
-{{- end -}}
-
-{{- /* --zoom-src 用原图 URL；含单引号就放弃（遮罩仍在，只是不放大）。 */ -}}
-{{- $zoomStyle := "" -}}
-{{- /* --zw / --zh 是原图宽高：放大层按这个比例给 .image-zoom-pic 定尺寸，
-       「从原图位置长出来」的过渡才能对得严丝合缝。查不到尺寸就不写，退回满屏 contain。 */ -}}
-{{- /* --ph 是这张图的主色（data/image-colors.json），
-       图片加载前的占位块用它（custom.css 第 64 段）。
-       ⚠️ 只认 #rrggbb 六位小写，防止数据文件里混进别的东西进了 style 属性。 */ -}}
-{{- $ph := "" -}}
+{{- end -}}{{- $zoomStyle := "" -}}{{- $ph := "" -}}
 {{- with index hugo.Data "image-colors" -}}
   {{- with index . $dest -}}
     {{- if findRE `^#[0-9a-f]{6}$` . -}}{{- $ph = printf ";--ph:%s" . -}}{{- end -}}
@@ -98,15 +52,7 @@
     <div popover id="{{ $id }}" class="image-zoom-overlay" role="dialog" aria-label="{{ if $alt }}图片放大：{{ $alt }}{{ else }}图片放大{{ end }}"><button type="button" class="image-zoom-close" popovertarget="{{ $id }}" popovertargetaction="hide" aria-label="关闭放大图片" autofocus><span class="image-zoom-pic"></span></button></div>
     {{- else }}
     <img src="{{ $src | safeURL }}"{{ $srcsetAttr }} alt="{{ $alt }}"{{ $dim | safeHTMLAttr }}{{ $loadAttr | safeHTMLAttr }} />
-    {{- end }}
-    {{- /* 图注：
-           · 写了标题时，图注用标题；alt 只给读屏和图片加载失败时。
-           · 没写标题时，图注就是 alt；alt 已经由 <img> 读一次，
-             再放进 figcaption 会被念第二遍，所以从无障碍树里摘掉。
-           · 两样都空时不输出 <figcaption>。
-           ⚠️ 比较用 alt 的纯文本（plainify + htmlUnescape）：.Text 里的 & 是 &amp;，直接比会判成不同。
-           ⚠️ 输出 alt 时仍用 $alt 本身，别换成纯文本版本，否则 & 会被转义两次。 */ -}}
-    {{- $altPlain := $alt | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- end }}{{- $altPlain := $alt | plainify | htmlUnescape | strings.TrimSpace -}}
     {{- $cap := strings.TrimSpace .Title -}}
     {{- if and $cap (ne $cap $altPlain) }}
     <figcaption>{{ $cap }}</figcaption>

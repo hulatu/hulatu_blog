@@ -1,22 +1,15 @@
-<!DOCTYPE html>
-{{- /* 站点层覆盖：① languageCode → .Site.Language.Locale（Hugo 0.158 起弃用）；
-       ② 补回 robots noindex。判定统一走 partials/noindex.html，sitemap.xml 同源。 */ -}}
-<html lang="{{ with .Site.Language.Locale }}{{ . }}{{ else }}en-US{{ end }}">
+<!DOCTYPE html><html lang="{{ with .Site.Language.Locale }}{{ . }}{{ else }}en-US{{ end }}">
 
 <head>
   <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   {{- partial "favicon.html" . -}}
-  <title>{{- block "title" . }}{{ with .Title }}{{ . }} | {{ end }}{{ .Site.Title }}{{- end }}</title>
-  {{- /* noindex 判定只在 partials/noindex.html 一处，改口径改那里。 */ -}}
-  {{- if partial "noindex.html" . }}
+  <title>{{- block "title" . }}{{ with .Title }}{{ . }} | {{ end }}{{ .Site.Title }}{{- end }}</title>{{- if partial "noindex.html" . }}
   <meta name="robots" content="noindex, follow">
   {{- end }}
 
-  {{- partial "seo_tags.html" . -}}
-  {{- /* 必须与 static/_headers 的 Referrer-Policy 同值；meta 会覆盖 header。 */ -}}
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  {{- partial "seo_tags.html" . -}}<meta name="referrer" content="strict-origin-when-cross-origin" />
 
   {{ with .OutputFormats.Get "rss" -}}
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
@@ -24,48 +17,22 @@
 
   {{- partial "style.html" . -}}
 
-  <!-- A partial to be overwritten by the user.
-  Simply place a custom_head.html into
-  your local /layouts/partials-directory -->
   {{- partial "custom_head.html" . -}}
-</head>
-
-{{- /* ⚠️ id="top" 是返回顶部的落点（back-top.html 用 href="#top"）；删了就不报错地失效。 */ -}}
-<body id="top"{{ with .Params.bodyClass }} class="{{ . }}"{{ end }}>
-  {{- /* skip-link：样式在 custom.css 第 29 段。
-         ⚠️ 目标必须是 #main，不能复用 #top（那是返回顶部落点）。 */}}
+</head><body id="top"{{ with .Params.bodyClass }} class="{{ . }}"{{ end }}>
   <a class="skip-link" href="#main">跳到正文</a>
   <header>
     {{- partial "header.html" . -}}
   </header>
-  {{- /* tabindex="-1" 让 #main 可被程序化聚焦，否则 skip-link 只滚动不换焦点。 */}}
   <main id="main" tabindex="-1">
     {{- block "main" . }}{{- end }}
-    {{- /* 打印时输出当前页地址（屏幕隐藏）；只给长文页，避免全站空元素。 */}}
     {{- if and .IsPage (in (slice "posts" "weekly") .Type) }}
     <p class="print-url">{{ .Permalink }}</p>
     {{- end }}
   </main>
   <footer>
     {{- partial "footer.html" . -}}
-  </footer>
+  </footer>{{- partial "back-top.html" . -}}{{- partial "code-copy.html" . -}}{{- partial "footnote.html" . -}}
 
-  {{- /* 返回顶部：只对长文页输出（判断在 partial 里）。阅读进度条在 single.html 顶部。 */ -}}
-  {{- partial "back-top.html" . -}}
-
-  {{- /* 代码块复制脚本：只在含代码块的页面加载（判断在 partial 里）。 */ -}}
-  {{- partial "code-copy.html" . -}}
-
-  {{- /* 脚注就地预览：只在含脚注的页面加载（判断在 partial 里）。2026-11-24 */ -}}
-  {{- partial "footnote.html" . -}}
-
-  {{- /* 搜索快捷键由全局命令面板接管（脚本 assets/js/palette.js，面板 HTML 在 custom_body.html）。
-         ⚠️ 别在这里再加一份 keydown —— 两处同时监听会一次开两个面板，
-            或出现「面板打开后页面又跳走」。 */ -}}
-
-  <!-- A partial to be overwritten by the user.
-  Simply place a custom_body.html into
-  your local /layouts/partials-directory -->
   {{- partial "custom_body.html" . -}}
 </body>
 

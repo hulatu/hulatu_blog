@@ -1,45 +1,21 @@
-{{- /* 整份覆盖上游 seo_tags：删 meta keywords / meta title / itemprop 微数据，
-       补 og:image 宽高，改成按页型输出的 JSON-LD。
-       ⚠️ 产物里搜 keywords / itemprop / name=title 应为 0；ld+json 每页都有。
-       ⚠️ 与上游保持「同结构、少三样、多两样」，同步时按口径 diff。 */ -}}
-
-<!-- Primary Meta Tags -->
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary }}{{ else }}{{ with .Site.Params.Description }}{{ . }}{{ end }}{{ end }}{{ end }}">
 
 <link rel="canonical" href="{{ .Permalink }}">
 
-<!-- Open Graph / Facebook -->
 {{ template "_partials/opengraph.html" . }}
 
-<!-- Twitter -->
-{{ template "_partials/twitter_cards.html" . }}
-
-{{- /* og:image 宽高，值在 hugo.toml。两个都先取进具名变量，别在 with 里取。 */ -}}
-{{- $ogW := .Site.Params.ogImageWidth -}}
+{{ template "_partials/twitter_cards.html" . }}{{- $ogW := .Site.Params.ogImageWidth -}}
 {{- $ogH := .Site.Params.ogImageHeight -}}
 {{- if and $ogW $ogH -}}
 <meta property="og:image:width" content="{{ $ogW }}">
 <meta property="og:image:height" content="{{ $ogH }}">
-{{- end -}}
-
-{{- /* JSON-LD 按页型：首页 WebSite；posts/weekly BlogPosting；其他根级页 WebPage；
-       404 WebPage；section/term CollectionPage。面包屑另有 BreadcrumbList。
-       ⚠️ 不放 description（会回落到整段 .Summary，白增几百字节）；只放短值。
-       ⚠️ 必须 `| jsonify | safeJS`，之后不能再接过滤器；jsonify 已处理 </script>。 */ -}}
-{{- /* JSON-LD 的 image 与 og:image 同源（og-image.html，绝对 URL）。
-       ⚠️ 不要再套 absURL；params.images 已配置，$img 不会为空。 */ -}}
-{{- $img := partial "og-image.html" . -}}
+{{- end -}}{{- $img := partial "og-image.html" . -}}
 {{- if .IsHome -}}
   {{- $ld := dict "@context" "https://schema.org" "@type" "WebSite"
       "name" .Site.Title "url" .Site.BaseURL "inLanguage" .Site.Language.Locale
       "publisher" (dict "@type" "Organization" "name" .Site.Title) -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
-{{- else if .IsPage -}}
-  {{- /* 文章 / 周刊发 BlogPosting；其他根级页只发 name/url 的 WebPage。 */ -}}
-  {{- if in (slice "posts" "weekly") .Type -}}
-  {{- /* 三个短字段：articleSection / keywords / inLanguage。
-       ⚠️ 先取进具名变量（with 会重绑 .）；空值用 merge 条件追加，不能塞空串。 */ -}}
-  {{- $section := "" -}}
+{{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
   {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
   {{- $keywords := "" -}}
   {{- with .Params.tags }}{{ $keywords = delimit . ", " }}{{ end -}}
@@ -70,9 +46,7 @@
       "name" .Title "url" .Permalink -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
   {{- end -}}
-{{- else if eq .Kind "404" -}}
-  {{- /* 404 发 WebPage（不是 CollectionPage），标题用站点名。 */ -}}
-  {{- $ld := dict "@context" "https://schema.org" "@type" "WebPage"
+{{- else if eq .Kind "404" -}}{{- $ld := dict "@context" "https://schema.org" "@type" "WebPage"
       "name" .Site.Title "url" .Permalink -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else -}}

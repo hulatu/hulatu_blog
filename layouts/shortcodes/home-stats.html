@@ -1,12 +1,3 @@
-{{- /* 首页身份条 shortcode（2026-11-27 起首页不再调用，文件保留）。
-       要恢复：在 content/_index.md 的简介段后加回 {{< home-stats >}}，
-       它会接在「如果觉得…支持一下」前面，同一段、同一个正文样式。
-
-       ⚠️ 只输出纯内联文本：调用点在段首，后面紧跟 Markdown 链接，
-          块级元素或 <br> 会把「支持一下」拆行/拆段。
-       ⚠️ 别再给它加样式（不要小字/三级灰，也不要 <br> 换行）。
-       ⚠️ 只统计 posts / weekly，不把 about/privacy 这类独立页算进「文章」。
-       ⚠️ 天数靠每天 sync-garmin.yml 的自动提交触发重建前进。 */ -}}
 {{- $visible := site.RegularPages -}}
 {{- $posts := where $visible "Section" "posts" -}}
 {{- $weekly := where $visible "Section" "weekly" -}}

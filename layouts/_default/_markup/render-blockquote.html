@@ -1,26 +1,8 @@
-{{- /* ============================================================
-     引用块渲染钩子。两种引用块走同一个钩子：
-       · 普通引用 `> …` —— 原样输出 <blockquote>；
-       · 提示框 `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`
-         —— 输出 `blockquote.callout.callout-<类型>`。样式在 custom.css 第 61 段。
-
-     ⚠️ 提示框仍然输出 <blockquote>：
-        · layouts/index.json 按 `<blockquote>` 收「引用」字段，换标签会让搜索少一级；
-        · aside 在 main 里是 landmark，一页几个无名 aside 会触发 check-html 的「同名 landmark」。
-     ⚠️ 标题用 <b> 不用 <strong>：index.json 把所有 <strong> 收进关键词，
-        用 strong 会让每篇带提示框的文章多一个「注意」「提示」等关键词。
-     ============================================================ */ -}}
 {{- if eq .Type "alert" -}}
 {{- $type := lower .AlertType -}}
 {{- $titles := dict "note" "说明" "tip" "提示" "important" "重要" "warning" "注意" "caution" "警告" -}}
 {{- $title := or .AlertTitle (index $titles $type) (title $type) -}}
-{{- $text := .Text -}}
-{{- /* 自定义标题把正文吞进去的修复（cjk 换行扩展导致标题和正文合并）。
-       修法：只在「标题 ≠ 源文件里那一行的标题、且以它开头」时启用 —— 回到源文件
-       找到这条提示框，标题和正文各自重新渲染一遍。
-       ⚠️ 只认顶层提示框（行首一个 >）。
-       ⚠️ 同一页里两条提示框标题相同时，两条都按第一条的正文出 —— 别这样写。 */ -}}
-{{- with .AlertTitle -}}
+{{- $text := .Text -}}{{- with .AlertTitle -}}
   {{- $got := string . -}}
   {{- $exact := false -}}
   {{- $best := "" -}}
@@ -33,18 +15,11 @@
       {{- $best = $t -}}
       {{- $bestBody = index . 2 -}}
     {{- end -}}
-  {{- end -}}
-  {{- /* 有一条源文件标题和它完全一样 → 没中招，原样输出；否则取「最长的那个前缀」，
-         免得「注意」把「注意事项」那条的正文认走。 */ -}}
-  {{- if and (not $exact) $best -}}
+  {{- end -}}{{- if and (not $exact) $best -}}
     {{- $title = $best | safeHTML -}}
     {{- $text = $.Page.RenderString (dict "display" "block") (replaceRE `(?m)^[ \t]*>[ \t]?` "" $bestBody) -}}
   {{- end -}}
-{{- end -}}
-{{- /* 可折叠提示框（Obsidian 写法）—— 类型后面跟 - 默认收起，跟 + 默认展开。
-       外层仍是 blockquote，里面套原生 <details>。样式在 custom.css 第 70 段。
-       ⚠️ 正文统一用 $text，别再写 .Text / $.Text。 */ -}}
-{{- with .AlertSign -}}
+{{- end -}}{{- with .AlertSign -}}
 <blockquote class="callout callout-{{ $type }} callout-fold" role="note">
 <details{{ if eq . "+" }} open{{ end }}>
 <summary class="callout-title"><b>{{ $title }}</b></summary>

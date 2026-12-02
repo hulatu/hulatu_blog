@@ -1,18 +1,3 @@
-{{- /* 系列总览页（站点层新增，2026-11-03）。
-
-       /archive/（Posts）顶部现在只有一个「系列」入口，点进来就是这一页：
-       全站有哪些系列、每组按时间顺序有哪些文章。
-
-       数据口径与文章页文末的「系列坐标带」完全一致：
-         · content 的 `series:` 字段（字符串，一篇只能属于一个系列）；
-         · `where $posts "Params.series" $name` + `.ByDate`（升序 = 连载顺序）。
-       所以这里的序号和文章页那条第 x / y 篇必然一致，改一处要回来对另一处。
-
-       ⚠️ 页池必须限定 posts + weekly：根级独立页也可能带 `series` 字段，
-          不限定的话会把 about / privacy 之类混进来。
-       ⚠️ 标题里的系列前缀（「综述写作之-」「居家流水账-」）剥掉，
-          和文章页系列带、归档入口用同一套剥法；完整标题留在 title 属性里。
-       ⚠️ 类名与 custom.css 第 09b 段是一份契约。 */ -}}
 {{ define "main" }}
 {{- $posts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
 {{- $seriesNames := slice -}}

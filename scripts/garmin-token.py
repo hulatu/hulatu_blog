@@ -1,26 +1,3 @@
-#!/usr/bin/env python3
-"""在本地登录 Garmin Connect，生成登录令牌，供 GitHub Actions 使用。
-
-用法（在本机执行，不要在 GitHub 上执行）：
-    pip install --upgrade garminconnect
-    python3 scripts/garmin-token.py
-    python3 scripts/garmin-token.py --fresh   # 令牌失效时：忽略本机旧令牌，重新登录
-
-运行后会按提示输入邮箱、密码（密码不显示）。如果账号开了两步验证，
-登录时会再提示输入验证码（看 Garmin 发到邮箱/验证器 App 的 6 位数字）。
-
-执行成功后会把一段 JSON 令牌打印出来（形如 {"di_token":"eyJ..."}），
-把它复制到 GitHub 仓库的 Settings → Secrets and variables → Actions，
-新建一个名为 GARMINTOKENS 的 Secret 粘贴进去即可。
-令牌会同时保存在本机 ~/.garminconnect/garmin_tokens.json。
-
-令牌等同于你的登录凭证，只放进 GitHub Secret，不要发到公开场合。
-令牌过期后重新跑一次本脚本即可。
-
-环境变量（可选）：
-    GARMIN_REGION     设为 cn 表示中国区账号（garmin.cn），不设时自动识别/询问
-    GARMIN_MFA_CODE   两步验证码，不设则登录时交互输入
-"""
 
 from __future__ import annotations
 
@@ -30,7 +7,6 @@ import os
 import sys
 import json
 from pathlib import Path
-
 
 def _token_text_indicates_cn(token_text: str) -> bool:
     lowered = token_text.lower()
@@ -49,7 +25,6 @@ def _token_text_indicates_cn(token_text: str) -> bool:
         pass
     return False
 
-
 def mfa_code() -> str:
     code = os.environ.get("GARMIN_MFA_CODE", "").strip()
     if not code:
@@ -58,18 +33,15 @@ def mfa_code() -> str:
         raise RuntimeError("未输入验证码")
     return code
 
-
 def dump_token(client, token_dir: Path) -> str:
-    """尝试多种方式导出令牌字符串。"""
+
     candidates: list[str] = []
 
-    # garminconnect 0.3.x：底层 client 直接导出 JSON 令牌
     try:
         candidates.append(client.client.dumps())
     except Exception:
         pass
 
-    # 兜底：读本机 ~/.garminconnect/garmin_tokens.json 的原文
     if token_dir.is_dir():
         token_file = token_dir / "garmin_tokens.json"
         if token_file.is_file():
@@ -78,7 +50,6 @@ def dump_token(client, token_dir: Path) -> str:
             except OSError:
                 pass
 
-    # 旧版 garth 令牌
     try:
         import garth
 
@@ -91,7 +62,6 @@ def dump_token(client, token_dir: Path) -> str:
     except Exception:
         pass
 
-    # 最后的兜底：把其他令牌文件 base64 编码（旧格式专用）
     if token_dir.is_dir():
         for f in sorted(token_dir.iterdir()):
             if f.is_file() and ("token" in f.name.lower() or f.name == "garmin_tokens.json"):
@@ -102,7 +72,6 @@ def dump_token(client, token_dir: Path) -> str:
             return token
     sys.exit("未能导出令牌：请确认 garminconnect 已安装且登录成功（pip show garminconnect）")
 
-
 def main() -> None:
     email = os.environ.get("GARMIN_EMAIL", "").strip()
     password = os.environ.get("GARMIN_PASSWORD", "")
@@ -110,14 +79,8 @@ def main() -> None:
     is_cn = region_env == "cn"
     token_dir = Path.home() / ".garminconnect"
 
-    # 没显式指定区域时：已有令牌就按令牌识别，否则询问用户
     token_file = token_dir / "garmin_tokens.json"
 
-    # 2026-11-22：--fresh 先把旧令牌挪开，强制用账号密码重新登录。
-    # 不挪的话，库会优先加载旧令牌；旧令牌的 refresh token 若已被 CI 用掉（令牌轮换），
-    # 这里会和 CI 报一样的「Failed to retrieve social profile」。
-    # ⚠️ 区域要在挪走之前从旧令牌里读（2026-11-22 修：原来挪完才读，结果每次都要手答）；
-    #    登录失败时把旧令牌原样放回去，不让一次输错密码把本机令牌也弄丢。
     backup = token_file.with_name("garmin_tokens.json.bak")
     moved = False
     region_known = bool(region_env)
@@ -139,7 +102,6 @@ def main() -> None:
 
     if not email:
         email = input("Garmin 账号邮箱: ").strip()
-    # 容错：去掉手误输入或从命令行复制的反斜杠（\@ 转义残留）
     email = email.replace("\\", "").strip()
     if not password:
         password = getpass.getpass("Garmin 密码（输入时不显示）: ")
@@ -175,7 +137,6 @@ def main() -> None:
     print(token)
     print()
     print("把上面这一整段 JSON 复制到 GitHub Secret：GARMINTOKENS")
-
 
 if __name__ == "__main__":
     main()

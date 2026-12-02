@@ -1,4 +1,3 @@
-{{/* 根据页面内容生成目录 */}}
 {{ if and .TableOfContents (ne .TableOfContents "<nav id=\"TableOfContents\"></nav>") }}
 <aside class="toc-nav" role="navigation" aria-label="目录">
   {{ .TableOfContents }}
@@ -12,7 +11,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const tocLinks = Array.from(tocNav.querySelectorAll('a'));
     if (!tocLinks.length) return;
 
-    // 建立 id -> link 映射，并缓存去重后的 headings
     const idToLink = new Map();
     const headings = [];
     const seen = new Set();
@@ -34,9 +32,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!headings.length) return;
 
-    const OFFSET = 100; // 与原逻辑一致的偏移阈值
+    const OFFSET = 100;
 
-    // 仅对差异进行 class 更新，避免每次全量清空
     let currentActive = null;
     let currentChain = [];
 
@@ -60,11 +57,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (newLink === currentActive) return;
         const newChain = buildChainFromLink(newLink);
 
-        // 移除旧链上的 active
         for (const el of currentChain) {
             if (!newChain.includes(el)) el.classList.remove('active');
         }
-        // 新链上添加 active
         for (const el of newChain) {
             if (!el.classList.contains('active')) el.classList.add('active');
         }
@@ -73,7 +68,6 @@ document.addEventListener('DOMContentLoaded', function () {
         currentChain = newChain;
     }
 
-    // 点击使用事件委托
     tocNav.addEventListener('click', function (e) {
         const link = e.target.closest('a');
         if (!link || !tocNav.contains(link)) return;
@@ -93,11 +87,9 @@ document.addEventListener('DOMContentLoaded', function () {
             block: 'start'
         });
 
-        // 立即更新一次，提升交互反馈
         applyActiveChain(link);
     });
 
-    // 滚动时更新当前激活链接（从后往前找第一个 top <= OFFSET）
     function updateActiveLink() {
         let linkToActivate = null;
         for (let i = headings.length - 1; i >= 0; i--) {
@@ -110,7 +102,6 @@ document.addEventListener('DOMContentLoaded', function () {
         applyActiveChain(linkToActivate);
     }
 
-    // rAF 节流 + passive 监听
     let ticking = false;
     function onScrollOrResize() {
         if (!ticking) {
@@ -125,7 +116,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
 
-    // 初始化
     updateActiveLink();
 });
 </script>

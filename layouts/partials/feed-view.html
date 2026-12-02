@@ -1,23 +1,3 @@
-{{- /* 订阅源的「浏览器视图」（站点层新增，2026-10-15）。
-       ══ 它是什么 ══════════════════════════════════════════════════════════
-       给「浏览器直接打开 /index.xml / /weekly/index.xml」这件事用的页面。
-       以前这件事由 static/rss.xsl + feed 顶部那行 <?xml-stylesheet?> 干，
-       Chromium 正在移除 XSLT，于是改成：feed 保持纯 XML（浏览器会弹横幅），
-       改由 functions/_middleware.js 做内容协商 ——
-       「浏览器地址栏导航」被改写到这里的两个页面，订阅器照旧拿 XML。
-
-       ⚠️ 这个 partial 被 layouts/feed/list.html（/feed/）与
-          layouts/feed/single.html（/feed/weekly/）共用，靠 `.scope` 区分。
-       ⚠️ **页面集合口径必须和 layouts/_default/rss.xml 逐字一致** ——
-          两边算得不一样就会「网页上比订阅里少一篇」，而且构建 0 警告。
-          口径：site   = where site.RegularPages "Type" "in" (slice "posts" "weekly")
-                weekly = 周刊 section 的 .RegularPages
-          条数上限同样取 site.Params.RSS.pageLimit。
-       ⚠️ 这两页都设了 noindex（front matter），别去掉：它们是 /archive/ 的
-          重复内容，旧 XSLT 页面本来就进不了索引（它不是 HTML 页）。
-
-       ⚠️ 样式在 custom.css 第 28 段，且**按 .Type/.Section 守卫**，
-          只有这两页输出那几条 CSS（其余页 0 字节）。改类名要两处一起改。 */ -}}
 {{- $scope := .scope | default "site" -}}
 {{- $isWeekly := eq $scope "weekly" -}}
 {{- $limit := site.Params.RSS.pageLimit | default site.Config.Services.RSS.Limit -}}

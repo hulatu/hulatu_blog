@@ -1,11 +1,3 @@
-{{- /* 周刊标题渲染：把 `#N 发条周刊 | 钩子` 拆成三段，编号用等宽 span，
-       让列表页所有标题的 `|` 垂直对齐（N 为 1 位或 2 位数都一样）。
-
-       用法：{{ partial "weekly-title.html" .Title }}，参数是纯文本标题。
-       ⚠️ 非周刊标题原样走 orphan-safe，行为不变。
-       ⚠️ 刊名读 params.weeklyName，与 hugo.toml 保持一致。
-       ⚠️ 编号宽度的 CSS 在 custom.css 的 .wk-no 里，两处要一起改。
-       ⚠️ 不改 .Title 本身，所以 RSS / <title> / 结构化数据拿到的仍是干净文本。 */ -}}
 {{- $t := . -}}
 {{- $brand := site.Params.weeklyName | default "发条周刊" -}}
 {{- $m := findRESubmatch (printf `^#([0-9]+)\s+%s\s+\|\s+(.+)$` $brand) $t 1 -}}

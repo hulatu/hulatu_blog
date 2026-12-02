@@ -1,16 +1,5 @@
 name: 构建校验
 
-# 目的：push / PR 时先用**和线上一致的 Hugo 版本**把主站构建一遍。
-# 模板写错、短代码语法错、front matter 坏了这类问题在这里就被
-# 拦下来（报错带文件名和行号），不用等 Cloudflare Pages 构建失败才发现。
-#
-# 版本要和 Cloudflare Pages 项目里的 HUGO_VERSION 保持一致。改版本时三处一起改：
-#   本机 hugo version ／ 下面 peaceiris/actions-hugo 的 hugo-version ／ Cloudflare 项目的环境变量
-# 还有 hugo.toml 的 [module.hugoVersion]。
-#
-# ⚠️ Hugo 0.170 起没有 extended 版（LibSass 已移除），`hugo version` 不带 extended 字样，
-#    所以这里不写 `extended: true`、也不校验 extended。本站没用 Sass。
-
 on:
   push:
   pull_request:
@@ -44,8 +33,6 @@ jobs:
           }
 
       - name: 检查文档统计是否过期
-        # 篇数 / 周刊数 / 链接页条数等只在 README 与 MAINTENANCE 的自动区块里出现。
-        # 放在构建前：此时没有 public/，脚本只校验源码统计，不会因构建体积的小数点波动误报。
         run: python3 scripts/sync-status.py --check
 
       - name: 构建主站
@@ -75,7 +62,4 @@ jobs:
 
       - name: 检查中文标题锚点
         run: |
-          # 中文标题的拼音锚点在**构建期**算（partials/heading-slug.html），md 里不再写 {#pinyin}。
-          # 它要查 data/pinyin.json；表里缺字 → 那一节回退成 #%e4%b9%a0%e6%83%af 这种中文锚点。
-          # 这步只检查不修改；缺了就在 macOS 上跑 python3 scripts/sync-pinyin.py 补字再提交。
           python3 scripts/sync-pinyin.py --check

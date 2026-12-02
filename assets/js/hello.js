@@ -1,14 +1,4 @@
-/* 邮箱浮层的交互脚本（2026-11-20 起；2026-11-22 从 partials/hello-script.html 搬到这里）
-   与 partials/hello.html、assets/css/custom.css 第 48 段配套。
-   页脚「问候」和正文 mail-link shortcode（/about/ 的「写信」）共用同一套标记与脚本。
 
-   ⚠️ 原文件头写着「压缩后不到 1 KB，内联省一次请求；超过 3 KB 再外链」。
-      实测压缩后 1.5 KB；而且现在它和 palette.js / toc.js 拼在同一个长缓存文件里，
-      不额外多一次请求，反而省掉每页 1.5 KB 的重复下载。
-   ⚠️ 遍历**所有** .hello，不能只取第一个（正文「写信」排在页脚之前）。
-   ⚠️ 桌面端不拦截触发词点击（仍是 mailto）；只有 hover: none 的设备改成点开卡片。
-   ⚠️ 复制必须保留 execCommand 兜底：navigator.clipboard 只在 HTTPS / localhost 下存在。
-   ⚠️ 「已复制」1.6 秒后复原，与代码块复制按钮同一个节奏。 */
 (function () {
   var nodes = document.querySelectorAll('.hello');
   if (!nodes.length) return;
@@ -25,7 +15,6 @@
     legacy(text, onDone, onFail);
   }
 
-  /* 老办法：临时 textarea + execCommand。clipboard API 不可用时的唯一退路。 */
   function legacy(text, onDone, onFail) {
     var ta = document.createElement('textarea');
     ta.value = text;

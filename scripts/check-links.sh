@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# 检查已构建站点的内部链接与页内锚点。
-#
-# 用法：
-#   ./scripts/check-links.sh public
-#   ./scripts/check-links.sh                 # 临时构建后检查
-#
-# 外部链接不在这里检查：外站会限流、临时超时，不能作为发布阻断条件。
-# 这里专门守两类本地可控故障：站内路径 404、#锚点失效。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -42,8 +34,6 @@ if [ ! -d "$build_dir" ]; then
 fi
 build_dir=$(cd "$build_dir" && pwd)
 
-# lychee 的 --offline 不会把线上绝对地址映射到本地构建。
-# 在副本里把本站绝对 URL 改成根路径，HTML 结构不变，只改变检查的解析方式。
 check_dir=$(mktemp -d "${TMPDIR:-/tmp}/hb-link-check.XXXXXX")
 cp -R "$build_dir/." "$check_dir/"
 find "$check_dir" -type f -name '*.html' -exec \

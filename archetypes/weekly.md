@@ -25,29 +25,13 @@ brief:
   use: "一句话说清发现的东西"
 ---
 
-<!--
-发条周刊：松一松、紧一紧，一周一圈；不急、不停，一直走！
-
-导读卡片由 frontmatter.brief 自动渲染，正文里不用再写 HTML。
-四个 key 固定：observe / idea / read / use；显示名由 partial weekly-brief.html 决定，
-要改「本周生活」这类文字，改那一个 partial，frontmatter 的 key 不用动。
--->
-
 ## 本周生活
-
-
 
 ## 本周思考
 
-
-
 ## 本周看到
 
-
-
 ## 本周发现
-
-
 
 ## 结尾
 

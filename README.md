@@ -55,14 +55,14 @@
 | 💬 **评论** | giscus（GitHub Discussions，只挂长文页） |
 | 📊 **统计** | GoatCounter（无 Cookie） |
 | 📡 **订阅** | RSS 2.0 全文输出 |
-| 🏗 **形态** | **单站单仓库** —— 2026-10-12 起原先四个子站全部下线，内容并回主站 |
+| 🏗 **形态** | **单站单仓库** —— 四个子站已全部下线，内容并回主站 |
 
 **站点结构**（导航 6 项完全由 `hugo.toml` 的 `[[menu.main]]` 驱动，模板里不写死任何链接；「首页」由页头站名承担）：
 
 | 路径 | 页面 | 说明 |
 | --- | --- | --- |
 | `/` | 首页 | 题记 + 简介 + 支持链接 + 平台入口 + 最近 5 篇 |
-| `/archive/` | 文章 | 共 N 篇（只算 posts）+ 随机读一篇 + 分类 / 系列入口 + 年份分组（顶部搜索已删除，全站搜索走 ⌘K） |
+| `/archive/` | 文章 | 共 N 篇（只算 posts）+ 随机读一篇 + 分类 / 系列入口 + 年份分组（顶部无搜索框，全站搜索走 ⌘K） |
 | `/weekly/` | 发条周刊 | 独立栏目，单独的 RSS |
 | `/series/` | 系列 | 跨文章的系列总览 |
 | `/featured/` | 精选 | 手工挑的几篇 |
@@ -78,9 +78,9 @@
 
 | | 做法 | 为什么 |
 | --- | --- | --- |
-| 🌗 深浅色 | 默认跟随系统，右上角月亮 / 太阳图标可手动切换（点击处圆形绽开、图标转一圈），选择存 LocalStorage | 2026-11-21 升级包要求；只记一个键 `hl-theme`。动效 2026-11-22 加，参考 directoryyy.com，Firefox / 关闭动效时退回 0.3s 颜色过渡 |
-| 🔍 搜索 | 全站 `⌘K` / `/` 命令面板；`/archive/` 顶部搜索框 2026-11-21 已彻底删除 | 面板读 `/index.json`（标题 / 章节 / 关键词 / 引用）；归档只留计数与随机入口 |
-| 📖 目录 | **>1200px** 右侧悬浮（平时隐形、悬停显形）；**≤1200px** 正文顶部折叠（原生 `<details>`） | 手机端折叠目录 2026-11-02 删过，2026-11-15 恢复 |
+| 🌗 深浅色 | 默认跟随系统，右上角月亮 / 太阳图标可手动切换（点击处圆形绽开、图标转一圈），选择存 LocalStorage | 升级包要求；只记一个键 `hl-theme`。动效 加，参考 directoryyy.com，Firefox / 关闭动效时退回 0.3s 颜色过渡 |
+| 🔍 搜索 | 全站 `⌘K` / `/` 命令面板；`/archive/` 顶部只有计数与随机入口 | 面板读 `/index.json`（标题 / 章节 / 关键词 / 引用） |
+| 📖 目录 | **>1200px** 右侧悬浮（平时隐形、悬停显形）；**≤1200px** 正文顶部折叠（原生 `<details>`） | 手机端用正文顶部折叠目录 |
 | 🖼 图片放大 | **原生 Popover**（`button[popovertarget]`）+ `--zoom-src` 背景图，零 JS | 每张图在 DOM 里只占 1 个节点，Esc / 顶层显示由浏览器原生负责；有 View Transitions 时从原图位置长出来 |
 | ⬆️ 返回顶部 | 纯 CSS 滚动驱动动画，零 JS | 只挂长文页 |
 | 🔗 标题锚点 | 只在文章页输出可点的 `#` | 独立页模板层就不输出 |
@@ -101,9 +101,6 @@ hugo version                               # 版本号见下
 > `hugo-version`，还会 `grep -q v0.170.0` 硬校验）、Cloudflare Pages 的 `HUGO_VERSION`、
 > `hugo.toml` 的 `[module.hugoVersion] min`。
 >
-> 2026-11-15 起**不再需要 extended 版**：Hugo 0.170 移除了 LibSass、取消 Extended 构建，
-> 只剩一个二进制，`hugo version` 也不再带 extended 字样。本站从未用过 Sass，
-> 对构建没有任何影响。升级 0.170 的 breaking change 已逐条核过，一项都没命中本仓库。
 
 **2. 预览**
 
@@ -158,7 +155,7 @@ Blog/
 | --- | --- | --- |
 | 🏷 | 博客名 / 描述 / 作者 / 邮箱 | `hugo.toml` 顶部与 `[params]` |
 | 🧭 | **导航菜单**（增删项 / 改标签 / 换落点） | `hugo.toml` 的 `[[menu.main]]`（`weight` 控顺序），**不用碰模板** |
-| 🦶 | 页脚 | `hugo.toml` 的 `copyright` / `copyrightNote` / `licenseName` / `licenseURL` / `[params.footer]`；结构在 `partials/footer.html`（两行：订阅/问候/开往/虫洞/隐私/地图 → 制作署名/版权/授权；2026-11-21 晚已去掉「搜索」入口） |
+| 🦶 | 页脚 | `hugo.toml` 的 `copyright` / `copyrightNote` / `licenseName` / `licenseURL` / `[params.footer]`；结构在 `partials/footer.html`（两行：订阅/问候/开往/虫洞/隐私/地图 → 制作署名/版权/授权；晚已去掉「搜索」入口） |
 | 🏠 | 首页文案 | `content/_index.md` |
 | 🔢 | 首页列几篇 | `hugo.toml` 的 `homeRecentCount`（当前 5，设 0 不显示） |
 | 📐 | 首页列表的对齐 | `assets/css/custom.css` 第 04 段（`padding-left: 0` 保证与标题左对齐） |
@@ -259,7 +256,7 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 | 工作流 | 做什么 |
 | --- | --- |
 | `build.yml` | push / PR 时用**同一个 Hugo 版本**构建主站，并检查中文标题锚点 —— 把「本地没事、平台构建失败」挡在推送前 |
-| `sync-garmin.yml` | 每天 00:10（Asia/Taipei）拉一次跑步数据（前一整天的记录），写进 `data/runs.json`。每次都会提交，所以它也是**全站每天的重建来源**（首页「运行 N 天」、写作统计靠它前进；原 `daily-rebuild.yml` 2026-11-22 删除） |
+| `sync-garmin.yml` | 每天 00:10（Asia/Taipei）拉一次跑步数据（前一整天的记录），写进 `data/runs.json`。每次都会提交，所以它也是**全站每天的重建来源** |
 
 ## 🧭 站点现状
 
@@ -283,14 +280,10 @@ feed 本身是**纯 XML**（顶部没有 `<?xml-stylesheet?>`）。浏览器直�
 - 每页都有 JSON-LD（首页 `WebSite` / 文章页 `BlogPosting` / 独立页与 404 `WebPage` /
   section 与词条 `CollectionPage`）。
 - **`noindex, follow`** 覆盖标签词条、`/privacy/`、`/posts/`、`/donate/`、`/wechat/`、404 与
-  `/feed/` 那两页；**分类词条页 2026-10-26 起可索引**。
+  `/feed/` 那两页；**分类词条页 可索引**。
 - **og:image 每篇文章一张**（`images/og/<slug>.png`，1200×630）；独立页与词条页回落到 `share.png`。
 
 </details>
-
-## 📜 变更记录
-
-这个站是怎么一步步长成现在这样的、删过哪些文件和子站，都记在 **[CHANGELOG.md](CHANGELOG.md)**。
 
 ## 📄 许可
 

@@ -12,9 +12,21 @@
 # 上面这条是 HTML 的默认缓存策略：浏览器每次条件请求，CDN 缓存 5 分钟。
 # 静态资源用更具体的规则覆盖；Cloudflare 会把多条规则的响应头合并，
 # 所以覆盖时必须先 `! Cache-Control` 再重设，不能只写一条新的。
+#
+# ⚠️ 一个路径块里只能写**一个**路径。
+#    实测：把 /js/* 和 /css/* 写在同一个块里，只有最后一条 /css/* 生效，
+#    /js/* 拿到的仍是上面 `/*` 的 max-age=0；index.xml 那一块同样只有
+#    sitemap.xml 生效，图标那一块只有 manifest 生效。
+#    所以下面每个路径都单独成块，不要为了少写几行再合并回去。
 
 /index.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /weekly/index.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 /sitemap.xml
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
@@ -24,6 +36,9 @@
   Cache-Control: public, max-age=86400
 
 /js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /css/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
@@ -33,10 +48,25 @@
   Cache-Control: public, max-age=2592000
 
 /favicon.svg
-/icon-192.png
-/icon-512.png
-/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
 /favicon.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/icon-192.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/icon-512.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
 /manifest.webmanifest
   ! Cache-Control
   Cache-Control: public, max-age=604800

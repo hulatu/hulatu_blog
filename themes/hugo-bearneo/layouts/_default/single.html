@@ -12,7 +12,7 @@
 </p>
 {{ end }}
 {{ end }}
-{{ end }} 
+{{ end }}
 
 <content> {{ .Content }} </content>
 
@@ -72,8 +72,6 @@
     upvoteBtn.setAttribute('aria-label', hasUpvoted ? 'Remove your upvote' : 'Upvote this post');
   }
 
-  // Read the public count and this visitor's state separately so the count
-  // remains cacheable at the Kudos API.
   document.addEventListener('DOMContentLoaded', function() {
     upvoteBtn = document.getElementById('upvote-btn');
     upvoteCount = document.getElementById('upvote-count');
@@ -111,15 +109,13 @@
 </script>
 {{ end }}
 
-<!-- Place the TOC at the end to ensure the article content loads first. -->
 {{ $tocEnabled := default .Site.Params.toc .Params.toc }}
-{{ if $tocEnabled }} 
+{{ if $tocEnabled }}
 <div class="toc">
 {{ partial "toc.html" . }}
 </div>
 {{ end }}
 
-{{/* Load Mermaid only when this page contains Mermaid diagrams. */}}
 {{ if .Params.mermaid }}
 {{ partial "mermaid.html" . }}
 {{ end }}

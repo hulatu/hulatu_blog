@@ -1,13 +1,3 @@
-/* ============================================================
-   升级包样式（2026-11-21 Bear Neo 升级包，原样保留）
-   2026-11-22 从 layouts/partials/custom_head.html 末尾的内联 <style> 搬到这里：
-   每页 4.8 KB、不能缓存 → 拼进 /css/main.min.<hash>.css，和 theme.css / custom.css
-   一起长缓存。
-   ⚠️ 必须排在管道**最后**（custom_head.html 里 slice 的第三项）：
-      它原来是 <link> 之后的内联 <style>，靠「后出现」覆盖站点旧设计；
-      顺序一换，--bg-color-* 桥接就会被 theme.css 的原值盖回去。
-   ⚠️ 新的站点补丁仍然写 custom.css，别往这里加。
-   ============================================================ */
 
 :root {
   --hl-bg: #FCFCFA;
@@ -69,7 +59,6 @@ blockquote {
   color: var(--hl-mute);
 }
 
-/* 文章列表一句话导语（如在 list.html 中添加 .hl-post-desc） */
 .hl-post-desc {
   display: block;
   margin-top: 2px;
@@ -80,7 +69,6 @@ blockquote {
 
 .hl-tag-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* 0.76em 在 14px 上下文里只有 10.64px，低于 UI 文字 12px 下限。 */
   font-size: 0.86em;
   padding: 2px 7px;
   border-radius: 999px;
@@ -93,7 +81,6 @@ blockquote {
 
 .hl-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-/* 顶部工具按钮（搜索 / 深浅色）与页脚随机漫游 */
 .hl-toolbar {
   display: inline-flex;
   align-items: center;
@@ -102,25 +89,17 @@ blockquote {
   vertical-align: middle;
 }
 
-/* 页头工具按钮：1px 边框胶囊。
-   搜索按钮里是「搜索」+ `/` 键位，深浅色是 13px 月亮 / 太阳。
-   ⚠️ 不要再简化成单个放大镜或去掉键位；搜索的可见文案和键位提示是一套。 */
 .hl-ctrl-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  /* 高度 = 17px 导航字体的实际文字盒高度（20px），
-     与导航链接的文字上下沿对齐；行盒多出的 5.5px 是行距留白，不跟着算。 */
   height: 20px;
   line-height: 1.2;
   padding: 0 9px;
   border-radius: 6px;
-  /* 边框是按钮唯一的边界（底色与页面相同），必须达到 3:1：
-     --hl-hair 实测浅色 1.21:1 / 深色 1.3:1，换成 --hl-mute 后为 4.67:1 / 6.06:1。 */
   border: 1px solid var(--hl-mute);
   background: var(--hl-bg);
   color: var(--hl-mute);
-  /* 控件默认字体是 Arial，会与正文的 system-ui 栈不一致。 */
   font-family: inherit;
   font-size: 12.5px;
   cursor: pointer;
@@ -142,7 +121,6 @@ blockquote {
   border: 1px solid var(--hl-hair);
 }
 
-/* 全局 / 命令面板 */
 .hl-cmd-overlay {
   position: fixed;
   inset: 0;
@@ -181,13 +159,9 @@ blockquote {
   outline: none;
   background: transparent;
   color: var(--hl-ink);
-  /* iOS Safari 对 <16px 的输入框聚焦时会自动放大整页；
-     custom.css 第 26 段的 `input { font-size: 16px }` 被类选择器盖掉，所以直接改这里。 */
   font-size: 16px;
 }
 
-/* placeholder 用 --hl-mute（浅色 4.71:1 / 深色 6.06:1），
-   与面板其它灰字一致，且过 4.5:1。 */
 .hl-cmd-input::placeholder {
   color: var(--hl-mute);
   opacity: 1;
@@ -201,14 +175,11 @@ blockquote {
 
 .hl-cmd-results {
   max-height: 320px;
-  /* 只纵向滚动：结果项 width:100% + 左右 padding 曾把列表撑宽 12px（320px 实测
-     298 vs 286），手机上会出现左右滚动。横向直接关掉，标题靠下面的规则换行。 */
   overflow-x: hidden;
   overflow-y: auto;
   list-style: none;
   padding: 8px;
   margin: 0;
-  /* 滚到列表尽头不再带着背后的页面一起滚。 */
   overscroll-behavior: contain;
 }
 
@@ -218,7 +189,6 @@ blockquote {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  /* 主题没有全局 border-box：width:100% + 左右 padding 会让每一项比列表宽 20px。 */
   box-sizing: border-box;
   min-width: 0;
   padding: 9px 10px;
@@ -232,16 +202,11 @@ blockquote {
   text-decoration: none;
 }
 
-/* 标题在右侧分类徽章之前换行；长英文/URL 也不能把列表撑出横向滚动。 */
 .hl-cmd-item > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* 去掉 :hover —— 悬停由 palette.js 的 pointermove 同步成 .selected，
-   否则「鼠标停在一条、键盘选了另一条」时会同时亮两条。
-   结果项改成 <a> 之后，主题的 `a:hover { text-decoration: underline }`（0,1,1）比
-   `.hl-cmd-item`（0,1,0）高，下面那条把下划线压回去。 */
 .hl-cmd-item.selected {
   background: var(--hl-bg-hover);
   color: var(--hl-accent);
@@ -251,7 +216,6 @@ a.hl-cmd-item:hover {
   text-decoration: none;
 }
 
-/* 没搜到时列表顶部那行提示（palette.js renderCmd 的 noMatch 分支）。 */
 .hl-cmd-empty {
   padding: 8px 10px 6px;
   color: var(--hl-mute);
@@ -268,19 +232,12 @@ a.hl-cmd-item:hover {
   color: var(--hl-mute);
 }
 
-/* 触屏设备没有方向键 / Enter / ⌘K，底部快捷键提示整行藏掉。 */
 @media (hover: none) and (pointer: coarse) {
   .hl-cmd-foot {
     display: none;
   }
 }
 
-/* ── 站点令牌桥接（2026-11-21 按用户要求完全采用升级包配色）────────
-   把站点原来的暖纸白 / 墨水蓝令牌映射到升级包的 --hl-* 变量，
-   让 custom.css 里的表格、代码块、页脚、TOC 等老组件也一起换色。
-   ⚠️ custom.css 的深色规则已全部改成 [data-theme="dark"]，
-      不再走 prefers-color-scheme —— 否则手动切换会出现半明半暗。
-*/
 :root,
 :root[data-theme="light"] {
   --bg-color-primary: var(--hl-bg);

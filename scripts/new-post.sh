@@ -1,25 +1,4 @@
 #!/usr/bin/env bash
-# 新建一篇文章，并立刻用**系统默认的 Markdown 应用**打开它。
-#
-# 为什么要有这个脚本
-# ──────────────────
-# `hugo new content posts/xxx.md` 建完文件就撒手了，还得自己去 Finder 里翻出来打开。
-# 这个脚本把「建 + 开」并成一步，所以日常写作只需要：
-#
-#     new posts/我的新文章
-#     new weekly/周刊-27
-#
-# 做四件事
-# ────────
-#   1. 规整参数：容忍带 `.md` 后缀、带 `content/` 前缀（从别处复制路径时常见）
-#   2. 套模板：`hugo new content` 会读 archetypes/posts.md 或 archetypes/weekly.md，
-#      自动填好 title / date / lastmod / draft: true 和那份「发布前检查」注释
-#   3. 不覆盖：同名文件已存在就**直接打开**它，绝不覆盖（写作中的稿子比什么都重要）
-#   4. 打开：`open` 走 macOS 的默认应用（Typora / Obsidian / VS Code 都行，跟着系统设置）
-#
-# ⚠️ 为什么不直接改 `hugo new`：那是 Hugo 的二进制，动不了；也不该在仓库里放一个
-#    同名脚本去遮蔽它 —— 会让人以为 `hugo new` 自己就会打开文件。
-# ⚠️ 这个脚本只负责「创建 + 打开」，**不碰 git**。提交仍然走 `up`（publish.sh）。
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
@@ -43,7 +22,6 @@ if [ -z "$raw" ]; then
   exit 1
 fi
 
-# 容错：去掉 .md 后缀、去掉 content/ 前缀、去掉开头的 ./
 raw="${raw%.md}"
 raw="${raw#content/}"
 raw="${raw#./}"
@@ -58,7 +36,6 @@ case "$section" in
     ;;
 esac
 
-# 只给了 `posts`、没给文件名
 if [ "$raw" = "$section" ]; then
   echo "!! 缺少文件名。例如：new ${section}/我的新文章" >&2
   exit 1
@@ -74,7 +51,6 @@ fi
 
 mkdir -p "$(dirname "$target")" || exit 1
 
-# PATH 里没有 hugo 时退回 Homebrew 的固定位置（和 scripts/gen-og.js 同一个约定）
 HUGO_BIN="$(command -v hugo 2>/dev/null || true)"
 [ -n "$HUGO_BIN" ] || HUGO_BIN="/opt/homebrew/bin/hugo"
 

@@ -1,17 +1,3 @@
-{{- /* 站点层覆盖 Hugo 内置的 `_partials/twitter_cards.html`
-
-       ── 为什么要覆盖 ────────────────────────────────────────────────
-       内置那份的 `twitter:image` 和 `og:image` 取自同一个来源，
-       只改 opengraph.html 会让两个平台拿到不同的图。
-       取图逻辑收进 `layouts/partials/og-image.html`，三处共用同一个 partial。
-
-       ⚠️ `twitter:card` 是 `summary_large_image`（1200×630 才用得上大图模式）；
-          写成 `summary` 会把图裁成小方图。
-       ⚠️ 本模板只输出 4 个字段。没有 `twitter:site` / `twitter:creator`，
-          有账号再加 —— `twitter:site` 必须是真实存在的 X 账号。
-       ============================================================ */ -}}
-{{- /* 404 页的 .Title 是 Hugo 默认的英文 "404 Page not found"，
-       twitter:title 和 twitter:image:alt 同步盖成「这一页不在账上」。 */ -}}
 {{- $pageTitle := .Title -}}
 {{- if eq .Kind "404" }}{{ $pageTitle = "这一页不在账上" }}{{ end -}}
 {{- $ogImage := partial "og-image.html" . -}}

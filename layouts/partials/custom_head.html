@@ -1,5 +1,3 @@
-{{- /* 站点头部：样式管道 + 升级包覆写 */ -}}
-{{- /* 升级包主题引导：必须在样式之前执行，避免深色闪白。 */ -}}
 <script>
   (function () {
     try {
@@ -8,10 +6,7 @@
       document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
     } catch (e) {}
   })();
-  /* 列表 ↔ 文章的标题过渡，进入页一侧。pagereveal 必须在首次渲染前注册，
-     所以只能写在这段渲染阻塞的内联脚本里（defer 的 site.js 来不及）。
-     离开页一侧和两边共用的规则在 assets/js/motion.js 第 4 段，改一边要同步另一边。
-     开头先清掉上次留下的名字（从 bfcache 回到这一页时还挂着）。 */
+
   if ('onpagereveal' in window) window.addEventListener('pagereveal', function (e) {
     var d = document, old = d.querySelectorAll('[data-vt-title]'), i, el = null;
     for (i = 0; i < old.length; i++) { old[i].style.viewTransitionName = ''; old[i].removeAttribute('data-vt-title'); }
@@ -30,66 +25,27 @@
     el.setAttribute('data-vt-title', '');
     e.viewTransition.finished.finally(function () { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-title'); });
   });
-</script>
-
-{{- /* 站点头部：CSS 管道 + 升级包覆写 + 预连 + theme-color + GoatCounter。
-       样式三层都走下面的管道：assets/css/theme.css → custom.css → upgrade.css
-       （升级包原样样式，--hl-* 令牌 + 组件；2026-11-22 前是文件末尾的内联 <style>）。
-       ⚠️ 新的站点补丁仍然写 custom.css；别在管道之前插样式。
-       style.html 的空覆盖压掉主题内联样式。 */ -}}
-{{- /* giscus 的连接提示由 assets/js/giscus.js 在接近评论区时动态加入。 */ -}}
-
-{{- /* 图床预连：仅当本页正文同时含 img.hulatu.com 与 <img 时输出。
-       ⚠️ 两个条件缺一不可：只判主机名会误命中 /、/about/、/privacy/（链接或纯文本）。
-       ⚠️ 不要加 crossorigin：<img> 走 no-cors 连接池，加了等于没预连。 */ -}}
-{{- with .Content -}}
+</script>{{- with .Content -}}
   {{- if and (strings.Contains . "img.hulatu.com") (strings.Contains . "<img") }}
 <link rel="preconnect" href="https://img.hulatu.com">
 <link rel="dns-prefetch" href="https://img.hulatu.com">
   {{- end -}}
-{{- end }}
-
-{{- /* 地址栏配色：手动深浅色后由 assets/js/palette.js 的 applyTheme 动态改。 */ -}}
-<meta name="theme-color" id="hl-theme-color" content="#FCFCFA">
-
-{{- /* CSS 管道：theme.css 在前、custom.css 在后，压缩 + 指纹。
-       ⚠️ 顺序不能反：站点补丁靠后出现覆盖主题。
-       ⚠️ 别再加载 preload as=style：凭据模式与 stylesheet 不一致会让 CSS 下两次。 */ -}}
-{{- /* CSS 管道：upgrade.css 是升级包样式，必须排最后。 */ -}}
-{{- $themeCSS := resources.Get "css/theme.css" -}}
+{{- end }}<meta name="theme-color" id="hl-theme-color" content="#FCFCFA">{{- $themeCSS := resources.Get "css/theme.css" -}}
 {{- $customCSS := resources.Get "css/custom.css" -}}
 {{- $upgradeCSS := resources.Get "css/upgrade.css" -}}
+{{- $criticalCSS := resources.Get "css/critical.css" | minify -}}
 {{- $css := slice $themeCSS $customCSS $upgradeCSS | resources.Concat "css/main.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-
-{{- /* 全站脚本：四个文件拼成一个长缓存文件（defer）。
-         assets/js/palette.js  搜索面板 / 深浅色切换 / 随机漫游
-         assets/js/hello.js    「问候」/「写信」邮箱浮层
-         assets/js/toc.js      右侧目录显隐
-         assets/js/motion.js   图片淡入 / # 复制链接 / 图表入场 / 标题过渡
-       ⚠️ 放在 <head> 并用 defer：既不阻塞渲染，又保证它比正文里的 giscus.js /
-          code-copy.js（同为 defer）**先执行** —— giscus 注入时要读 applyTheme
-          写好的 #giscus-slot.dataset.theme。挪到 <body> 末尾会打乱这个顺序。
-       ⚠️ 四个文件都自带「找不到元素就 return」的守卫，所以全站共用一份没问题。
-       ⚠️ 主题初值仍由上面那段内联脚本设置（必须同步执行，否则深色闪白）。 */ -}}
-{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
-<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- /* 文章阅读数：只给 posts / weekly 加，其他页不请求。 */ -}}
-{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
+<style>{{ $criticalCSS.Content | safeCSS }}</style>
+<link rel="preload" as="style" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous"></noscript>{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
+<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- end -}}
-{{- /* 没有 JS 时，页头的搜索 / 深浅色图标按钮点了没反应，直接藏掉。 */ -}}
-<noscript><style>.hl-toolbar{display:none}</style></noscript>
-
-{{- /* GoatCounter：空闲 / 首次滚动 / 首次指针按下才加载，并跳过预渲染页面。 */ -}}
-{{- with site.Params.analytics -}}
+{{- end -}}<noscript><style>.hl-toolbar{display:none}</style></noscript>{{- with site.Params.analytics -}}
   {{- with .goatcounter -}}
     <script>
       (function () {
-        /* 尊重「请勿跟踪」/ Global Privacy Control —— 走了同源代理之后，
-           拦截插件已经拦不住统计，这是读者唯一的退出方式（/privacy/ 里写明了）。
-           ⚠️ 删掉这一行前先改隐私页。 */
+
         if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
         var loaded = false;
         function load() {
@@ -98,8 +54,6 @@
           var endpoint = "{{ . }}";
           var s = document.createElement("script");
           s.async = true;
-          /* 同源代理 functions/stats/[[path]].js：第三方域名会被 uBlock 静默拦截。
-             想绕过就改回 https://gc.zgo.at/count.js，并同步 hugo.toml。 */
           s.src = "/stats/count.js";
           s.dataset.goatcounter = endpoint;
           document.body.appendChild(s);
@@ -119,15 +73,6 @@
           schedule();
         }
       })();
-    </script>
+</script>
   {{- end -}}
-{{- end -}}
-
-{{- /* Speculation Rules：站内跳转预渲染，eagerness=moderate。
-       ⚠️ href_matches 的 /* 相对本文档解析，只命中同源；别改成跨源通配。
-       ⚠️ 别写 /**（URLPattern 里 ** 是跨段通配，语义不同）。
-       排除订阅源 / JSON / 统计 / 订阅源浏览器视图 —— 鼠标停在导航「订阅」上时，
-       否则会预渲染 /index.xml（被中间件改写成 /feed/ 那页），多一次 Function 调用。 */ -}}
-<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/stats/*"}},{"not":{"href_matches":"/feed/*"}}]},"eagerness":"moderate"}]}</script>
-
-{{- /* 升级包样式在 assets/css/upgrade.css（见上面的 CSS 管道），这里不再内联。 */ -}}
+{{- end -}}<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/stats/*"}},{"not":{"href_matches":"/feed/*"}}]},"eagerness":"moderate"}]}</script>

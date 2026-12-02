@@ -1,35 +1,6 @@
 (function () {
   "use strict";
 
-  /* 评论区默认是「已经预加载好、但整块收起来」的状态：
-       1) 滚到评论区前 300px 就开始在后台加载 giscus；
-       2) 加载完成后不自动展开，标题行一直留着；
-       3) 读者点标题行才展开——内容早就好了，展开是瞬间的，不会先白一下；
-       4) 再点一次收起；iframe 留在 DOM 里（max-height: 0 + visibility: hidden），
-          再点开还是瞬时的，不用重新加载；
-       5) 预加载失败（比如 giscus 被墙）时保持静默，读者点了会重新试一次。
-
-     折叠开关是一个 <details> 的 <summary>（#giscus-toggle，胶囊按钮 + 右边 V 形箭头，
-     展开时箭头转 180°，与打赏块 .donate-btn 同一套）。
-     ⚠️ 那个 <details> **恒带 open**：折叠不靠 details 原生收起，而是靠 .is-open 类
-     切 .giscus-body 的 max-height + visibility —— 收起时 iframe 仍保有布局宽度，
-     giscus 测算高度不会算出 0，点开才不跳动。JS 里 preventDefault 掉 summary 的
-     原生 toggle，展开/收起完全由下面的状态机接管。
-
-     状态机只有一个 state 变量，并镜像到 .giscus-body 的 data-state 上（方便在
-     开发者工具里直接看到当前处于哪一步）：
-
-       idle    什么都没做
-       loading 后台预加载中（读者没点过，标题仍是「评论」）
-       opening 读者点过了，正在等 iframe 出来（标题下方显示「正在加载评论…」）
-       ready   iframe 已就绪但还没展开（预加载完成，或读者刚把它收起）
-       slow    点开超过 SLOW_MS 还没出来，提示读者再点一次
-       open    已展开
-
-     两个超时各管一段，互不干扰：SLOW_MS 只在「读者已经在等」时有意义，
-     GIVEUP_MS 只管把没人要的预加载悄悄作废。
-     iframe 是用 MutationObserver 盯容器子节点等到的，不用定时轮询。 */
-
   var body = document.getElementById("giscus-body");
   var slot = document.getElementById("giscus-slot");
   var toggle = document.getElementById("giscus-toggle");
@@ -37,8 +8,8 @@
   var loading = document.getElementById("giscus-loading");
   if (!body || !slot || !toggle || !box) return;
 
-  var SLOW_MS = 12000;    // 读者点开之后 12 秒还出不来：提示重新点一次
-  var GIVEUP_MS = 120000; // 预加载 2 分钟没结果：悄悄作废，等读者点的时候重新来一次
+  var SLOW_MS = 12000;
+  var GIVEUP_MS = 120000;
 
   var state = "idle";
   var slowTimer = null;
@@ -69,36 +40,21 @@
     return !!slot.querySelector("iframe.giscus-frame");
   }
 
-  /* 展开 / 收起会让 .giscus-body 的高度从 0 变到 iframe 高度。
-     如果浏览器把评论区下方（页脚等）选成 scroll anchoring 的锚点，
-     它会为了「保持下方内容不动」反向滚一段 —— 读者看到的就是
-     点一下「评论」，整个页面跳一下。
-
-     这里在切换 class 前后各量一次按钮的视口位置，差值用 scrollBy 补回去。
-     在 rAF 里执行，赶在绘制前完成，所以不会先跳一下再弹回来。
-     ⚠️ 只在「展开态真的变了」时调用；loading 与 fallback 现在共用一个
-        格子，单纯的 loading 切换不会改变高度，不需要补偿。 */
   function keepTogglePosition(beforeTop) {
     if (typeof requestAnimationFrame !== "function") return;
     requestAnimationFrame(function () {
       var delta = toggle.getBoundingClientRect().top - beforeTop;
       if (Math.abs(delta) <= 1) return;
-      /* 直接改 scrollTop，不用 scrollBy：全站开了
-         `html { scroll-behavior: smooth }`（custom_head 第 17 段），
-         scrollBy 会变成一段可见的平滑滚动 —— 那本身就是「跳动」。
-         scrollTop 是同步赋值，不受 scroll-behavior 影响。 */
+
       var scroller = document.scrollingElement || document.documentElement;
       scroller.scrollTop += delta;
     });
   }
 
-  /* 唯一决定界面的地方：状态一变，展开样式、箭头、提示文字全部跟着走 */
   function setState(next) {
     state = next;
     body.dataset.state = next;
     clearTimers();
-    /* loading 与 fallback 共用第 1 行第 2 列：这个类只切可见性，
-       不改变行高，所以不会因为「正在加载」出现而把页面撑高。 */
     box.classList.toggle("is-loading", next === "opening" || next === "slow");
 
     var wasOpen = box.classList.contains("is-open");
@@ -115,13 +71,9 @@
       return;
     }
 
-    // 其余都是「收起来」的状态
     box.classList.remove("is-open");
     toggle.setAttribute("aria-label", "展开评论");
-    /* 2026-11-15：aria-expanded 与 aria-label 一起维护。
-       <details> 恒带 open（收起靠 max-height），原生状态永远是「已展开」，
-       所以 summary 带了 role="button"，展开状态只认这里写的这个值。
-       漏写这一段 = 读屏永远认为评论区是开着的。 */
+
     toggle.setAttribute("aria-expanded", "false");
 
     if (loading) {
@@ -143,15 +95,12 @@
     if (frameObserver || typeof MutationObserver === "undefined") return;
     frameObserver = new MutationObserver(function () {
       if (!hasFrame()) return;
-      // 读者在等就展开；只是在预加载就记住「已就绪」
       if (state === "opening") setState("open");
       else if (state === "loading") setState("ready");
     });
     frameObserver.observe(slot, { childList: true, subtree: true });
   }
 
-  /* giscus 脚本带 crossorigin=anonymous，因此预连接也使用 CORS 连接池。
-     提示只在真正接近评论区时添加；只看正文的读者不会提前连第三方域。 */
   function addConnectionHints() {
     if (connectionHintsAdded) return;
     connectionHintsAdded = true;
@@ -181,7 +130,6 @@
     slot.appendChild(script);
   }
 
-  /* 后台预加载：只注入脚本，不展开、不改标题 */
   function preload() {
     if (state !== "idle") return;
     setState("loading");
@@ -189,7 +137,7 @@
     inject();
     giveupTimer = setTimeout(function () {
       if (state !== "loading") return;
-      slot.innerHTML = ""; // 预加载失败：静默作废，读者点了再重新来一次
+      slot.innerHTML = "";
       setState("idle");
     }, GIVEUP_MS);
   }
@@ -216,8 +164,6 @@
     }, SLOW_MS);
   }
 
-  /* 点标题行：展开 / 收起。收起时只要 iframe 还在就退回 ready，
-     这样再点开是瞬时的，不用重新加载。 */
   function onToggle() {
     if (state === "open") {
       setState(hasFrame() ? "ready" : "idle");
@@ -240,9 +186,6 @@
     nearObserver.observe(slot);
   }
 
-  /* 鼠标点按不要抢焦点：部分浏览器在 mousedown 后会把 summary 滚进视口
-     （尤其是按钮正好贴着视口下缘时），看起来就是点一下页面跳一下。
-     preventDefault 只拦焦点与文本选择，不拦 click；键盘 Enter / 空格不受影响。 */
   toggle.addEventListener("mousedown", function (e) {
     e.preventDefault();
   });
@@ -253,7 +196,6 @@
   });
   setState("idle");
 
-  // 被预渲染（prerender）的页面不提前拉评论：等它真的被打开再挂监听
   if (document.prerendering) {
     document.addEventListener("prerenderingchange", watchApproach, { once: true });
   } else {
