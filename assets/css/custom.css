@@ -37,17 +37,6 @@
     outline-offset: 3px;
   }
 
-  header .title p {
-    color: var(--text-color-primary);
-    font-size: 22px;
-    font-weight: 700;
-    margin: 16px 0;
-  }
-
-  header .title[aria-current="page"] p {
-    color: var(--link-color);
-  }
-
   @media (hover: none) and (pointer: coarse), (max-width: 560px) {
     .hl-ctrl-btn .hl-kbd {
       display: none;
@@ -83,6 +72,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 14px;
+    padding: 16px 0 8px; /* 原 22px 大标题的 margin 提供垂直呼吸感，改普通导航项后由这里补 */
   }
 
   @media (max-width: 480px) {
@@ -4535,20 +4525,34 @@
     color: var(--text-color-tertiary);
   }
 
-  /* ── 首页 Hero 卡片（Justin Welsh 式）：大字引言 + 链接行 + 深色 CTA ── */
+  /* ── 首页 Hero 卡片（Justin Welsh 式开屏）：大字引言 + 链接行 + 深色 CTA ── */
+
+  /* 开屏布局：卡片在页头与页脚之间垂直居中 */
+  body.home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  body.home main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
   .home-hero {
-    margin: 1.6rem 0 2.2rem;
-    padding: 2.1rem 1.9rem 1.5rem;
-    border: 1px solid var(--hl-hair);
-    border-radius: 16px;
-    background: var(--hl-bg);
-    box-shadow: var(--hl-shadow);
+    /* JW 式：无框，纯文字排在页面底色上；列宽与 justinwelsh.me 一致（620px） */
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
   }
 
   .home-hero-text {
     font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif;
-    font-size: 1.34rem;
-    line-height: 1.78;
+    font-size: 1.72rem;
+    font-weight: 600;
+    line-height: 1.8;
     color: var(--hl-ink);
     text-wrap: pretty;
   }
@@ -4558,7 +4562,7 @@
   }
 
   .home-hero-text strong {
-    font-weight: 700;
+    font-weight: 800;
   }
 
   .home-hero-row {
@@ -4577,8 +4581,8 @@
   }
 
   .home-hero-links a {
-    font-size: 0.74rem;
-    letter-spacing: 0.22em;
+    font-size: 0.95rem;
+    letter-spacing: 0.18em;
     color: var(--hl-mute);
   }
 
@@ -4594,14 +4598,14 @@
 
   .home-hero-cta a {
     display: inline-block;
-    padding: 0.5rem 1.05rem;
+    padding: 0.55rem 1.15rem;
     border-radius: 6px;
     background: var(--hl-ink);
     color: var(--hl-bg);
-    font-size: 0.74rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    letter-spacing: 0.22em;
-    text-indent: 0.22em; /* 视觉居中：抵消末字符后的字距 */
+    letter-spacing: 0.18em;
+    text-indent: 0.18em; /* 视觉居中：抵消末字符后的字距 */
   }
 
   .home-hero-cta a:hover,
@@ -4612,12 +4616,17 @@
   }
 
   @media (max-width: 480px) {
-    .home-hero {
-      padding: 1.6rem 1.2rem 1.2rem;
+    .home-hero-text {
+      font-size: 1.32rem;
+      line-height: 1.75;
     }
 
-    .home-hero-text {
-      font-size: 1.16rem;
+    .home-hero-links a {
+      font-size: 0.85rem;
+    }
+
+    .home-hero-cta a {
+      font-size: 0.85rem;
     }
 
     .home-hero-cta {

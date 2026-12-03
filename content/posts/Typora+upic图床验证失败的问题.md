@@ -22,7 +22,7 @@ comments: true
 
 找到问题就很好解决了：
 
-![修改保存路径](https://img.hulatu.com/post/mdUx19.png)
+![修改保存路径](https://img.hulatu.com/post/mdUx19.webp)
 
 在我们的 uPic 偏好设置里，把**保存路径**的格式修改一下，加上{random}这个变量，这样哪怕我们传送同一张照片多次，因为文件名里一定有一个**随机元素**，所以他们的文件名不可能重复，也就不会出现文件名带来的错误。
 

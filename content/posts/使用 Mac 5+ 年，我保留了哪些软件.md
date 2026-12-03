@@ -122,7 +122,7 @@ Mac 端系统自带的 PPT 软件，我已经不止一次夸赞过它。它不�
 
 并且，大名鼎鼎的「神奇移动」效果，就是最早由 Keynote 推出的，让 PPT 的动画，高级了不知道多少个档次。
 
-![Keynote 神奇移动效果](https://img.hulatu.com/post/ZiNZLY.gif)
+![Keynote 神奇移动效果](https://img.hulatu.com/post/ZiNZLY.webp)
 
 它还可以用来做简单的动画、转场，做自媒体的人，真的很适合把玩一下 Keynote 这个软件，可能会精简自己的工作流，也可以帮自己省下一笔付费软件开支。
 
