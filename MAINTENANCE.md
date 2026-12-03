@@ -38,13 +38,13 @@
 | 项 | 值 |
 | --- | --- |
 | Hugo | `0.170.0`（本机 / GitHub Actions / Cloudflare 三边一致；**0.170 起没有 extended 版了**，别再装 `Hugo.Hugo.Extended`） |
-| 主题 | `themes/hugo-bearneo/`；`style.html` 是 `assets/css/theme.css` 的镜像，有 **6 处登记改动**（正文行高 1.8、列宽 680、代码块圆角 12、visited 与 link 同色、删除未启用的 upvote CSS、深色改用 `[data-theme]`），其余逐字节未改（`diff -r` 验过） |
+| 主题 | `themes/hugo-bearneo/`；`style.html` 是 `assets/css/theme.css` 的镜像，有 **7 处登记改动**（正文行高 1.8、列宽 680、代码块圆角 12、visited 与 link 同色、删除未启用的 upvote CSS、深色改用 `[data-theme]`、删除 `.toc-nav a` 的 `transition: all` 死规则），CSS 体逐字节一致（`diff` 验过，仅差 `<style>` 包裹） |
 | 代码高亮 | `[markup.highlight] noClasses = false`（**必须是 false**）+ 站点层第 12 段配色 |
 | 站点层 | `layouts/` + `assets/js/` + `assets/css/`（个数见上面的自动区块）；另有 `data/` 下的词表与站点数据。逐文件用途见 DESIGN.md 第 5 节 |
 | 页面 | HTML 页 + `/index.json`（搜索索引，不是 HTML）。个数见上面的自动区块，或 `find public -name '*.html' | wc -l` |
 | 内容 | 文章 + 周刊（数量见上面的自动区块）+ 根级独立页与 `/feed/` 两页（订阅源浏览器视图，`noindex`） |
 | 订阅源 | `/index.xml`（文章 20 条）+ `/weekly/index.xml`（周刊 20 条），**都只收文章页**；浏览器直开由 `functions/_middleware.js` 分派到 `/feed/` 那两页，订阅器照旧拿 XML |
-| 站内搜索 | 全站搜索走 ⌘K / `/` 命令面板（脚本 `assets/js/palette.js`，对话框 `partials/custom_body.html`），读 `/index.json`（`layouts/index.json` 生成，全部内容页，字段 `t/u/g/d` = 标题 / 路径 / 标签 / 开头摘要），按标题 > 摘要打分，摘要命中在右侧胶囊显示「摘要 · …」。摘要取 front matter `description`（缺省回落 `Summary`），截 150 字。⚠️ 索引只在面板第一次打开时 fetch；别改成进页面或聚焦就拉。⚠️ 2026-12-03 起索引不再收章节 / 关键词 / 引用——正文里提过的词搜不到是预期行为；想恢复召回就往模板里加字段、在 `palette.js` 里补对应打分层 |
+| 站内搜索 | 全站搜索走 ⌘K / `/` 命令面板（脚本 `assets/js/palette.js`，对话框 `partials/custom_body.html`），读 `/index.json`（`layouts/index.json` 生成，全部内容页，字段 `t/u/g/d` = 标题 / 路径 / 标签 / 开头摘要），按标题 > 摘要打分；右侧胶囊始终显示日期 / 栏目（首个标签），摘要只用于匹配、不参与展示。摘要取 front matter `description`（缺省回落 `Summary`），截 150 字。⚠️ 索引只在面板第一次打开时 fetch；别改成进页面或聚焦就拉。⚠️ 2026-12-03 起索引不再收章节 / 关键词 / 引用——正文里提过的词搜不到是预期行为；想恢复召回就往模板里加字段、在 `palette.js` 里补对应打分层 |
 | 词条页 | 标签与分类的词条页数量以 `ls public/tags | wc -l` / `ls public/categories | wc -l` 为准（会随标签合并变化）；标签页 `noindex, follow`，分类页可索引并进 sitemap。索引页 `/tags/` 已关；`/categories/` 是正式总览页（普通内容页 `content/category.md`） |
 | sitemap | 构成 = 内容页 + 根级/列表页 + 分类词条页 + `/categories/` 总览页；与 noindex 页**零交集**。条数见上面的自动区块，或 `grep -c '<loc>' public/sitemap.xml` |
 | CSS | **外部指纹文件** `/css/main.min.<hash>.css`（theme.css + custom.css + upgrade.css 按序拼接，体积见上面的自动区块），`/css/*` 长缓存 |
@@ -145,7 +145,7 @@ assets/js/footnote.js     脚注就地预览（只在含脚注的页加载，判
 assets/js/mermaid-init.js Mermaid 图的渲染：浅、深两份 SVG（只在有 mermaid 代码块的页加载）。⚠️ 2026-12-02 起改为 IntersectionObserver 懒加载：先只加载这 1 KB 初始化脚本，图表进入视口前 300px 才注入 3.4 MB 本体；`document.prerendering` 阶段不加载。库地址与 SRI 由 `partials/mermaid.html` 输出的 `#hl-mermaid-assets` JSON 提供，别把 `<script src=mermaid.min.js>` 直接写回模板
 assets/js/vendor/mermaid.min.js  Mermaid 11.17.2 本体（3.6 MB，本站自带，不连 CDN；升级见 partials/mermaid.html）
 
-themes/hugo-bearneo/      ★ 上游副本；style.html 有 6 处登记改动（见 DESIGN.md 第 5 节），其余逐字节未改
+themes/hugo-bearneo/      ★ 上游副本；style.html 有 7 处登记改动（见 DESIGN.md 第 5 节），CSS 体逐字节一致
 
 static/
   _headers _redirects     Cloudflare 的响应头 / 301 规则（条数见第 0 节自动区块）

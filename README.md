@@ -50,7 +50,7 @@
 | --- | --- |
 | 🌐 **线上地址** | <https://hulatu.com/> |
 | 🧱 **框架** | [Hugo](https://gohugo.io/) `0.170.0`（0.170 起无 extended 版） |
-| 🎨 **主题** | 上游 [hugo-bearneo](https://github.com/rokcso/hugo-bearneo) 的副本（只有 `style.html` 六处登记改动：正文行高 1.8、列宽 680、代码块圆角 12、visited 与 link 同色、删掉未启用的 upvote CSS、深色改用 `[data-theme]`；其余逐字节未改。生效副本是 `assets/css/theme.css`） |
+| 🎨 **主题** | 上游 [hugo-bearneo](https://github.com/rokcso/hugo-bearneo) 的副本（只有 `style.html` 七处登记改动：正文行高 1.8、列宽 680、代码块圆角 12、visited 与 link 同色、删掉未启用的 upvote CSS、深色改用 `[data-theme]`、删掉 `.toc-nav a` 的 `transition: all` 死规则；CSS 体逐字节一致。生效副本是 `assets/css/theme.css`） |
 | ☁️ **托管** | Cloudflare Pages（Git 集成，push 即自动构建） |
 | 💬 **评论** | giscus（GitHub Discussions，只挂长文页） |
 | 📊 **统计** | GoatCounter（无 Cookie） |

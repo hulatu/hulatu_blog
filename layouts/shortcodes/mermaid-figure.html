@@ -1,0 +1,15 @@
+{{- /*
+  内联预渲染的 mermaid SVG（明暗两份，由 scripts/render-mermaid-svg.mjs 生成）。
+  DOM 结构与运行时 mermaid-init.js 的输出一致（.mermaid-box > .mermaid-light/.mermaid-dark），
+  复用 custom.css 既有样式，跟随深浅色切换，页面零脚本。
+
+  用法：{{< mermaid-figure name="style-1" >}}
+  若报错找不到文件：先跑 node scripts/render-mermaid-svg.mjs。
+*/ -}}
+{{- $name := .Get "name" -}}
+{{- $light := resources.GetMatch (printf "images/mermaid/%s-light.svg" $name) -}}
+{{- $dark := resources.GetMatch (printf "images/mermaid/%s-dark.svg" $name) -}}
+{{- if not (and $light $dark) -}}
+  {{- errorf "mermaid-figure: 找不到 %s 的预渲染 SVG，先跑 node scripts/render-mermaid-svg.mjs" $name -}}
+{{- end -}}
+<div class="mermaid-box"><div class="mermaid-light">{{ $light.Content | safeHTML }}</div><div class="mermaid-dark">{{ $dark.Content | safeHTML }}</div></div>

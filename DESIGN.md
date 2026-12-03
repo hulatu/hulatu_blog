@@ -4,7 +4,7 @@ name: hulatu-bearneo
 description: >
   本站视觉体系 = 上游 hugo-bearneo 主题（`themes/hugo-bearneo/`）+ 站点层最小偏离。
   主题 CSS 的真值在 `assets/css/theme.css`（复制自主题 `layouts/partials/style.html`，
-  有六处登记过的改动，见第 5 节），站点补丁在 `assets/css/custom.css`，升级包在
+  有七处登记过的改动，见第 5 节），站点补丁在 `assets/css/custom.css`，升级包在
   `assets/css/upgrade.css`；三者由 `layouts/partials/custom_head.html` 的管道按序拼成
   带内容哈希的 `/css/main.min.<hash>.css`，全站共用、长缓存。
   本文件里的「第 N 段」一律指 `assets/css/custom.css` 第 N 段。
@@ -131,7 +131,7 @@ hit-target: "无硬性下限"      # 上游没有 44px 触控区约定；站点�
 > 一句话：**本站的视觉体系 = 上游 Hugo Bear Neo + 的升级包覆写层**。
 > 升级包用 `--hl-*` 令牌重写了配色与首页 / 关于页组件，并带来手动深浅色；
 > 站点原有的排版、目录、评论、工具页等仍保留，颜色通过「站点令牌桥接」跟随升级包。
-> 这份文档登记全部站点层文件与 6 处主题副本改动，免得下一轮改造把已有取舍重做一遍。
+> 这份文档登记全部站点层文件与 7 处主题副本改动，免得下一轮改造把已有取舍重做一遍。
 
 ---
 
@@ -158,7 +158,7 @@ hit-target: "无硬性下限"      # 上游没有 44px 触控区约定；站点�
 | 想加回一个已删功能 | 先确认当前设计是否需要它；本站不做「功能回收站」 |
 
 ⚠️ 主题目录 `themes/hugo-bearneo/` 基本是**上游副本**，
-只有 `style.html` 有登记的六处改动（生效的是它的镜像 `assets/css/theme.css`）。真要再改它，改完请在本文档第 5 节登记一行
+只有 `style.html` 有登记的七处改动（生效的是它的镜像 `assets/css/theme.css`）。真要再改它，改完请在本文档第 5 节登记一行
 —— 否则下一次跟上游同步会静默覆盖。
 
 ---
@@ -168,7 +168,7 @@ hit-target: "无硬性下限"      # 上游没有 44px 触控区约定；站点�
 ```
 Bear Blog（极简博客服务，Verdana + 720px + 虚线 hr）
       ↓ 社区移植
-hugo-bearneo（上游主题，本站现在用的就是它；`style.html` 有六处登记改动）
+hugo-bearneo（上游主题，本站现在用的就是它；`style.html` 有七处登记改动）
       ↓ 站点层借鉴
 yinji.org（同样基于 hugo-bearneo，是「别人怎么用这个主题」的现成答案）
       ↓
@@ -1017,11 +1017,11 @@ CSS 拿不到 location，只能由模板给。
 
 ---
 
-## 5. 站点层偏离（`layouts/` + `assets/`，文件数见 MAINTENANCE.md 第 0 节）+ 改主题副本 6 处
+## 5. 站点层偏离（`layouts/` + `assets/`，文件数见 MAINTENANCE.md 第 0 节）+ 改主题副本 7 处
 
 > ⚠️ **还有一类偏离：直接改主题样式。**
 > 生效文件是 `assets/css/theme.css`，`themes/hugo-bearneo/layouts/partials/style.html`
-> 是它的镜像（主题内联 `<style>` 已被站点层空覆盖压掉）。镜像有**六处**改动：
+> 是它的镜像（主题内联 `<style>` 已被站点层空覆盖压掉）。镜像有**七处**改动：
 > ① `content { line-height }` 改成 1.8；
 > ② `:root --width-max` 由 720px 收到 680px；
 > ③ `div.highlight pre { border-radius }` 4px → 12px；
@@ -1029,8 +1029,10 @@ CSS 拿不到 location，只能由模板给。
 > 与两个 `--upvoted-color` 变量（每页省约 260B）；
 > ⑤ visited 链接色与 link 同色（去掉 `#551a8b` / `#b388ff`）；
 > ⑥ 深色 `@media (prefers-color-scheme: dark) { :root {…} }` 改成
-> `[data-theme="dark"] {…}`（手动深浅色开关）。
-> 其余 26 个主题文件仍与上游逐字节一致。**同步上游时这六处要重新应用。**
+> `[data-theme="dark"] {…}`（手动深浅色开关）；
+> ⑦ 删掉 `.toc-nav a { transition: all 0.2s ease }`（2026-12-03，死规则——
+> 精确的 transition 由 `custom.css` 提供）。
+> 其余 26 个主题文件仍与上游逐字节一致。**同步上游时这七处要重新应用。**
 >
 > **为什么改主题而不是在站点层再叠一层**：文首那段定下的规矩 + MAINTENANCE.md 第 4 节
 > 「改颜色 / 字体 / 宽度 / 圆角」那一行（主题基础令牌改 `theme.css`，改完在本节登记）。
@@ -1119,7 +1121,7 @@ CSS 拿不到 location，只能由模板给。
 
 | 文件 | 做什么 | 为什么 / 注意 |
 | --- | --- | --- |
-| `assets/css/theme.css` | 主题 CSS 的生效副本（复制自主题 `style.html`，有六处登记过的改动，见本节开头） | 主题的内联 `<style>` 被 `style.html` 空覆盖压掉，换成外部文件可以长缓存 |
+| `assets/css/theme.css` | 主题 CSS 的生效副本（复制自主题 `style.html`，有七处登记过的改动，见本节开头） | 主题的内联 `<style>` 被 `style.html` 空覆盖压掉，换成外部文件可以长缓存 |
 | `assets/css/custom.css` | 站点补丁，按「第 N 段」编号 | 本文件里的「第 N 段」都指这里。⚠️ 新补丁都写这里；空号保留，不复用 |
 | `assets/css/upgrade.css` | 升级包原样样式（`--hl-*` 令牌、`.hl-*` 组件、站点令牌桥接） | ⚠️ 管道里必须排**最后**（theme → custom → upgrade），它靠「后出现」覆盖旧设计；新补丁别写这里 |
 | `assets/js/palette.js` | 命令面板 / 深浅色切换（View Transitions 从点击处圆形绽开）/ 随机漫游；`loadIndex()` 把 `t/u/g/h/k/d` 映射成面板字段 | ⚠️ 必须在 `giscus.js` 之前执行（它要读 `applyTheme` 写好的主题），别挪到 `<body>` 末尾；⚠️ 别改索引的数据形状；`applyTheme` 同时同步 `theme-color`、giscus 主题和按钮 `aria-label`；`vtSeq` 防连点时旧过渡提前摘类 |
@@ -1230,11 +1232,11 @@ Firefox / Safari 目前仍支持 XSLT，但**这套方案不需要任何浏览�
 
 ### `custom_head.html` 现在做六件事
 
-1. **CSS 管道**：把 `assets/css/theme.css` + `assets/css/custom.css` 拼成 `/css/main.min.<hash>.css`。顺序不能反，站点补丁靠「后出现者胜」覆盖主题。
-2. **升级包主题引导 + 完整样式**：文件开头的 `data-theme` 脚本（防深色闪白），以及末尾原样引入的 `<style>`（`--hl-*` + 组件 + 站点令牌桥接）。这是唯一允许内联大段 CSS 的地方。
-3. **图床预连**：只有当前页 `.Content` 同时含 `img.hulatu.com` 与 `<img` 时才输出 `preconnect` / `dns-prefetch`（不要加 `crossorigin`，`<img>` 走的是 no-cors 连接池）。
-4. **单个 `theme-color`**：`<meta id="hl-theme-color">` 初始 `#FCFCFA`，由 `assets/js/palette.js` 的 `applyTheme()` 在切换时改成 `#111214`（浅色回 `#FCFCFA`）。不要再写两条 media 版本 —— 手动切换后它们不会跟。
-5. **GoatCounter**。
+1. **主题引导**：文件开头的 `data-theme` 脚本（防深色闪白）+ `pagereveal` 处理（跨页标题过渡的 view-transition-name 挂卸）。
+2. **CSS**：内联自动生成的首屏 `critical.css`，完整样式 `theme.css` + `custom.css` + `upgrade.css` 按序拼接成 `/css/main.min.<hash>.css`，用 `preload as=style` + `onload` 转正异步加载，`<noscript>` 兜底。顺序不能反，站点补丁靠「后出现者胜」覆盖主题。
+3. **JS**：`site.js`（palette / hello / toc / motion 拼接）`defer`；文章与周刊页额外挂 `views.js`（阅读数）。
+4. **图床预连**：只有当前页 `.Content` 同时含 `img.hulatu.com` 与 `<img` 时才输出 `preconnect` / `dns-prefetch`（不要加 `crossorigin`，`<img>` 走的是 no-cors 连接池）。
+5. **单个 `theme-color` + GoatCounter**：`<meta id="hl-theme-color">` 初始 `#FCFCFA`，由 `assets/js/palette.js` 的 `applyTheme()` 在切换时改成 `#111214`；GoatCounter 走 `requestIdleCallback` 空闲加载且感知预渲染。
 6. **Speculation Rules**：站内分层预取 —— `prefetch` 给 `/tags/*`、`/posts/*`、`/weekly/*`，`prerender` 只给 `/posts/*`，都是 `eagerness: moderate`；别改回全站 `prerender` 或 `immediate`。
 
 样式段号（01–59）仍指 `assets/css/custom.css`；升级包组件的 `.hl-*` 在 `assets/css/upgrade.css`，不在 custom.css。新的站点补丁继续写 custom.css，不要再往 upgrade.css 里加东西。
@@ -1336,7 +1338,7 @@ id 由 `partials/heading-slug.html` 从 `.Anchor` 算出：汉字逐字查 `data
 **站内搜索只有全局命令面板**（`partials/custom_body.html`），`⌘K` / `/` 呼出，页面上没有搜索输入框。
 面板读 `layouts/index.json` 生成的 `/index.json`，`loadIndex()` 把
 `t/u/g/d` 映射成 `title/url/summary/date/section`；
-搜索按**标题 > 摘要（d）**打分，摘要命中时在右侧胶囊显示「摘要 · …」，同分保持索引里的日期倒序。
+搜索按**标题 > 摘要（d）**打分，右侧胶囊始终显示日期 / 栏目（首个标签，与旧版一致），同分保持索引里的日期倒序。
 索引只收标题与开头摘要（2026-12-03 起；不再收章节 / 关键词 / 引用，正文里提过的词搜不到是预期行为），体积见 MAINTENANCE.md 第 0 节自动区块。
 空查询展示最近 10 篇 +「随机读一篇文章」「切换深浅色」两条快捷指令。
 

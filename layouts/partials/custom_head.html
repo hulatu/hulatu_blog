@@ -33,7 +33,15 @@
 {{- end }}<meta name="theme-color" id="hl-theme-color" content="#FCFCFA">{{- $themeCSS := resources.Get "css/theme.css" -}}
 {{- $customCSS := resources.Get "css/custom.css" -}}
 {{- $upgradeCSS := resources.Get "css/upgrade.css" -}}
-{{- $criticalCSS := resources.Get "css/critical.css" | minify -}}
+{{- /* critical CSS 按页面类型拆分（home/list/single），每页只内联自己类型的首屏规则；由 scripts/gen-critical-css.mjs 生成。
+     注意：/archive/、/weekly/、/series/ 虽然是 content 下的 .md 页面（.Kind=page），但它们用的是列表版式，必须归入 list 桶。 */ -}}
+{{- $criticalName := "css/critical-single.css" -}}
+{{- if .IsHome -}}
+  {{- $criticalName = "css/critical-home.css" -}}
+{{- else if or (in (slice "section" "taxonomy" "term") .Kind) (in (slice "/archive/" "/weekly/" "/series/" "/categories/") .RelPermalink) -}}
+  {{- $criticalName = "css/critical-list.css" -}}
+{{- end -}}
+{{- $criticalCSS := resources.Get $criticalName | minify -}}
 {{- $css := slice $themeCSS $customCSS $upgradeCSS | resources.Concat "css/main.css" | minify | fingerprint -}}
 <style>{{ $criticalCSS.Content | safeCSS }}</style>
 <link rel="preload" as="style" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
