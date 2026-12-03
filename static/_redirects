@@ -1,83 +1,28 @@
-# ⚠️ 2026-10-12 删掉了一条 `/running/ https://run.hulatu.com/ 301`。
-#    当时用户要求「子站入口只留在 `/about/`」，这条主站侧的跳转是在往外送流量，一并撤掉。
-#    副作用：`hulatu.com/running/` 现在会 **404**（它以前是站内跑步栏目，后来独立成子站）。
-#    要恢复就把它加回来 —— 它是被搜索引擎收录过的正常路径，不是垃圾地址。
-#    ⚠️ 同日晚些时候 `run.hulatu.com` 子站本身也下线了（`sites/` 已整体删除），
-#       所以现在这条 301 即使加回来也只会指向本站 `/run/`，不再指向子站。
 
-# 这两篇文章原来的 slug 末尾多了一个句点（URL 结尾是 `.`），已改成不带点的。
-# 旧地址在 Google 那边是 200 收录过的，不补 301 就会变成 404。
-# 两种写法都列上：不带斜杠的那条会被 Cloudflare 先 308 补斜杠，所以两条都收得住。
 /posts/2026/02/13/do-not-handle-others-things-lightly. /posts/2026/02/13/do-not-handle-others-things-lightly/ 301
 /posts/2026/02/13/do-not-handle-others-things-lightly./ /posts/2026/02/13/do-not-handle-others-things-lightly/ 301
 /posts/2026/02/26/holiday-balance-is-zero-i-have-arrived-at-school. /posts/2026/02/26/holiday-balance-is-zero-i-have-arrived-at-school/ 301
 /posts/2026/02/26/holiday-balance-is-zero-i-have-arrived-at-school./ /posts/2026/02/26/holiday-balance-is-zero-i-have-arrived-at-school/ 301
 
-# slug 大小写兜底：`如何配置一个好用的浏览器` 的 front matter slug 原来是 `Set-Browser`（大写），
-# 2026-09-28 统一改成了 `set-browser`。注意 URL 其实一直就是小写的——Hugo 默认会把路径小写化
-# （hugo.toml 没设 disablePathToLower），改前改后产物里都是 /posts/2026/09/28/set-browser/，
-# 所以**没有**任何已发布链接失效。这条 301 只是给「手打过大写地址」兜底：Cloudflare 的路径
-# 区分大小写，大写那种写法本来会直接 404。两种写法都列上，理由同上。
 /posts/2026/09/28/Set-Browser /posts/2026/09/28/set-browser/ 301
 /posts/2026/09/28/Set-Browser/ /posts/2026/09/28/set-browser/ 301
 
-# 首页分页的旧址（2026-10-10）。
-# 首页改版去掉了分页，`.Paginate` 一撤，Hugo 就不再产出 /page/2/ … /page/11/，
-# 这 10 个地址会直接 404 —— 而它们都是被搜索引擎收录过的正常页面，不是垃圾路径。
-# 统一 301 到 /archive/：读者点「下一页」想找的就是「更早的文章」，而归档页
-# 正是「全部文章按年份倒序」的地方，落点比首页更准。
-# ⚠️ 用 splat 而不是逐个列：页数会随分页大小变化，写死一份清单迟早会漏。
-# ⚠️ `/page/1/` 必须排在 splat 前面 —— Cloudflare 的 _redirects 是**首条命中即生效**，
-#    排在后面就永远轮不到它。它指向首页自己（那是它原本的内容）。
-# 想改回落点：把下面第二条的目标换成 `/` 即可，不用动模板。
 /page/1/ / 301
 /page/* /archive/ 301
 
-# ── 2026-10-10 晚：整站迁移到上游 hugo-bearneo，下面 9 个地址不再产出 ──
-# 逐个补 301 兜底：它们都是被搜索引擎收录过的正常页面，不是垃圾路径。
-# ⚠️ 顺序同样按「首条命中即生效」，所以 /weekly/page/1/ 必须排在 splat 前面。
-# ⚠️ 这些都是**精确匹配**（不带 * ），所以不会误伤 /tags/写作/ 这类词条页 ——
-#    /tags/ 索引页虽然关了，词条页仍然照常生成（文章下方的标签链接还能点）。
 
-# 周刊分页旧址：新模板不再分页（24 期一页铺完）。
-# /weekly/page/1/ 是 Hugo 自动生成的 canonical 跳转桩，目标本来就是 /weekly/ 自己。
 /weekly/page/1/ /weekly/ 301
 /weekly/page/* /weekly/ 301
 
-# 2026-11-02：/now/ 页面按用户要求删除。旧地址跳到最接近的 /about/，
-# 避免已收录链接和站外分享直接变成 404。
 /now/ /about/ 301
 
-# 友链页：旧站叫 /friends/。2026-10-11 起友链**并进了 /roll/**，全站只剩一个链接页，
-# 所以这两条**都直接指向 /roll/**，不串成两跳（/friends/ → /links/ → /roll/）。
-# ⚠️ /links/ 本身已经不产出了（content/links.md 已删），它现在是**纯 301 桩**；
-#    别看到产物里没有它就以为这条规则也可以删。
 /friends/ /roll/ 301
 /links/ /roll/ 301
 
-# 2026-11-21：/colophon/ 存在时间很短，内容并入 /map/（本站说明 + 站点地图）。
 /colophon/ /map/ 301
 
-# 标签索引页已用 disableKinds 关掉（用户不要标签云）。
-# 分类索引页 2026-11-21 晚恢复成正式总览页 `/categories/`，所以**不再 301**；
-# 想看全部文章仍然去归档页。
 /tags/ /archive/ 301
 
-# 书影音 / 统计这两页是自建主题独有的功能，随迁移整体删除，没有对应落点可指。
 /media/ / 301
 /stats/ /archive/ 301
 
-# ── 2026-10-26 标签归并：212 → 98 个（2026-10-28 已撤销）─────────────
-# 当时的做法：157 个只用过一次的标签里，把 114 个按同义词 / 下位词并到
-# 既有多篇的标签下，被删掉的词条页 301 到归并后的标签页（这里原有 113 条）。
-#
-# ⚠️ **2026-10-28 全部撤销**：用户反馈「标签变少了，要全部显示」，于是
-#    `content/` 里那 72 个文件的 `tags:` 行按 8855dfc^ 的原值还原，113 条
-#    301 一并删除 —— 词条页自己重新生成了，再 301 反而会把读者从对的页
-#    面拽到别的标签去。
-#    想再合并回去：映射表还在 git 里（`git show 8855dfc -- content/`），
-#    但**别再只删标签、忘了删这里的 301** —— 两者必须同进同退。
-#
-# ⚠️ 上面那条 `/tags/ /archive/ 301` 与归并无关，是**索引页**的落点
-#    （`disableKinds = ["taxonomy"]` 关掉了 /tags/ 索引页，词条页仍生成）。
-#    别把它一起删了，也别再重复加一条。

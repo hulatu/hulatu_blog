@@ -2,14 +2,12 @@
 title: "关于"
 description: "关于胡拉图——一名食品领域的工科研究生。这里记录我的思考、跑步、写作与工具折腾，也分享生活观察、成长体会和那些不那么一样的日常。"
 date: 2026-08-01T00:00:00+08:00
-# 独立页不该挂「某天」的日期，页面上的日期行关掉（由站点层 single.html 识别）。
-# ⚠️ date 本身保留：RSS / og:article:published_time 等 meta 还要用。
 hideDate: true
-# 2026-11-21：用户要求恢复页面标题（与文章页 / 周刊页一致），本页不再设 hideTitle。
-# hideDate 保留：独立页不挂「某天」的日期行。
-# ⚠️ hideTitle / hideDate 开关实现在站点层 layouts/_default/single.html（上游主题没有这个键）。
+toc: false
 draft: false
 ---
+
+{{< photo-grid >}}
 
 大家好，我叫胡拉图。之所以取这个网名，因为我姓胡，加之我很喜欢的 2 个人物——柏拉图和大耳朵图图——一种反差系的组合，但我真的很喜欢他们俩——一个带来智慧、一个带来快乐。某种意义上来说，他俩都给我带来了快乐和智慧。
 
@@ -27,10 +25,7 @@ draft: false
 
 我的博客主要包含 **现象 / 思考 / 运动 / 健康 / 写作 / Mac / AI / 电子产品经验** 的分享。我有一些折腾工具、电子产品的经历，分享出来是一种乐趣，也是一种经验。
 
-关于我更完整的自我介绍，可以看这篇 [关于我](/posts/2025/12/05/personal-profile/)。
-
-<!-- 生活相册拼贴：位置 / 素材在 data/photo-collage.yaml，短代码在 layouts/shortcodes/photo-collage.html -->
-{{< photo-collage >}}
+如果这个站对你有帮助，可以 [打赏支持](/donate/)。关于我更完整的自我介绍，可以看这篇 [关于我](/posts/2025/12/05/personal-profile/)。
 
 ## 这个站
 

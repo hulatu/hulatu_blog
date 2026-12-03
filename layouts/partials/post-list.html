@@ -1,15 +1,10 @@
 {{- $pages := .pages -}}
 {{- $empty := .empty | default "这里还没有内容。" -}}
-{{- $group := site.Params.groupByYear -}}
 {{- $desc := .desc -}}
-{{- $collapsible := .collapsible -}}{{- $yearCounts := dict -}}
-{{- if and $group (not $collapsible) -}}
-  {{- range $pages -}}
-    {{- $y := printf "%d" .Date.Year -}}
-    {{- $yearCounts = merge $yearCounts (dict $y (add (index $yearCounts $y | default 0) 1)) -}}
-  {{- end -}}
-{{- end -}}
-{{- if and $group $collapsible -}}
+{{- $collapsible := .collapsible -}}
+{{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
+
+{{- if $collapsible -}}
   {{- $years := slice -}}
   {{- $currentYear := "" -}}
   {{- $bucket := slice -}}
@@ -27,64 +22,42 @@
   {{- if $currentYear -}}
     {{- $years = $years | append (dict "year" $currentYear "pages" $bucket) -}}
   {{- end -}}
-<ul class="blog-posts blog-posts-collapsible">
   {{- $firstYear := "" -}}
-  {{- if $years -}}
-    {{- $first := index $years 0 -}}
-    {{- $firstYear = $first.year -}}
-  {{- end -}}
-  {{- range $years -}}
-    {{- $year := .year -}}
-    {{- $yearPages := .pages -}}
+  {{- if $years }}{{ $firstYear = (index $years 0).year }}{{ end -}}
+<ul class="archive-years">
+  {{- range $years }}
   <li class="year-group">
-    <details class="archive-year"{{ if eq $year $firstYear }} open{{ end }}>
+    <details class="archive-year"{{ if eq .year $firstYear }} open{{ end }}>
       <summary>
-        <span class="archive-year-name">{{ $year }}</span>
-        <span class="year-count">{{ len $yearPages }} 篇</span>
+        <span class="archive-year-name">{{ .year }}</span>
+        <span class="year-count">{{ len .pages }} 篇</span>
       </summary>
-      <ul class="blog-posts year-posts">
-        {{- range $yearPages -}}
-        <li>
-          <span class="grouped">
-            <i><time datetime='{{ .Date.Format "2006-01-02" }}'>
-              {{- .Date.Format (default "02 Jan." site.Params.dateFormat) -}}
-            </time></i>
-          </span>
-          <a href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}{{- if $desc }}{{ with .Description }}<span class="hl-post-desc">{{ . }}</span>{{ end }}{{- end }}</a>
+      <ul class="post-list">
+        {{- range .pages }}
+        <li class="post-item">
+          <div class="post-item-main">
+            <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
+          </div>
+          <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
         </li>
-        {{- end -}}
+        {{- end }}
       </ul>
     </details>
   </li>
-  {{- else -}}
-  <li>{{ $empty }}</li>
   {{- end }}
 </ul>
 {{- else -}}
-<ul class="blog-posts">
-  {{- $currentYear := 0 -}}
-  {{- range $pages -}}
-  {{- if $group -}}
-  {{- $year := .Date.Year -}}
-  {{- if ne $year $currentYear -}}
-  <li class="year-heading"><h2>{{ $year }}<span class="year-count">{{ index $yearCounts (printf "%d" $year) }} 篇</span></h2></li>
-  {{- $currentYear = $year -}}
-  {{- end -}}
-  {{- end -}}
-  <li>
-    <span class="{{ if $group }}grouped{{ else }}ungrouped{{ end }}">
-      <i><time datetime='{{ .Date.Format "2006-01-02" }}'>
-        {{- if $group -}}
-        {{ .Date.Format (default "02 Jan." site.Params.dateFormat) }}
-        {{- else -}}
-        {{ .Date.Format (default "02 Jan, 2006" site.Params.dateFormat) }}
-        {{- end -}}
-      </time></i>
-    </span>
-    <a href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}{{- if $desc }}{{ with .Description }}<span class="hl-post-desc">{{ . }}</span>{{ end }}{{- end }}</a>
+<ul class="post-list">
+  {{- range $pages }}
+  <li class="post-item">
+    <div class="post-item-main">
+      <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
+      {{- if $desc }}{{ with .Description }}<p class="post-item-desc">{{ . }}</p>{{ end }}{{ end }}
+    </div>
+    <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
   </li>
-  {{- else -}}
-  <li>{{ $empty }}</li>
-  {{- end -}}
+  {{- else }}
+  <li class="post-item post-item-empty">{{ $empty }}</li>
+  {{- end }}
 </ul>
 {{- end -}}

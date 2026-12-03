@@ -1,7 +1,4 @@
 ---
-# 标题最后再写：从正文里挑最有吸引力的一个点，格式固定为
-# #N 发条周刊 | 主题钩子
-# 编号和刊名在前，保留系列感；钩子在后，尽量出现具体产品名、场景或数字。
 title: "#N 发条周刊 | 主题钩子待定"
 date: {{ .Date }}
 lastmod: {{ .Date }}
@@ -11,13 +8,8 @@ description: ""
 categories: ["周刊"]
 tags: [""]
 comments: true
+featured: false
 draft: true
-# 导读四个板块（显示顺序固定）：
-#   observe → 本周生活
-#   idea    → 本周思考
-#   read    → 本周看到
-#   use     → 本周发现
-# 四行都填满，导读才会完整显示四块；空值整行不输出。
 brief:
   observe: "一句话说清这周的生活"
   idea: "一句话说清这周在想什么"

@@ -9,5 +9,6 @@ categories: [""]
 tags: [""]
 series: ""
 comments: true
+featured: false
 draft: true
 ---

@@ -37,6 +37,27 @@ for p in /posts/ /archive/; do
   printf '    %-12s %s\n' "$p" "${st:-无响应}"
 done
 
+header "④ /index.json（搜索索引，按构建版本取）"
+INDEX_HTML=$(curl -s -m "$TIMEOUT" "$HOST/" 2>/dev/null)
+INDEX_VER=$(printf '%s' "$INDEX_HTML" | grep -o 'name=search-index-version[^>]*' | head -1 | sed -n 's/.*content="\{0,1\}\([^" >]*\).*/\1/p')
+INDEX_URL="$HOST/index.json"
+[ -n "$INDEX_VER" ] && INDEX_URL="$INDEX_URL?v=$INDEX_VER"
+echo "    version: ${INDEX_VER:-未找到} -> $INDEX_URL"
+H_INDEX=$(fetch "$INDEX_URL")
+printf '%s\n' "$H_INDEX" | grep -iE '^(HTTP/[0-9.]+ |cf-cache-status:|age:|cache-control:)' | sed 's/^/    /'
+ST_INDEX=$(val "$H_INDEX" 'cf-cache-status:')
+AGE_INDEX=$(val "$H_INDEX" 'age:')
+if [ "$ST_INDEX" = "HIT" ] && [ -n "${AGE_INDEX:-}" ] && [ "$AGE_INDEX" -le 300 ] 2>/dev/null; then
+  echo "    ✅ 命中边缘缓存且在 300 秒内"
+elif [ "$ST_INDEX" = "HIT" ]; then
+  echo "    ⚠️ 已 HIT，但 age=${AGE_INDEX:-?}s > 300：边缘 TTL 被设长。"
+  echo "       URL 带构建版本，下一次发布会换 key；想严格 300 秒就去 Cache Rules 改 /index.json 的 Edge TTL。"
+elif [ "$ST_INDEX" = "MISS" ] || [ "$ST_INDEX" = "DYNAMIC" ]; then
+  echo "    ⚠️ 首次请求 / 未缓存（cf-cache-status: ${ST_INDEX:-无响应}）；带版本号的第一次 MISS 正常，第二次应 HIT。"
+else
+  echo "    ⚠️ 未命中（cf-cache-status: ${ST_INDEX:-无响应}）：检查 /index.json 的 Cache Rule 是否已建。"
+fi
+
 ST_ROOT=$(val "$H_ROOT" 'cf-cache-status:')
 AGE_ROOT=$(val "$H_ROOT" 'age:')
 

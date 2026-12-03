@@ -8,6 +8,7 @@ description: "这篇文章，介绍了一下我自己这段时间折腾、尝试
 categories: ["思考"]
 tags: ["AI", "写作", "专注", "工具"]
 series: ""  
+featured: true
 comments: true
 draft: false
 ---

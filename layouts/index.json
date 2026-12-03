@@ -6,7 +6,10 @@
   {{- $items = $items | append (dict
       "t" .Title
       "u" .RelPermalink
+      "c" (.Params.categories | default slice)
       "g" (.Params.tags | default slice)
-      "d" $summary) -}}
+      "d" $summary
+      "dt" (.Date.Format "2006-01-02")
+      "s" (cond (eq .Type "weekly") "周刊" "文章")) -}}
 {{- end -}}
 {{- $items | jsonify -}}

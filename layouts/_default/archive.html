@@ -2,9 +2,14 @@
 {{- $posts := (where site.RegularPages "Type" "posts").ByDate.Reverse -}}
 <content>
   <h1>{{ .Title }}</h1>
-  <p class="archive-note">周刊文章不在本页展示，前往 <a href="{{ "weekly/" | relURL }}">周刊页面</a> 浏览。</p>
-  {{ if .Site.Params.showPostCount }}<p><span id="post-count">共 {{ len $posts }} 篇</span>，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>
-  {{ end }}{{- $seriesNames := slice -}}
+  <div class="archive-head">
+    <p class="archive-note">周刊文章不在本页展示，前往 <a href="{{ "weekly/" | relURL }}">周刊页面</a> 浏览。</p>
+    {{ if .Site.Params.showPostCount }}<p class="list-count">共 {{ len $posts }} 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
+  </div>
+
+  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。" "collapsible" true) }}
+
+  {{- $seriesNames := slice -}}
   {{- $seriesTotal := 0 -}}
   {{- range $all -}}
     {{- with .Params.series -}}
@@ -30,7 +35,7 @@
   </p>
   {{ end }}
 
-  {{ partial "post-list.html" (dict "pages" $posts "empty" "这里还没有内容。" "collapsible" true) }}{{- $tagList := .Site.Taxonomies.tags }}
+  {{- $tagList := .Site.Taxonomies.tags }}
   {{- if $tagList }}
   {{- $tags := slice -}}
   {{- range $name, $pages := $tagList -}}

@@ -1,12 +1,4 @@
 <script>
-  (function () {
-    try {
-      var saved = localStorage.getItem('hl-theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
-    } catch (e) {}
-  })();
-
   if ('onpagereveal' in window) window.addEventListener('pagereveal', function (e) {
     var d = document, old = d.querySelectorAll('[data-vt-title]'), i, el = null;
     for (i = 0; i < old.length; i++) { old[i].style.viewTransitionName = ''; old[i].removeAttribute('data-vt-title'); }
@@ -17,7 +9,7 @@
     if (P.test(location.pathname) && /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/|tags\/[^/]+\/)?$/.test(from.pathname)) {
       el = d.querySelector('main h1');
     } else if (P.test(from.pathname)) {
-      var a = d.querySelectorAll('ul.blog-posts a, .recent-posts a');
+      var a = d.querySelectorAll('.post-list a');
       for (i = 0; i < a.length; i++) if (a[i].pathname === from.pathname) { el = a[i]; break; }
     }
     if (!el) return;
@@ -30,26 +22,14 @@
 <link rel="preconnect" href="https://img.hulatu.com">
 <link rel="dns-prefetch" href="https://img.hulatu.com">
   {{- end -}}
-{{- end }}<meta name="theme-color" id="hl-theme-color" content="#FCFCFA">{{- $themeCSS := resources.Get "css/theme.css" -}}
-{{- $customCSS := resources.Get "css/custom.css" -}}
-{{- $upgradeCSS := resources.Get "css/upgrade.css" -}}
-{{- /* critical CSS 按页面类型拆分（home/list/single），每页只内联自己类型的首屏规则；由 scripts/gen-critical-css.mjs 生成。
-     注意：/archive/、/weekly/、/series/ 虽然是 content 下的 .md 页面（.Kind=page），但它们用的是列表版式，必须归入 list 桶。 */ -}}
-{{- $criticalName := "css/critical-single.css" -}}
-{{- if .IsHome -}}
-  {{- $criticalName = "css/critical-home.css" -}}
-{{- else if or (in (slice "section" "taxonomy" "term") .Kind) (in (slice "/archive/" "/weekly/" "/series/" "/categories/") .RelPermalink) -}}
-  {{- $criticalName = "css/critical-list.css" -}}
-{{- end -}}
-{{- $criticalCSS := resources.Get $criticalName | minify -}}
-{{- $css := slice $themeCSS $customCSS $upgradeCSS | resources.Concat "css/main.css" | minify | fingerprint -}}
-<style>{{ $criticalCSS.Content | safeCSS }}</style>
-<link rel="preload" as="style" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous"></noscript>{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
-<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
+{{- end }}<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
+<meta name="search-index-version" content="{{ now.Unix }}">{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
+<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>{{- end }}{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- end -}}<noscript><style>.hl-toolbar{display:none}</style></noscript>{{- with site.Params.analytics -}}
+{{- end -}}<noscript><style>.nav-search{display:none}</style></noscript>{{- with site.Params.analytics -}}
   {{- with .goatcounter -}}
     <script>
       (function () {
@@ -83,4 +63,4 @@
       })();
 </script>
   {{- end -}}
-{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/tags/*"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"href_matches":"/posts/*"},"eagerness":"moderate"}]}</script>
+{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/series/"},{"href_matches":"/categories/"},{"href_matches":"/tags/*"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"or":[{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}]}</script>

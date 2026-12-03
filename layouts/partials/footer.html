@@ -1,29 +1,10 @@
-
-{{ $showRSS := ne .Site.Params.RSS.enableRSS false }}
-{{ $showHello := and (ne .Site.Params.Footer.hideRSSAndEmail true) .Site.Params.Author.email }}
-{{ $showMeta := ne .Site.Params.Footer.hideSitemap true }}
-{{ $showMade := ne .Site.Params.Footer.hideMadeWithLine true }}
-{{ $showCopyright := ne .Site.Params.Footer.hideCopyright true }}
-{{ if or $showRSS $showHello $showMeta }}
-  {{- $items := slice -}}
-  {{- if $showRSS -}}
-    {{- $items = $items | append (printf `通过 <a href="%s">RSS</a> 订阅` ("index.xml" | relURL)) -}}
-  {{- end -}}
-  {{- if $showHello -}}
-    {{- $items = $items | append (printf `<span aria-hidden="true">✉️</span>&nbsp;%s` (partial "hello.html" (dict "text" "问候" "email" .Site.Params.Author.email))) -}}
-  {{- end -}}
-  {{- if $showMeta -}}
-    {{- $items = $items | append `<span aria-hidden="true">🔒</span>&nbsp;<a href="/privacy/">隐私</a>` -}}
-  {{- end -}}
-  {{- $items = $items | append `<span aria-hidden="true">🚇</span>&nbsp;<a href="https://www.travellings.cn/go.html" target="_blank" rel="noopener noreferrer" title="随机进入一个博客">开往</a>` -}}
-  {{- $items = $items | append `<span aria-hidden="true">🌀</span>&nbsp;<a href="https://www.foreverblog.cn/go.html" target="_blank" rel="noopener noreferrer" title="随机访问十年之约成员博客">虫洞</a>` -}}
-  {{- if $showMeta -}}
-    {{- $items = $items | append (printf `<span aria-hidden="true">🗺️</span>&nbsp;<a href="%s">地图</a>` ("map/" | relURL)) -}}
-  {{- end -}}
-  {{- delimit $items `&nbsp;<span aria-hidden="true">·</span> ` | safeHTML -}}
-<br />
-{{ end }}
-
-{{ if or $showMade $showCopyright .Site.Params.licenseName }}
-{{ if $showMade }}基于 <a href="https://github.com/rokcso/hugo-bearneo/">Hugo Bear Neo</a> 制作{{ end }}{{ if and $showMade (or $showCopyright .Site.Params.licenseName) }}，{{ end }}{{ if $showCopyright }}{{ .Site.Params.copyright }}{{ end }}{{ if and $showCopyright .Site.Params.licenseName }}，{{ end }}{{ with .Site.Params.copyrightNote }}{{ . }} {{ end }}{{ with .Site.Params.licenseName }}<a href="{{ $.Site.Params.licenseURL }}">{{ . }}</a> 协议。{{ end }}
-{{ end }}
+<div class="footer-inner">
+  <p class="footer-links">
+    <a href="{{ "index.xml" | relURL }}">RSS</a>
+    <a href="{{ "about/" | relURL }}">关于</a>
+    {{ partial "hello.html" (dict "text" "写信" "email" .Site.Params.author.email) }}
+    <a href="{{ "privacy/" | relURL }}">隐私</a>
+    <a href="{{ "map/" | relURL }}">地图</a>
+  </p>
+  <p class="footer-meta">{{ .Site.Params.copyright }}{{ with .Site.Params.licenseName }} · <a href="{{ $.Site.Params.licenseURL }}">{{ . }}</a>{{ end }}</p>
+</div>

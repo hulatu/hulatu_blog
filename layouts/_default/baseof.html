@@ -15,16 +15,17 @@
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
   {{ end -}}
 
-  {{- partial "style.html" . -}}
 
   {{- partial "custom_head.html" . -}}
 </head><body id="top"{{ with .Params.bodyClass }} class="{{ . }}"{{ end }}>
-  {{- /* hideChrome: true 时渲染无页头页脚的独立页（如首页开屏卡片），导航由页面自身承接 */ -}}
+  
   {{- if not .Params.hideChrome }}
   <a class="skip-link" href="#main">跳到正文</a>
+  {{- if not .IsHome }}
   <header>
     {{- partial "header.html" . -}}
   </header>
+  {{- end }}
   {{- end }}
   <main id="main" tabindex="-1">
     {{- block "main" . }}{{- end }}
@@ -32,13 +33,15 @@
     <p class="print-url">{{ .Permalink }}</p>
     {{- end }}
   </main>
-  {{- if not .Params.hideChrome }}
+  {{- if and (not .Params.hideChrome) (not .IsHome) }}
   <footer>
     {{- partial "footer.html" . -}}
   </footer>
   {{- end }}{{- partial "back-top.html" . -}}{{- partial "code-copy.html" . -}}{{- partial "footnote.html" . -}}
 
-  {{- partial "custom_body.html" . -}}
+  {{- partial "nav-progress.html" . -}}
+  {{- partial "page-entrance.html" . -}}
+  {{- if not .IsHome }}{{- partial "custom_body.html" . -}}{{- end }}
 </body>
 
 </html>

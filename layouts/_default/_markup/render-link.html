@@ -24,13 +24,21 @@
 {{- $newTabEnabled := $page.Site.Params.externalLinksNewTab | default false -}}
 {{- $isExternal := or (hasPrefix $url "http://") (hasPrefix $url "https://") -}}
 {{- $isInternal := and $isExternal (hasPrefix $url $page.Site.BaseURL) -}}
+{{- $isMe := false -}}
+{{- with $page.Site.Params.author.sameAs -}}
+  {{- if in . $url -}}{{- $isMe = true -}}{{- end -}}
+{{- end -}}
 {{- $attributes := printf "href=%q" $url | safeHTMLAttr -}}
 
 {{- if and $isExternal (not $isInternal) -}}
   {{- if $newTabEnabled -}}
     {{- $attributes = printf "%s target=\"_blank\"" $attributes | safeHTMLAttr -}}
   {{- end -}}
-  {{- $attributes = printf "%s rel=\"noopener noreferrer\"" $attributes | safeHTMLAttr -}}
+  {{- if $isMe -}}
+    {{- $attributes = printf "%s rel=\"me noopener noreferrer\"" $attributes | safeHTMLAttr -}}
+  {{- else -}}
+    {{- $attributes = printf "%s rel=\"noopener noreferrer\"" $attributes | safeHTMLAttr -}}
+  {{- end -}}
 {{- end -}}
 
 {{- with $title -}}
