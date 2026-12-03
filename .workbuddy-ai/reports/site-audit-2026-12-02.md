@@ -96,3 +96,42 @@
 1. **立即做（后台）**：S1 关闭 Cloudflare Web Analytics；S2 配置分层 TTL。
 2. **本仓库内做**：M1 决定拼贴墙移动端策略；M2 标题加类型前缀；M3 同步文档；M4 截断 feed 描述。
 3. **上线后验证**：L1 真机确认预取命中，再评估 L2。
+
+---
+
+## 六、Cloudflare 两项的复核（2026-12-03 10:30–10:38）
+
+用户反馈 S1/S2 已在 Cloudflare 后台处理，实测复核：
+
+### S1 已解决 ✅
+
+真实浏览器（CDP + Helium）分别访问 `/`、`/archive/`、`/posts/2025/12/05/personal-profile/`，`Network.requestWillBeSent` 中 `cloudflareinsights` / `beacon` / `insights` 请求均为 **0**（首页 11 个请求、归档 6 个、文章 9 个）。后台两处关闭已生效，无需 Purge 也能确认。
+
+### S2 未生效 ❌ —— 边缘 TTL 仍是 300 秒
+
+- 响应头仍为 `cache-control: public, max-age=0, s-maxage=300, must-revalidate`；注意此头来自仓库 `_headers`，Cloudflare Cache Rule 覆盖 Edge TTL **不会改写**它，所以要看行为而非头。
+- 对 `/tags/ai/` 连续 13 次采样（30 秒间隔，7 分钟），`cf-cache-status` 在 `age` 达到 **299** 后下一次即 `EXPIRED`，期间反复 `HIT → EXPIRED → age 归零`，没有任何一次 `age > 300`。若 86400 秒规则已生效，age 应持续增长。
+- `scripts/check-cache.sh` 退出码 0，但判据是旧的 300 秒目标；首页 `age=184`、`HIT`，源站指纹与边缘副本不同，说明仍在 5 分钟重新回源。
+
+**可能原因**：改的是 Browser TTL 而非 Edge TTL；Cache Rule 表达式没覆盖到（当前规则要求路径以 `/` 结尾，`/tags/ai/` 匹配但需确认 Deploy 已点）；改完没有 Deploy 或没有 Purge 旧副本。
+
+**下一步**：Cloudflare Dashboard → Caching → Cache Rules，确认规则 `Edge TTL` 值为 86400（不是 Browser TTL）、表达式覆盖目标路径，点 Deploy，再 Purge 对应路径。验证方式：Purge 后 `curl -sI` 连续采样 `/tags/ai/`，确认 `age` 能超过 300 且保持 `HIT`。MAINTENANCE.md 第 5 节的 300 秒判据在规则真正生效前**仍应视为当前事实**，暂不改动。
+
+### S2 根因确认（2026-12-03 10:50）
+
+用户经 API 排查：Edge TTL 确为 `override_origin 86400`、v14 已部署、Purge 后干净重测 Age 仍卡在 300（15 次探测最高 103）。
+
+**根因**：Cloudflare Cache Rules 是 **stackable** 的——官方文档（cache/how-to/cache-rules/order）原文："If several matching rules set a value for the same setting, **the value in the last matching rule wins**"。用户的规则顺序是「图床 → 内容 86400 → 固定页 3600 → 首页/feed 300」，而 `/tags/ai/`、`/posts/*`、`/archive/` 带尾斜杠**同时命中** 300 秒兜底规则（`ends_with "/"`）和 86400/3600 规则——排最后的 300 规则把 `edge_ttl` 参数覆盖回去了。
+
+**修复**：调整规则顺序为「宽泛在前、具体在后」：图床 → 首页/feed 300（兜底）→ 固定页 3600 → 内容 86400（最具体，最后）。关于表达式笔误：审核时从粘贴文本中看到疑似前导空格（`" /archive"` 等），后经用户 `repr()` 逐字节验证 **API 存储是干净的**，属粘贴引入的误判；仍按干净写法重写了一遍，此教训是核对表达式要看原始字节而非粘贴文本。
+
+另确认：`override_origin` 会忽略源站 Cache-Control（含 `s-maxage`），响应头仍显示 `s-maxage=300` 是正常现象、不代表边缘 TTL，所以 `_headers` 不需要为此改动。
+
+### S2 已解决 ✅（2026-12-03 11:00）
+
+用户把规则重排为 v15（图床 31536000 → 首页/feed 300 → 固定页 3600 → 内容 86400，宽泛在前、具体在后）并 Purge + seed `/tags/ai/` 后探测：**Age 破 300 一路涨**——MIA 副本三次命中 age 337 → 430 → 482 全程 HIT，其他 POP 均 HIT。分层 TTL 生效，S1 + S2 两项严重问题至此全部关闭。
+
+**遗留动作**：
+- `_headers` 补丁确认**不需要**，仓库保持原样（用户已确认不用）。
+- `MAINTENANCE.md` 第 5 节已改写为分层 TTL 事实：stackable 顺序原则、生效值表、`age` 判据、发布后 Purge 约束。
+- 新的发布纪律：发文章后要 Purge `/posts/*`、`/tags/*`、`/weekly/*`（86400 副本）和 `/archive/` 等（3600 副本）。

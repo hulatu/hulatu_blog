@@ -44,7 +44,7 @@
 | 页面 | HTML 页 + `/index.json`（搜索索引，不是 HTML）。个数见上面的自动区块，或 `find public -name '*.html' | wc -l` |
 | 内容 | 文章 + 周刊（数量见上面的自动区块）+ 根级独立页与 `/feed/` 两页（订阅源浏览器视图，`noindex`） |
 | 订阅源 | `/index.xml`（文章 20 条）+ `/weekly/index.xml`（周刊 20 条），**都只收文章页**；浏览器直开由 `functions/_middleware.js` 分派到 `/feed/` 那两页，订阅器照旧拿 XML |
-| 站内搜索 | 全站搜索走 ⌘K / `/` 命令面板（脚本 `assets/js/palette.js`，对话框 `partials/custom_body.html`），读 `/index.json`（`layouts/index.json` 生成，全部内容页，字段 `t/u/g/h/k/d` = 标题 / 路径 / 标签 / h2·h3 章节 / 关键词 / 引用框），按标题 > 章节 > 关键词 > 引用四级打分，章节与关键词命中显示「章节 · …」「相关 · …」。⚠️ 索引只在面板第一次打开时 fetch；别改成进页面或聚焦就拉 |
+| 站内搜索 | 全站搜索走 ⌘K / `/` 命令面板（脚本 `assets/js/palette.js`，对话框 `partials/custom_body.html`），读 `/index.json`（`layouts/index.json` 生成，全部内容页，字段 `t/u/g/d` = 标题 / 路径 / 标签 / 开头摘要），按标题 > 摘要打分，摘要命中在右侧胶囊显示「摘要 · …」。摘要取 front matter `description`（缺省回落 `Summary`），截 150 字。⚠️ 索引只在面板第一次打开时 fetch；别改成进页面或聚焦就拉。⚠️ 2026-12-03 起索引不再收章节 / 关键词 / 引用——正文里提过的词搜不到是预期行为；想恢复召回就往模板里加字段、在 `palette.js` 里补对应打分层 |
 | 词条页 | 标签与分类的词条页数量以 `ls public/tags | wc -l` / `ls public/categories | wc -l` 为准（会随标签合并变化）；标签页 `noindex, follow`，分类页可索引并进 sitemap。索引页 `/tags/` 已关；`/categories/` 是正式总览页（普通内容页 `content/category.md`） |
 | sitemap | 构成 = 内容页 + 根级/列表页 + 分类词条页 + `/categories/` 总览页；与 noindex 页**零交集**。条数见上面的自动区块，或 `grep -c '<loc>' public/sitemap.xml` |
 | CSS | **外部指纹文件** `/css/main.min.<hash>.css`（theme.css + custom.css + upgrade.css 按序拼接，体积见上面的自动区块），`/css/*` 长缓存 |
@@ -429,42 +429,43 @@ curl -s -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' \
   - `/favicon.svg` 与 4 个根级图标 / manifest 7 天（文件名不带哈希，不能 immutable）。
   - `/robots.txt` 1 天。
 - `/index.xml` `/weekly/index.xml` `/sitemap.xml` 只 `max-age=0, must-revalidate`。
-- `/index.json` 与 `/feed/*` 沿用 `/*` 的 300 秒。
+- `/feed/` 命中 300 秒兜底规则；`/index.json` 不带尾斜杠、不命中任何 Cache Rule，按 `_headers` 的 `s-maxage=300` 走源站头。
 - `functions/_middleware.js` 与 `/stats/` 的响应不吃 `_headers`，缓存头写在函数里。
 - 新增**根级页**不用改这里；新增静态目录才需要加一条 detach 规则。改完跑 `scripts/check-cache.sh`。
 
-### ⚠️⚠️ HTML 边缘缓存：300 秒
+### ⚠️⚠️ HTML 边缘缓存：分层 TTL（Cache Rules v15，2026-12-03 起）
 
-`_headers` 里的 `s-maxage=300` 会被 Cloudflare 后台的 Cache Rule / Edge TTL 覆盖；后台不改，仓库里写什么都不生效。
+响应头的 `s-maxage=300` 来自 `_headers`。内容/固定页规则用的是 **Edge TTL override origin**——它会**忽略源站 Cache-Control**（含 `s-maxage`），只把源站头原样转发给客户端。所以**响应头仍显示 `s-maxage=300` 是正常现象，判边缘 TTL 只能看 `cf-cache-status` + `age` 行为，不能看响应头**。
 
-**正确状态**：Cache Rules 里有一条**显式**规则 ——
+**顺序原则（最重要，2026-12-03 的根因教训）**：Cache Rules 是 **stackable** 的——同一设置被多条规则命中时，**最后一条匹配的规则胜出**。所以必须「宽泛在前、具体在后」，兜底规则放前面：
 
-- 表达式：`(http.host eq "hulatu.com" and (http.request.uri.path eq "/" or ends_with(http.request.uri.path, "/")))`
-- 缓存资格：**符合条件则缓存**
-- 边缘 TTL：**300 秒**
-- 不要保留 `bypass_cache_for_html`
+1. 图床 `img.hulatu.com` + `/cdn-cgi/image/` — edge 31536000
+2. 首页/feed 兜底（`ends_with "/"` 或 `eq "/index.xml"`）— edge 300
+3. 固定页（`/archive/` `/about/` `/style/` `/run/`）— edge 3600
+4. 内容（`starts_with` `/posts/` `/tags/` `/categories/` `/series/` `/weekly/`）— edge 86400，browser 0
+
+**生效值**：`/` → 300；`/tags/ai/`、`/posts/x/` → 86400；`/archive/`、`/about/` → 3600；`/index.xml` → 300；图床 → 31536000。带尾斜杠的页面会同时命中兜底和具体规则，靠顺序保证具体规则胜出。
 
 **判据（改完必须复核）**：
 
 ```bash
-bash scripts/check-cache.sh          # 退出码 0 才算过
-curl -sI "https://hulatu.com/about/?cb=$RANDOM" | grep -iE "cf-cache-status|^age|cache-control"
-#   cache-control: public, max-age=0, s-maxage=300, must-revalidate
-#   cf-cache-status: HIT      ← 目标：命中边缘
-#   age: 137                  ← 目标：< 300
+curl -sI "https://hulatu.com/tags/ai/" | grep -iE "cf-cache-status|^age"
+# Purge + seed 后连测：age 持续超过 300 且保持 HIT 才算生效
+#   2026-12-03 实测：MIA 副本 age 337 → 430 → 482 全程 HIT
+#   若 age 到 300 就 EXPIRED 归零 = 顺序错了，300 规则又在覆盖
+bash scripts/check-cache.sh   # 首页判据仍按 300 秒，逻辑不变
 ```
 
 - `DYNAMIC` = 还没进缓存（规则没命中，或刚 Purge 过，等第二次请求）
 - `BYPASS` = 后台还有「绕过缓存」规则
-- `HIT` 且 `age` 是**几万秒** = 另有更长的 TTL 规则，回到后台检查
-
-**只删 Bypass 不够**：默认状态下 HTML 不进边缘，必须显式缓存。`DYNAMIC` 时 Purge 没用 —— 没有副本可清；只有 `HIT` + `age` 很大时 Purge 才有意义。
+- `DYNAMIC` 时 Purge 没用 —— 没有副本可清；只有 `HIT` 后 Purge 才有意义
 
 其他约定：
 
-- 300 秒是刻意的小值，给「后台配错、首页被锁成旧版」兜底；可以调到 600，**别超过 900**。
-- 顺序：先改后台规则 → 点 **Deploy** → 再 **Purge** 一次 `/`。旧副本不会自动失效。
+- **新增以 `/` 结尾的路径会自动吃 300 兜底**；要更长 TTL 就加更具体的规则，并放在兜底规则**之后**。表达式里的路径字符串不能带前导空格（带空格永不匹配——v14 里 `" /archive"`、`" /index.xml"` 的教训）。
+- 顺序：先改后台规则（API 回读确认版本号已更新）→ 再 **Purge** 受影响路径 → 用 `age` 探测验证。旧副本不会自动失效。
 - `img.hulatu.com` + `/cdn-cgi/image/` 那条规则**保持不动**：图片管线吃 1 年边缘缓存靠它。
+- zone 级：`cache_level: aggressive`、`browser_cache_ttl: 0`（浏览器每次条件请求，所以不会拿到过期 HTML）。
 - 仓库里没有 wrangler、没有 `CF_API_TOKEN`，`deploy.sh` / `publish.sh` 都**不 purge**。
 - 本机到这个 POP 经常 timeout，**别把请求失败当成没上线**；用带随机查询串的方式才准。
 
@@ -477,7 +478,7 @@ curl -sI "https://hulatu.com/about/?cb=$RANDOM" | grep -iE "cf-cache-status|^age
 
 ⚠️ **不要用 `eagerness: immediate`**：归档页有 114 个标签链接，会被无条件批量预取（约 1.4 MB gzip）。也不要恢复 `href_matches: "/*"`，那会让 xml/json/feed/stats 一起被预取。
 
-⚠️ **缓存一致性**：浏览器预取会把 HTML 存进自己的 HTTP 缓存。若之后按报告第十五节把 Cloudflare 边缘 TTL 从 300 秒延长到 1 小时/1 天，**发布文章后除了 Purge 边缘，还必须清掉浏览器里已预取的路径**（或保持 Browser TTL 为条件请求），否则用户会点到旧版页面。仓库里没有 `CF_API_TOKEN`，Purge 只能在 Cloudflare Dashboard 手动做，发布脚本不会代劳。
+⚠️ **缓存一致性**：边缘 TTL 已延长（内容 86400 / 固定页 3600），**发布文章后必须 Purge `/posts/*`、`/tags/*`、`/weekly/*`（1 天副本）和 `/archive/` 等（1 小时副本）**，否则读者最长会看到 1 天前的列表页。浏览器侧不用担心：zone `browser_cache_ttl: 0` + 源站 `max-age=0, must-revalidate` 保证浏览器每次条件请求，不会拿旧 HTML。仓库里没有 `CF_API_TOKEN`，Purge 只能在 Cloudflare Dashboard 手动做，发布脚本不会代劳。
 
 配套：`assets/js/palette.js` 里搜索按钮的索引预取同时监听 `pointerenter`（mouse）和 `touchstart`（触屏），两者都 `once`；改这段时别把触屏那条删掉。
 - `functions/_middleware.js` 对缓存**无能为力**：命中边缘时请求根本进不到函数层。

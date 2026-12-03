@@ -60,8 +60,9 @@ description: >
 | 目录高亮 | 站点层覆盖主题 `toc.html`（只留标记），高亮改在 `toc.js` 用 IntersectionObserver + `scrollend` 校正，滚动中不再每帧测量；点目录走原生锚点（地址栏带 `#`，触发 :target 高亮） |
 | 标题过渡（试行） | 列表 ↔ 文章跨页时标题移动到 h1 位置；新旧两张标题快照在前 0.14s 交叉淡化完、后段只剩新标题在动（防两层字重影），`view-transition-name: post-title` 只在那次跳转期间挂上（第 67 段 + `motion.js` 第 4 段 + `custom_head.html` 内联 pagereveal） |
 
-搜索索引只收标题、h2·h3 章节、description / 粗体 / 「」关键词、引用框，不索引正文全文
-（`/index.json` 约 137 KB / gzip 61 KB）；命令面板按标题 > 章节 > 关键词 > 引用四级匹配。
+搜索索引只收标题与开头摘要（front matter `description`，缺省回落 `Summary`，截 150 字），
+不索引正文全文（2026-12-03 起；章节 / 关键词 / 引用字段已移除，正文里提过的词搜不到是预期行为）。
+命令面板按标题 > 摘要匹配。
 
 深浅色切换从点击处圆形绽开（参考 directoryyy.com 的主题切换）：
 View Transitions API + `clip-path: circle()`，500ms、easeOutCubic `(.33,1,.68,1)`（见第 2 节）；
@@ -652,17 +653,17 @@ md 里**不要**再手写 `{#pin-yin}`。
 #### 全局命令面板
 
 `layouts/partials/custom_body.html`（升级包原版）在任何页面底部输出对话框：
-按 `⌘K`（非苹果设备 `Ctrl K`）或 `/` 呼出，搜标题、章节、关键词与引用框，`↑↓` 选择、`Enter` 跳转、`⌘/Ctrl+Enter` 新标签打开、`ESC` 关闭。
+按 `⌘K`（非苹果设备 `Ctrl K`）或 `/` 呼出，搜标题与开头摘要，`↑↓` 选择、`Enter` 跳转、`⌘/Ctrl+Enter` 新标签打开、`ESC` 关闭。
 
-- **索引仍是 `layouts/index.json` 的 `/index.json`**，字段 `t/u/g/h/k/d`
-  （标题 / 路径 / 标签 / h2·h3 章节 / 关键词 / 引用框）。
+- **索引仍是 `layouts/index.json` 的 `/index.json`**，字段 `t/u/g/d`
+  （标题 / 路径 / 标签 / 开头摘要）。
   升级包原版读 `{title,url,summary,date,section}`，所以 `custom_body.html` 的
-  `loadIndex()` 里做了一次字段映射（`t→title`、`u→url`、`d→summary`、`g[0]→section`、
-  `h→headings`、`k→keywords`）。匹配顺序：标题 > 章节 > 关键词 > 引用。
+  `loadIndex()` 里做了一次字段映射（`t→title`、`u→url`、`d→summary`、`g[0]→section`）。
+  匹配顺序：标题 > 摘要。
   ⚠️ 别把 `/index.json` 换成升级包自带的 `_default/index.json`：本页面板还靠
-  `t/u/g/h/k/d`，换了会把命令面板的搜索弄坏。
-- 面板**第一次打开时才 fetch 一次**，之后缓存在内存里；索引约 **137 KB / gzip 61 KB**
-  （只收标题、章节、关键词、引用，不再索引正文全文）。
+  `t/u/g/d`，换了会把命令面板的搜索弄坏。
+- 面板**第一次打开时才 fetch 一次**，之后缓存在内存里；索引只收标题与开头摘要
+  （2026-12-03 起不再收章节 / 关键词 / 引用；正文里提过的词搜不到是预期行为）。
 - 空查询展示最近 10 篇 + 「随机读一篇文章」+「切换深浅色」两条快捷指令。
 - ⚠️ 如果再加页内输入框，记得给 `/` 快捷键补回 `typing` 守卫。
 - ⚠️ 别再加第二份 `keydown`（比如「`/` 跳到某个输入框」）—— 两处同时监听会一次开两个面板，或面板打开后页面又跳走。
@@ -1072,14 +1073,14 @@ CSS 拿不到 location，只能由模板给。
 | `layouts/_default/tools.html` | `/tools/` 工具索引：图标 + 名字 + GitHub 链接（可选「打开」在线版）+ 一句话介绍 + 可选类型行，数据在 `data/tools.yaml` | ⚠️ `content/tools.md` 必须写 `layout: "tools"`，漏了不报错、工具列表整个消失；⚠️ 用 `hugo.Data`（`site.Data` 0.156 起弃用，会出 WARN）；⚠️ 手写的 `<a>` 不受 `externalLinksNewTab` 影响，要自己写 `target="_blank" rel="noopener noreferrer"`；样式第 41 段 |
 | `layouts/_default/run.html` | `/run/` 跑步数据页：4 个统计格子 + 月度柱状图 + 按年记录表，数据读 `hugo.Data.runs`（`data/runs.json`，CI 每天同步） | 上游没有读 `data/` 的模板。不经过 `single.html`，所以没有面包屑 / TOC / 评论区；样式第 25 段 |
 | `layouts/feed/list.html` + `layouts/feed/single.html` | 把 `/feed/` 与 `/feed/weekly/` 挂到 `baseof`，内容在 `partials/feed-view.html` | 「浏览器直接打开 feed 看到的那一页」。⚠️ 两个文件名都要有：`/feed/` 是 section 走 `list.html`，`/feed/weekly/` 是普通页走 `single.html`，缺一个就会被渲染成一篇「文章」（多出日期行、分类/标签行、上下篇） |
-| `layouts/index.json` | 首页的 JSON 输出 `/index.json`：每篇 `{t,u,g,h,k,d}`（标题 / 路径 / 标签 / h2·h3 章节 / 关键词 / 引用框），不含正文 | 命令面板的搜索索引。⚠️ 文件名**必须**是 `index.json`：home 按 `layouts/index.<ext>` 找模板，找不到会退到 `_default/list.<ext>`。⚠️ 体积见 MAINTENANCE.md 第 0 节；面板只在第一次呼出时 fetch，别改成进页面就拉。见 8.7 |
+| `layouts/index.json` | 首页的 JSON 输出 `/index.json`：每篇 `{t,u,g,d}`（标题 / 路径 / 标签 / 开头摘要），不含正文。摘要取 front matter `description`（文章开头渲染成「摘要：」的那行），缺省回落 `Summary`，截 150 字 | 命令面板的搜索索引。⚠️ 文件名**必须**是 `index.json`：home 按 `layouts/index.<ext>` 找模板，找不到会退到 `_default/list.<ext>`。⚠️ 体积见 MAINTENANCE.md 第 0 节；面板只在第一次呼出时 fetch，别改成进页面就拉。见 8.7 |
 
 #### 站点层新增的渲染钩子
 
 | 文件 | 做什么 | 为什么 / 注意 |
 | --- | --- | --- |
 | `layouts/_default/_markup/render-heading.html` | 标题输出拼音 id（调 `heading-slug.html`）+ 末尾可点的 `#` 锚点 | 上游没有这个钩子（Goldmark 只给 id、不给可点入口） |
-| `layouts/_default/_markup/render-blockquote.html` | 普通引用原样输出；`> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` 输出 `blockquote.callout`，样式第 61 段 | ⚠️ 提示框仍输出 `<blockquote>`：`index.json` 按它收「引用」字段，换成 `aside` 还会触发 check-html 的「同名 landmark」。⚠️ 标题用 `<b>` 不用 `<strong>`：`index.json` 会把 strong 收进关键词 |
+| `layouts/_default/_markup/render-blockquote.html` | 普通引用原样输出；`> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` 输出 `blockquote.callout`，样式第 61 段 | ⚠️ 提示框保持 `<blockquote>`、标题用 `<b>` 不用 `<strong>`：最初是为 `index.json` 的「引用 / 关键词」字段服务的；2026-12-03 起索引只收标题与摘要，这两条约束已无消费者，**暂按惯例保留** |
 | （同上） | 自定义标题吞正文的补救：标题 ≠ 源文件标题且以它开头时，从 `.Page.RawContent` 重新渲染标题和正文 | cjk 中文换行去掉了标题与正文之间的换行，Hugo 按第一个换行切标题 |
 | `layouts/_default/_markup/render-passthrough.html` | 数学公式：`transform.ToMath` 构建期渲染成 MathML，独立成行的包 `div.math-block`；写错时 `errorf` 让构建失败 | 上游没有 |
 | `layouts/_default/_markup/render-codeblock-mermaid.html` | ```` ```mermaid ```` 输出 `pre.mermaid`（源码转义）并记 `hasMermaid` 标记 | 上游没有：没有这个钩子时 Mermaid 代码块只会被当成普通代码高亮 |
@@ -1334,10 +1335,9 @@ id 由 `partials/heading-slug.html` 从 `.Anchor` 算出：汉字逐字查 `data
 
 **站内搜索只有全局命令面板**（`partials/custom_body.html`），`⌘K` / `/` 呼出，页面上没有搜索输入框。
 面板读 `layouts/index.json` 生成的 `/index.json`，`loadIndex()` 把
-`t/u/g/h/k/d` 映射成 `title/url/summary/date/section/headings/keywords`；
-搜索按**标题 > 章节（h）> 关键词（k）> 引用（d）**四级打分，
-章节/关键词命中时在右侧胶囊显示「章节 · …」「相关 · …」，同分保持索引里的日期倒序。
-索引只收这四类重点信息（不再收正文全文），体积见 MAINTENANCE.md 第 0 节自动区块。
+`t/u/g/d` 映射成 `title/url/summary/date/section`；
+搜索按**标题 > 摘要（d）**打分，摘要命中时在右侧胶囊显示「摘要 · …」，同分保持索引里的日期倒序。
+索引只收标题与开头摘要（2026-12-03 起；不再收章节 / 关键词 / 引用，正文里提过的词搜不到是预期行为），体积见 MAINTENANCE.md 第 0 节自动区块。
 空查询展示最近 10 篇 +「随机读一篇文章」「切换深浅色」两条快捷指令。
 
 ↑↓ 键盘选择时，如果选中项移出结果列表的可视区，只改 `.hl-cmd-results` 的

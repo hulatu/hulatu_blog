@@ -72,4 +72,6 @@
   Cache-Control: public, max-age=604800
 
 # /index.json 与 /feed/* 沿用上面的 HTML 300 秒策略，不需要单独写规则。
+# 注意 .json 不是 Cloudflare 默认可缓存的扩展名：/index.json 的边缘缓存由后台
+# Cache Rule（路径 eq /index.json → Eligible for cache）负责，建了规则后发布要 Purge /index.json。
 # 函数响应（functions/_middleware.js、/stats/）不吃 _headers，头写在函数里。

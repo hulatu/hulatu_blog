@@ -38,9 +38,7 @@
             url: p.url || p.u || '',
             date: p.date || '',
             section: p.section || (p.g && p.g[0]) || '文章',
-            summary: p.summary || p.d || '',
-            headings: Array.isArray(p.h) ? p.h : [],
-            keywords: Array.isArray(p.k) ? p.k : []
+            summary: p.summary || p.d || ''
           };
         });
         return indexCache;
@@ -268,36 +266,17 @@
   function renderCmd(posts) {
     var q = (input.value || '').trim().toLowerCase();
 
-    function arrayHit(arr, needle) {
-      arr = arr || [];
-      for (var i = 0; i < arr.length; i++) {
-        var v = arr[i];
-        if (v && String(v).toLowerCase().indexOf(needle) !== -1) return String(v);
-      }
-      return '';
-    }
-
     var matched = [];
     posts.forEach(function (p, idx) {
       var score = 0;
-      var hit = '';
-      var hitKind = '';
       if (!q) {
         score = 1;
       } else if (p.title && p.title.toLowerCase().indexOf(q) !== -1) {
         score = 4;
-      } else if ((hit = arrayHit(p.headings, q))) {
-        score = 3;
-        hitKind = '章节';
-      } else if ((hit = arrayHit(p.keywords, q))) {
-        score = 2;
-        hitKind = '相关';
       } else if (p.summary && p.summary.toLowerCase().indexOf(q) !== -1) {
         score = 1;
-        hitKind = '引用';
-        hit = p.summary;
       }
-      if (score) matched.push({ p: p, score: score, hit: hit, hitKind: hitKind, idx: idx });
+      if (score) matched.push({ p: p, score: score, idx: idx });
     });
 
     matched.sort(function (a, b) {
@@ -307,14 +286,14 @@
     currentItems = matched.slice(0, 10).map(function (m) {
       var p = m.p;
       var metaHtml = esc(p.date || p.section);
-      if (m.hit) {
-        metaHtml = esc(m.hitKind + ' · ') + markHit(snippet(m.hit, q, 18), q);
+      if (m.score === 1) {
+        metaHtml = '摘要 · ' + markHit(snippet(p.summary, q, 18), q);
       }
       return {
         label: p.title,
         labelHtml: m.score === 4 ? markHit(p.title, q) : esc(p.title),
         metaHtml: metaHtml,
-        fullMeta: m.hit ? m.hitKind + ' · ' + m.hit : (p.date || p.section),
+        fullMeta: m.score === 1 ? p.summary : (p.date || p.section),
         url: p.url
       };
     });
