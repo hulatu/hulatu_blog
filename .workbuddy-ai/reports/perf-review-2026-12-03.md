@@ -186,3 +186,16 @@
 - 验证：`hugo --gc --minify` 0 报错；`check-html.sh` 415 个 HTML 0 问题；新 `site.min` 指纹含「摘要 · 」且无 `hitKind`/`arrayHit` 残留；`index.json` JSON 解析通过、`d` 最长 151 字、0 空摘要。
 - 边缘缓存规则（第七节 P0-1 后台部分）**仍然需要**：体积小了不解决 `DYNAMIC` 不缓存的问题。
 
+### 9.1 追加（12:35，用户反馈）：结果胶囊不显示摘要
+
+用户要求右侧胶囊保持旧版内容（日期 / 栏目），摘要只用于匹配。`palette.js` 已改：删掉「摘要 · …」覆盖分支与 `snippet()`（已无消费者），胶囊恒为 `date || section`；排版不变。构建 0 报错，新产物无 `snippet/hitKind/arrayHit` 残留、无「摘要 · 」字样。
+
+---
+
+## 九、上线复查（2026-12-03 12:24–12:35，`2784ef3` 已部署）
+
+- 新构建已上线：`/?cb=时间戳` 绕缓存取到新指纹 `site.min.2fa4aab0…`；`/index.json` 已是新内容（146 条，字段 `t/u/g/d`，20.2 KB）。
+- **P0-1 后台部分用户已做并验证生效**：`/index.json` 连续采样 `HIT` 且 `age` 409 → 429 → 450 → 801 递增，确认 Edge TTL 超过 300 s（1 天规则生效）。P0-1 整体关闭 ✅。
+- 新面板线上端到端验证（4× CPU 降速）：面板首绘 165 ms；逐字过滤正常；索引一次 21.7 KB、resp 1.18 s（代理链路）。产物无异常。
+- 复查时仍存在的项（即第 2~3 节里未关闭的）：`/stats/views` 仍 `DYNAMIC`；Speed Brain 仍在注入 `prefetch: /*`（`/cdn-cgi/speculation` 每页一个请求）；`challenge-platform/jsd` 仍在（16 KB + 冷加载长任务）；关键 CSS 仍为全站并集 29.2 KB；文章页 4 个 defer JS；归档年份高度动画；favicon.svg 13 KB；预渲染真机验证未做。
+

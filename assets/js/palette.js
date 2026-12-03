@@ -255,14 +255,6 @@
     return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
   }
 
-  function snippet(text, q, max) {
-    text = String(text || '');
-    var i = text.toLowerCase().indexOf(q);
-    var start = i > max - q.length - 2 ? Math.max(0, i - 4) : 0;
-    var out = text.slice(start, start + max);
-    return (start > 0 ? '…' : '') + out + (start + max < text.length ? '…' : '');
-  }
-
   function renderCmd(posts) {
     var q = (input.value || '').trim().toLowerCase();
 
@@ -286,14 +278,11 @@
     currentItems = matched.slice(0, 10).map(function (m) {
       var p = m.p;
       var metaHtml = esc(p.date || p.section);
-      if (m.score === 1) {
-        metaHtml = '摘要 · ' + markHit(snippet(p.summary, q, 18), q);
-      }
       return {
         label: p.title,
         labelHtml: m.score === 4 ? markHit(p.title, q) : esc(p.title),
         metaHtml: metaHtml,
-        fullMeta: m.score === 1 ? p.summary : (p.date || p.section),
+        fullMeta: p.date || p.section,
         url: p.url
       };
     });
