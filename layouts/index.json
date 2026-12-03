@@ -1,33 +1,12 @@
 {{- $items := slice -}}
 {{- range where .Site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
-  {{- $html := printf "%s" .Content -}}{{- $heads := slice -}}
-  {{- range findRE `<h[23]\b[^>]*>.*?</h[23]>` $html -}}
-    {{- $h := . | replaceRE `<[^>]*>` "" | replaceRE `#\s*$` "" | strings.TrimSpace -}}
-    {{- with $h }}{{ $heads = $heads | append . }}{{ end -}}
-  {{- end -}}
-  {{- $heads = $heads | uniq -}}{{- $kw := slice -}}
-  {{- with .Description }}{{ $kw = $kw | append . }}{{ end -}}
-  {{- range findRE `<strong\b[^>]*>.*?</strong>` $html -}}
-    {{- $b := . | replaceRE `<[^>]*>` "" | strings.TrimSpace -}}
-    {{- with $b }}{{ $kw = $kw | append . }}{{ end -}}
-  {{- end -}}
-  {{- range findRE `「[^」]{2,24}」` $html -}}
-    {{- $q := . | replaceRE `<[^>]*>` "" | strings.TrimPrefix "「" | strings.TrimSuffix "」" | strings.TrimSpace -}}
-    {{- with $q }}{{ $kw = $kw | append . }}{{ end -}}
-  {{- end -}}
-  {{- $kw = $kw | uniq -}}{{- $quotes := slice -}}
-  {{- range findRE `(?s)<blockquote\b[^>]*>.*?</blockquote>` $html -}}{{- $q := . | replaceRE `(?s)<p class="callout-title">.*?</p>` "" | replaceRE `<[^>]*>` " " | replaceRE `\s+` " " | strings.TrimSpace -}}
-    {{- with $q }}{{ $quotes = $quotes | append . }}{{ end -}}
-  {{- end -}}
-  {{- $quoteText := delimit $quotes " … " | strings.TrimSpace -}}
-  {{- $quoteText = substr $quoteText 0 300 -}}
-
+  {{- $summary := .Description -}}
+  {{- if not $summary }}{{ $summary = .Summary | plainify | strings.TrimSpace }}{{ end -}}
+  {{- $summary = $summary | strings.Truncate 150 "…" -}}
   {{- $items = $items | append (dict
       "t" .Title
       "u" .RelPermalink
       "g" (.Params.tags | default slice)
-      "h" $heads
-      "k" $kw
-      "d" $quoteText) -}}
+      "d" $summary) -}}
 {{- end -}}
 {{- $items | jsonify -}}
