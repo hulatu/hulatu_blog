@@ -43,7 +43,7 @@ comments: true
 
 请记好这串密码，后面要用到。
 
-![调整 Ip](https://img.hulatu.com/post/5PyiX8.png)
+![调整 Ip](https://img.hulatu.com/post/5PyiX8.webp)
 
 ![必须出现0.0.0.0/0](https://img.hulatu.com/post/PVAtTB.png)
 
