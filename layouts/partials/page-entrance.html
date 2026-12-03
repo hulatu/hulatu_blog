@@ -1,0 +1,28 @@
+<script>
+  (function () {
+    if (!Element.prototype.animate) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(min-width: 841px) and (hover: hover) and (pointer: fine)').matches) return;
+    if (window.CSS && CSS.supports && CSS.supports('view-transition-name: none')) return;
+
+    var nav = performance.getEntriesByType('navigation')[0];
+    var internal = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (nav && nav.type === 'reload') return;
+    if (!internal && (!nav || nav.type !== 'back_forward')) return;
+
+    var main = document.querySelector('main');
+    if (!main) return;
+
+    function play() {
+      main.animate([
+        { opacity: 0.25, transform: 'translateY(10px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 300, easing: 'cubic-bezier(.22, .65, .28, 1)' });
+    }
+
+    play();
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) play();
+    });
+  })();
+</script>

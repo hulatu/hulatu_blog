@@ -17,19 +17,27 @@
     return String(n);
   }
 
-  fetch('/stats/views?path=' + encodeURIComponent(path), {
-    headers: { Accept: 'application/json' },
-  })
-    .then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+  function load() {
+    fetch('/stats/views?path=' + encodeURIComponent(path), {
+      headers: { Accept: 'application/json' },
     })
-    .then(function (data) {
-      var n = parseInt(data && data.count, 10);
-      if (!isFinite(n)) return;
-      countEl.textContent = format(n);
-      el.hidden = false;
-    })
-    .catch(function () {
-    });
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var n = parseInt(data && data.count, 10);
+        if (!isFinite(n)) return;
+        countEl.textContent = format(n);
+        el.hidden = false;
+      })
+      .catch(function () {
+      });
+  }
+
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', load, { once: true });
+  } else {
+    load();
+  }
 })();

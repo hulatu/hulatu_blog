@@ -40,9 +40,6 @@ if [ -n "$PYTHON_BIN" ]; then
   if ! "$PYTHON_BIN" scripts/sync-image-colors.py; then
     echo "    !! 图片主色同步失败（可能断网），这次新加的图占位是浅灰（不影响发布）" >&2
   fi
-  if ! "$PYTHON_BIN" scripts/sync-status.py; then
-    echo "    !! 站点统计刷新失败，README / MAINTENANCE 里的数字可能是旧的（不影响发布）" >&2
-  fi
 else
   echo "    !! 跳过发布前脚本（锚点补全 / lastmod 刷新 / 图片尺寸）：没找到可用的 python3" >&2
 fi
@@ -125,3 +122,4 @@ if ! git push origin main; then
   exit 1
 fi
 echo "完成：已提交并推送到 GitHub，托管平台会自动重新构建"
+echo "提醒：若 Cloudflare 的 /index.json 边缘 TTL 不是 300 秒，发布后 Purge /index.json，否则搜索索引会滞后。"

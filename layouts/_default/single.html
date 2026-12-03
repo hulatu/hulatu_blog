@@ -4,9 +4,9 @@
 {{- if lt $readMins 1 }}{{ $readMins = 1 }}{{ end -}}
 {{- $showUpdated := and .Lastmod (.Lastmod.After .Date) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) -}}{{- $tocEnabled := default .Site.Params.toc .Params.toc -}}{{- partial "breadcrumbs.html" . -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
-<h1>{{ partial "orphan-safe.html" .Title }}</h1>
+<h1{{ if $longForm }} class="post-title"{{ end }}>{{ partial "orphan-safe.html" .Title }}</h1>
 {{ else }}
-<h1 class="sr-only">{{ partial "orphan-safe.html" .Title }}</h1>
+<h1 class="sr-only{{ if $longForm }} post-title{{ end }}">{{ partial "orphan-safe.html" .Title }}</h1>
 {{ end }}{{ if and .Date (not .Params.hideDate) }}<p class="byline">
   <span class="byline-item">
     <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg>
@@ -49,7 +49,7 @@
 {{- $tags := .GetTerms "tags" -}}
 {{- if or $cat $tags }}
 <p class="post-taxonomy">
-  {{- with $cat }}<a class="post-category" href="{{ .RelPermalink }}"><span aria-hidden="true">▸</span><span class="sr-only">分类：</span>{{ .LinkTitle }}</a>{{ end }}
+  {{- with $cat }}<a class="post-category" href="{{ .RelPermalink }}"><span class="post-category-dot" aria-hidden="true"></span><span class="sr-only">分类：</span>{{ .LinkTitle }}</a>{{ end }}
   {{- with $tags }}<span class="sr-only">标签：</span>{{ end }}
   {{- range $tags }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
 </p>
@@ -154,8 +154,6 @@
 {{ if $tocEnabled }}
 <div class="toc">{{- $tocHTML := partial "toc.html" . -}}
 {{- partial "toc-anchors.html" (dict "html" $tocHTML "page" .) | safeHTML -}}
-</div>{{ end }}{{ if .Store.Get "hasMermaid" }}
-{{ partial "mermaid.html" . }}
-{{ end }}
+</div>{{ end }}
 
 {{ end }}

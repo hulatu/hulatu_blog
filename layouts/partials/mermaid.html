@@ -1,4 +1,0 @@
-{{- $lib := resources.Get "js/vendor/mermaid.min.js" | fingerprint -}}
-{{- $init := resources.Get "js/mermaid-init.js" | minify | fingerprint -}}
-<script type="application/json" id="hl-mermaid-assets">{"lib":"{{ $lib.RelPermalink }}","integrity":"{{ $lib.Data.Integrity }}"}</script>
-<script src="{{ $init.RelPermalink }}" integrity="{{ $init.Data.Integrity }}" crossorigin="anonymous" defer></script>

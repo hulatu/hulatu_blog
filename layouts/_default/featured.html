@@ -1,37 +1,8 @@
 {{ define "main" }}
-{{- $data := hugo.Data.featured -}}
 <content>
   <h1>{{ .Title }}</h1>
-  {{ .Content }}
-
-  {{- with $data }}
-  {{- with .intro }}
-  <p class="featured-intro">{{ . }}</p>
-  {{- end }}
-  <div class="featured-groups">
-    {{- range .groups }}
-    <section class="featured-group">
-      <h2 class="featured-group-head">{{ .name }}</h2>
-      {{- with .note }}<p class="featured-group-note">{{ . }}</p>{{ end }}
-      <ul class="featured-list">
-        {{- range .items }}
-        {{- $item := . }}
-        {{- $pages := where site.RegularPages "File.Path" $item.file }}
-        {{- with $pages }}
-        {{- with index . 0 }}
-        <li class="featured-item">
-          <a class="featured-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
-          {{- with $item.note }}<p class="featured-note">{{ . }}</p>{{ end }}
-        </li>
-        {{- end }}
-        {{- end }}
-        {{- end }}
-      </ul>
-    </section>
-    {{- end }}
-  </div>
-  {{- else }}
-  <p>还没有精选文章。</p>
-  {{- end }}
+  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
+  {{- $pages := where site.RegularPages "Params.featured" true -}}
+  {{ partial "post-list.html" (dict "pages" $pages.ByDate.Reverse "empty" "还没有精选文章。" "desc" false) }}
 </content>
 {{ end }}

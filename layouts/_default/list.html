@@ -5,22 +5,23 @@
   {{ else }}<h1>{{ .Title }}</h1>
   <small><a href="{{ "archive/" | relURL }}">全部文章</a></small>
   {{ end }}
+  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
 
   {{- $isWeekly := and (eq .Kind "section") (eq .Section "weekly") -}}
   {{- if $isWeekly }}
-  {{- with site.Params.weeklySlogan }}
-  <p class="weekly-slogan">
-    <span class="weekly-slogan-mark" aria-hidden="true">{{ partial "weekly-mark.html" . }}</span>
-    <span class="weekly-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
-  </p>
-  {{- end }}
-  {{- end }}
-  {{- if .Site.Params.showPostCount }}
-  {{- if $isWeekly }}
-  <p><span id="post-count">共 {{ len .Pages }} 期周刊内容</span>，<a href="{{ "weekly/index.xml" | relURL }}">请订阅 RSS</a></p>
-  {{- else }}
-  <p id="post-count">共 {{ len .Pages }} 篇。</p>
-  {{- end }}
-  {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "No posts yet" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
+  <div class="weekly-head">
+    {{- with site.Params.weeklySlogan }}
+    <p class="weekly-slogan">
+      <span class="weekly-slogan-mark" aria-hidden="true">{{ partial "weekly-mark.html" . }}</span>
+      <span class="weekly-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
+    </p>
+    {{- end }}
+    {{- if .Site.Params.showPostCount }}
+    <p class="list-count">已更新 {{ len .Pages }} 期 · 每周日更新 · <a href="{{ "weekly/index.xml" | relURL }}">订阅 RSS</a></p>
+    {{- end }}
+  </div>
+  {{- else if .Site.Params.showPostCount }}
+  <p class="list-count">共 {{ len .Pages }} 篇。</p>
+  {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "还没有内容。" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
 </content>
 {{ end }}

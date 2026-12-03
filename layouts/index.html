@@ -1,3 +1,45 @@
 {{ define "title" }}{{ .Site.Title }}{{ end }}
-{{ define "main" }}<h1 class="sr-only">{{ .Site.Title }}</h1>{{ .Content }}
+{{ define "main" }}
+<h1 class="sr-only">{{ .Site.Title }}</h1>
+<section class="home-hero">
+  <div class="home-intro">{{ .Content }}</div>
+  <div class="home-row">
+    <nav class="home-links" aria-label="站点导航">
+      {{- range .Site.Menus.main }}
+      <a href="{{ .URL | relURL }}">{{ .Name }}</a>
+      {{- end }}
+    </nav>
+    <a class="btn-subscribe" href="{{ "index.xml" | relURL }}">订阅</a>
+  </div>
+</section>
+<script>
+  (function () {
+    if (!Element.prototype.animate) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(min-width: 621px) and (hover: hover) and (pointer: fine)').matches) return;
+
+    var nav = performance.getEntriesByType('navigation')[0];
+    var internal = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (!nav || nav.type === 'reload' || nav.type === 'back_forward' || internal) return;
+
+    var intro = document.querySelector('.home-intro');
+    var links = document.querySelector('.home-links');
+    var button = document.querySelector('.home-row .btn-subscribe');
+    if (!intro) return;
+
+    var ease = 'cubic-bezier(.22, .65, .28, 1)';
+    intro.animate([
+      { opacity: 0, transform: 'translateY(10px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 520, easing: ease, fill: 'both' });
+
+    [links, button].forEach(function (el, i) {
+      if (!el) return;
+      el.animate([
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 360, delay: 220 + i * 60, easing: ease, fill: 'both' });
+    });
+  })();
+</script>
 {{ end }}

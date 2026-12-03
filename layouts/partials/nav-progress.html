@@ -1,0 +1,35 @@
+<div class="nav-progress" id="navProgress" aria-hidden="true"></div>
+<script>
+  (function () {
+    var bar = document.getElementById('navProgress');
+    if (!bar) return;
+
+    function finish() {
+      bar.classList.remove('is-on');
+    }
+
+    window.addEventListener('pageshow', finish);
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download')) return;
+
+      var url;
+      try { url = new URL(link.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+
+      bar.classList.remove('is-on');
+      void bar.offsetWidth;
+      bar.classList.add('is-on');
+
+      setTimeout(function () {
+        if (e.defaultPrevented) finish();
+      }, 0);
+    }, true);
+  })();
+</script>

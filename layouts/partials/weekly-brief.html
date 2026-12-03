@@ -9,7 +9,10 @@
   <p class="weekly-brief-title">本期内容</p>
   <ul class="weekly-brief-list">
   {{- range $items }}
-    <li><span class="weekly-brief-label">{{ .emoji }} {{ .label }}：</span><span class="weekly-brief-text">{{ .text }}</span></li>
+    <li>
+      <span class="weekly-brief-label"><span aria-hidden="true">{{ .emoji }}</span> {{ .label }}：</span>
+      <span class="weekly-brief-text">{{ .text }}</span>
+    </li>
   {{- end }}
   </ul>
 </div>

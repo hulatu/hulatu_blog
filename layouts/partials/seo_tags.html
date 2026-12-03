@@ -15,6 +15,25 @@
       "name" .Site.Title "url" .Site.BaseURL "inLanguage" .Site.Language.Locale
       "publisher" (dict "@type" "Organization" "name" .Site.Title) -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else if eq .RelPermalink "/about/" -}}
+  {{- $personID := printf "%s#person" .Site.BaseURL -}}
+  {{- $profileID := printf "%s#profilepage" .Permalink -}}
+  {{- $person := dict "@type" "Person"
+      "@id" $personID
+      "name" .Site.Params.author.name
+      "url" (absURL "about/")
+      "jobTitle" .Site.Params.author.jobTitle
+      "description" .Site.Params.author.description
+      "image" .Site.Params.author.image
+      "sameAs" .Site.Params.author.sameAs
+      "email" (printf "mailto:%s" .Site.Params.author.email) -}}
+  {{- $profile := dict "@type" "ProfilePage"
+      "@id" $profileID
+      "url" .Permalink
+      "name" .Title
+      "mainEntity" (dict "@id" $personID) -}}
+  {{- $ld := dict "@context" "https://schema.org" "@graph" (slice $profile $person) -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
   {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
   {{- $keywords := "" -}}
@@ -25,7 +44,7 @@
       "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
       "wordCount" .WordCount
       "inLanguage" .Site.Language.Locale
-      "author" (dict "@type" "Person" "name" .Site.Params.author.name "url" .Site.BaseURL)
+      "author" (dict "@type" "Person" "@id" (printf "%s#person" .Site.BaseURL) "name" .Site.Params.author.name "url" (absURL "about/"))
       "publisher" (dict "@type" "Organization" "name" .Site.Title)
       "image" (slice $img) -}}
   {{- with .Date -}}

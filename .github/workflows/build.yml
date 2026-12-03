@@ -32,9 +32,6 @@ jobs:
             exit 1
           }
 
-      - name: 检查文档统计是否过期
-        run: python3 scripts/sync-status.py --check
-
       - name: 构建主站
         run: hugo --minify --gc --destination public
 

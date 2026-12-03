@@ -1,1 +1,10 @@
-<nav aria-label="主导航"><a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>主页</a>{{- partial "nav.html" . -}}</nav>
+<nav class="site-nav" aria-label="主导航">
+  <div class="nav-links">
+    <a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>主页</a>
+    {{- partial "nav.html" . -}}
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="nav-search" id="hlOpenCmdBtn" aria-label="站内搜索">搜索<span class="hl-kbd">/</span></button>
+    <a class="btn-subscribe" href="{{ "index.xml" | relURL }}">订阅</a>
+  </div>
+</nav>

@@ -94,7 +94,7 @@
 
   var POST = /^\/posts\/\d{4}\//;
   var LISTPAGE = /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/|tags\/[^/]+\/)?$/;
-  var LISTLINKS = 'ul.blog-posts a, .recent-posts a';
+  var LISTLINKS = '.post-list a';
 
   window.addEventListener('pageswap', function (e) {
     var act = e.activation;
@@ -126,10 +126,6 @@
         (fig && fig.querySelector('.zoomable-image'));
       var pic = pop.querySelector('.image-zoom-pic');
       if (!thumb || !pic) return;
-      if (pop.hasAttribute('data-collage-zoom') && thumb.naturalWidth) {
-        pop.style.setProperty('--zw', thumb.naturalWidth);
-        pop.style.setProperty('--zh', thumb.naturalHeight);
-      }
       var opening = !pop.matches(':popover-open');
       if (!opening) {
         var r = thumb.getBoundingClientRect();
@@ -163,37 +159,4 @@
     });
   }
 
-  var collage = document.querySelector('.hl-collage[data-collage]');
-  if (collage) {
-    var hoverPlay = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-    each(collage.querySelectorAll('.hl-collage-item'), function (el) {
-      var video = el.querySelector('video[data-collage-video]');
-      var videoLoaded = false;
-
-      function startVideo() {
-        if (!video || !hoverPlay || reduce) return;
-        if (!videoLoaded) {
-          var mp4 = video.getAttribute('data-src-mp4');
-          var webm = video.getAttribute('data-src-webm');
-          var canMp4 = video.canPlayType && video.canPlayType('video/mp4; codecs="avc1.42E01E"');
-          video.muted = true;
-          video.playsInline = true;
-          video.src = (canMp4 && mp4) ? mp4 : (webm || mp4);
-          videoLoaded = true;
-        }
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-
-      function stopVideo() {
-        if (!video || video.paused) return;
-        video.pause();
-        try { video.currentTime = 0; } catch (err) {}
-      }
-
-      el.addEventListener('pointerenter', startVideo);
-      el.addEventListener('pointerleave', stopVideo);
-    });
-  }
 })();

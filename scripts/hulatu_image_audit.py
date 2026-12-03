@@ -43,7 +43,7 @@ class ImageReference:
     article: Path
     line: int
     raw_url: str
-    kind: str  # markdown-inline, markdown-reference, html-img
+    kind: str  
 
 
 @dataclass
@@ -74,7 +74,7 @@ class ImageHTMLParser(HTMLParser):
         src = attrs_dict.get("src")
         if src:
             self.sources.append(src.strip())
-        # Also inspect srcset because some themes write responsive images in HTML.
+
         srcset = attrs_dict.get("srcset")
         if srcset:
             for item in srcset.split(","):
@@ -89,7 +89,7 @@ def remove_code_blocks(text: str) -> str:
         r"(?ms)^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$"
     )
     text = fence_re.sub(lambda m: "\n" * m.group(0).count("\n"), text)
-    # Inline code spans (one or more backticks). Preserve line breaks.
+
     inline_re = re.compile(r"(?s)(`+)(.*?)\1")
     text = inline_re.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     return text
@@ -98,7 +98,7 @@ def remove_code_blocks(text: str) -> str:
 def _unescape_markdown_destination(value: str) -> str:
     value = value.strip()
     value = html.unescape(value)
-    # Markdown backslash escapes commonly occur in paths containing punctuation.
+
     value = re.sub(r"\\([\\`*_{}\[\]()#+\-.!<>])", r"\1", value)
     return value
 
@@ -116,7 +116,7 @@ def extract_inline_markdown_images(text: str) -> list[tuple[int, str, str]]:
         start = text.find("![", i)
         if start < 0:
             break
-        # Skip escaped exclamation marks.
+
         if start > 0 and text[start - 1] == "\\":
             i = start + 2
             continue
@@ -171,7 +171,7 @@ def extract_inline_markdown_images(text: str) -> list[tuple[int, str, str]]:
         destination = text[dest_start:j]
         if destination:
             found.append((start, _unescape_markdown_destination(destination), "markdown-inline"))
-        # Advance past this image's closing parenthesis where possible.
+
         close = text.find(")", j)
         i = (close + 1) if close >= 0 else max(j, alt_end + 1)
     return found
@@ -189,7 +189,7 @@ def extract_reference_images(text: str, already_found: set[int]) -> list[tuple[i
             definitions[label] = _unescape_markdown_destination(url)
 
     results: list[tuple[int, str, str]] = []
-    # Full/collapsed references: ![alt][id], ![alt][]
+
     ref_re = re.compile(r"!\[([^\]]*)\]\[([^\]]*)\]")
     for match in ref_re.finditer(text):
         if any(abs(match.start() - pos) < 2 for pos in already_found):
@@ -199,7 +199,7 @@ def extract_reference_images(text: str, already_found: set[int]) -> list[tuple[i
         if label in definitions:
             results.append((match.start(), definitions[label], "markdown-reference"))
 
-    # Shortcut references: ![alt] where a matching [alt]: definition exists.
+
     shortcut_re = re.compile(r"!\[([^\]]+)\](?!\s*\()")
     for match in shortcut_re.finditer(text):
         if any(abs(match.start() - pos) < 2 for pos in already_found):
@@ -220,11 +220,11 @@ def extract_image_references(md_path: Path, text: str) -> list[ImageReference]:
         parser.feed(cleaned)
         parser.close()
     except Exception:
-        # Malformed embedded HTML should not abort the Markdown scan.
+
         pass
 
     matches: list[tuple[int, str, str]] = inline + refs
-    # HTMLParser does not expose source offsets; locate tags in source in order.
+
     html_re = re.compile(r"<img\b[^>]*>", re.IGNORECASE | re.DOTALL)
     html_sources = iter(parser.sources)
     for tag_match in html_re.finditer(cleaned):
@@ -241,7 +241,7 @@ def extract_image_references(md_path: Path, text: str) -> list[ImageReference]:
                 if candidate:
                     matches.append((tag_match.start(), html.unescape(candidate[0]), "html-img-srcset"))
 
-    # Stable de-duplication: an HTML image is not also extracted as Markdown.
+
     unique: dict[tuple[int, str, str], None] = {}
     for item in matches:
         unique[item] = None
@@ -266,7 +266,7 @@ def resolve_local_file(raw_url: str, article: Path, root: Path) -> Path | None:
     if not path_text:
         return None
 
-    # Remove query/fragment already handled by urlsplit; keep filesystem path.
+
     path_text = path_text.replace("\\", "/")
     candidates: list[Path] = []
     raw_path = Path(path_text.lstrip("/"))
@@ -307,7 +307,7 @@ def get_remote_size(url: str, timeout: float) -> tuple[int | None, str, str]:
     normalized = "https:" + url if url.startswith("//") else url
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
 
-    # First try HEAD, which is cheap and supported by R2 custom domains.
+
     try:
         req = Request(normalized, headers=headers, method="HEAD")
         with urlopen(req, timeout=timeout) as response:
@@ -320,7 +320,7 @@ def get_remote_size(url: str, timeout: float) -> tuple[int | None, str, str]:
     except (URLError, TimeoutError, OSError) as exc:
         head_status = f"HEAD error: {exc.__class__.__name__}"
 
-    # HEAD may be blocked or omit Content-Length; ask for only the first byte.
+
     try:
         range_headers = dict(headers)
         range_headers["Range"] = "bytes=0-0"
@@ -335,7 +335,7 @@ def get_remote_size(url: str, timeout: float) -> tuple[int | None, str, str]:
                 return int(length), "OK", "Range ignored; HTTP 200 Content-Length"
             return None, "SIZE_UNKNOWN", f"{head_status}; Range response had no total size"
     except HTTPError as exc:
-        # Some servers answer 416 but disclose the total size.
+
         content_range = exc.headers.get("Content-Range", "") if exc.headers else ""
         match = re.search(r"\*/([0-9]+)$", content_range)
         if match:
@@ -414,7 +414,7 @@ def scan_site(args: argparse.Namespace) -> list[Result]:
             url = future_to_url[future]
             try:
                 remote_sizes[url] = future.result()
-            except Exception as exc:  # Defensive: one failed URL must not abort the report.
+            except Exception as exc:  
                 remote_sizes[url] = (None, "REMOTE_ERROR", exc.__class__.__name__)
             completed += 1
             if completed % 20 == 0 or completed == len(future_to_url):

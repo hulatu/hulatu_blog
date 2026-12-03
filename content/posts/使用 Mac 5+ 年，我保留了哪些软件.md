@@ -9,6 +9,7 @@ categories: ["工具"]
 tags: ["Mac", "软件", "开源", "极简"]
 series: ""  
 comments: true
+featured: true
 draft: false
 ---
 

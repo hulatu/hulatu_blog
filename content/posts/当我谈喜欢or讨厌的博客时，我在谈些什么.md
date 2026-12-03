@@ -1,5 +1,5 @@
 ---
-title: "当我谈喜欢 or 讨厌的博客，我在谈些什么"
+title: "当我谈喜欢 or 讨厌的博客时，我在谈些什么"
 date: 2026-09-20T10:17:50+08:00
 lastmod: 2026-09-20T10:17:50+08:00
 slug: "blog-style"
@@ -9,6 +9,7 @@ description: "分享一下我个人非常喜欢和非常讨厌的一些博客设
 categories: ["思考"]
 tags: ["博客", "审美", "内容", "排版"]
 comments: true
+featured: true
 draft: false
 ---
 

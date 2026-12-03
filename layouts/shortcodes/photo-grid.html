@@ -1,0 +1,22 @@
+{{- $data := index hugo.Data "photo-grid" -}}
+{{- with $data.items -}}
+<div class="photo-grid">
+  {{- range $i, $item := . -}}
+    {{- $orig := replaceRE `^https://img\.hulatu\.com/cdn-cgi/image/[^/]+/` "https://img.hulatu.com/" $item.src -}}
+    {{- $path := strings.TrimPrefix "https://img.hulatu.com/" $orig -}}
+    {{- $u240 := printf "https://img.hulatu.com/cdn-cgi/image/width=240,format=auto,quality=78/%s" $path -}}
+    {{- $u480 := printf "https://img.hulatu.com/cdn-cgi/image/width=480,format=auto,quality=80/%s" $path -}}
+    {{- $u720 := printf "https://img.hulatu.com/cdn-cgi/image/width=720,format=auto,quality=82/%s" $path -}}
+    {{- $zoom := printf "https://img.hulatu.com/cdn-cgi/image/width=1200,format=auto,quality=84/%s" $path -}}
+    {{- $srcset := printf "%s 240w, %s 480w, %s 720w" $u240 $u480 $u720 -}}
+  <figure class="photo-grid-item">
+    <button type="button" class="image-zoom-label" popovertarget="photo-grid-{{ $i }}" aria-label="放大图片：{{ $item.alt }}">
+      <img src="{{ $u240 }}" srcset="{{ $srcset }}" sizes="(max-width: 600px) calc(50vw - 24px), 224px" alt="{{ $item.alt }}" width="480" height="480"{{ if eq $i 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async" />
+    </button>
+    <div popover id="photo-grid-{{ $i }}" class="image-zoom-overlay" role="dialog" aria-label="图片放大：{{ $item.alt }}" style="{{ printf "--zoom-src:url('%s')" $zoom | safeCSS }}">
+      <button type="button" class="image-zoom-close" popovertarget="photo-grid-{{ $i }}" popovertargetaction="hide" aria-label="关闭放大图片" autofocus><span class="image-zoom-pic"></span></button>
+    </div>
+  </figure>
+  {{- end }}
+</div>
+{{- end -}}

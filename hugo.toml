@@ -1,6 +1,5 @@
 
 baseURL = "https://hulatu.com/"
-theme = "hugo-bearneo"
 title = "胡拉图说"
 locale = "zh-CN"
 hasCJKLanguage = true
@@ -35,20 +34,11 @@ disableKinds = ["taxonomy"]
   weeklyName = "发条周刊"
   weeklySlogan = "松一松、紧一紧，一周一圈；不急、不停，一直走！"
 
-  groupByYear = true
   showPostCount = true
 
   toc = true
   imageZoom = true
   externalLinksNewTab = true
-
-  homeRecentCount = 5
-
-  [params.footer]
-    hideCopyright = false
-    hideSitemap = false
-    hideMadeWithLine = false
-    hideRSSAndEmail = false
 
   [params.RSS]
     enableRSS = true
@@ -57,6 +47,16 @@ disableKinds = ["taxonomy"]
   [params.author]
     name = "胡拉图"
     email = "hello@hulatu.com"
+    jobTitle = "食品科学研究生"
+    description = "食品科学研究生，记录生活、思考、跑步与写作，也分享 Mac、AI 与效率工具。"
+    image = "https://img.hulatu.com/post/0mOILZ.webp"
+    sameAs = [
+      "https://github.com/hulatu",
+      "https://sspai.com/u/hulatu/updates",
+      "https://www.zhihu.com/people/hulatu",
+      "https://web.okjike.com/u/25B20BAD-D356-4801-AC0E-093CD1334AF5",
+      "https://x.com/flyhulatu",
+    ]
 
   [params.giscus]
     enabled = true
@@ -78,32 +78,32 @@ disableKinds = ["taxonomy"]
 [[menu.main]]
   name = "关于"
   url = "/about/"
+  weight = 10
+
+[[menu.main]]
+  name = "文章"
+  url = "/archive/"
   weight = 20
 
 [[menu.main]]
-  name = "邻居"
-  url = "/roll/"
+  name = "精选"
+  url = "/featured/"
+  weight = 25
+
+[[menu.main]]
+  name = "周刊"
+  url = "/weekly/"
   weight = 30
 
 [[menu.main]]
   name = "工具"
   url = "/tools/"
-  weight = 35
-
-[[menu.main]]
-  name = "周刊"
-  url = "/weekly/"
   weight = 40
 
 [[menu.main]]
-  name = "归档"
-  url = "/archive/"
+  name = "邻居"
+  url = "/roll/"
   weight = 50
-
-[[menu.main]]
-  name = "订阅"
-  url = "/index.xml"
-  weight = 60
 
 [markup.goldmark.renderer]
   unsafe = true
