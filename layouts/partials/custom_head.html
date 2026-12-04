@@ -25,7 +25,8 @@
 {{- end }}<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
 <meta name="search-index-version" content="{{ now.Unix }}">{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- $printCss := resources.Get "css/print.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $printCss.RelPermalink }}" integrity="{{ $printCss.Data.Integrity }}" media="print" crossorigin="anonymous">{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
 <script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>{{- end }}{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
