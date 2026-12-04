@@ -23,3 +23,6 @@ content/**/douyin/
 drafts/
 
 .stfolder/
+
+# WorkBuddy AI 工作目录（内部记忆，不上公开仓库）
+.workbuddy-ai/
