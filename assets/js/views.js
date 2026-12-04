@@ -35,9 +35,17 @@
       });
   }
 
+  function schedule() {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(load, { timeout: 3000 });
+    } else {
+      setTimeout(load, 1200);
+    }
+  }
+
   if (document.prerendering) {
-    document.addEventListener('prerenderingchange', load, { once: true });
+    document.addEventListener('prerenderingchange', schedule, { once: true });
   } else {
-    load();
+    schedule();
   }
 })();

@@ -631,14 +631,6 @@ content.long-form blockquote p + p { margin-top: 0.75em; }
   content.long-form blockquote { padding-left: 1.8em; }
   content.long-form blockquote::before { left: 0.2em; }
 }
-@media print {
-  content.long-form blockquote {
-    background: none;
-    padding-left: 1em;
-    border-left: 2px solid #000;
-  }
-  content.long-form blockquote::before { content: none; }
-}
 
 .home main blockquote { border-left: 2px solid var(--c-accent); }
 
@@ -685,13 +677,6 @@ blockquote.callout-caution   { --callout: var(--callout-caution); }
 .callout-fold > details > :last-child { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .callout-fold > details > summary::after { transition: none; }
-}
-@media print {
-  :is(content, content.long-form) blockquote.callout {
-    background: none;
-    border-left: 2px solid #000;
-  }
-  .callout-title { color: #000; }
 }
 
 div.highlight { position: relative; }
@@ -742,7 +727,6 @@ content .highlight pre { margin: 0; }
   font-size: var(--text-xs);
 }
 .code-head .code-copy:hover { color: var(--c-accent); }
-@media print { .code-head .code-copy { display: none; } }
 
 .chroma .hl {
   display: block;
@@ -963,7 +947,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
   .toc-mobile > summary::after { transition: none; }
 }
-@media print { div.toc, .toc-mobile { display: none; } }
 
 .byline {
   display: flex;
@@ -1219,9 +1202,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav-next { text-align: left; }
 }
-@media print {
-  .post-nav, .post-series { display: none; }
-}
 
 .archive-browse {
   display: flex;
@@ -1459,7 +1439,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
     to   { transform: scaleX(1); }
   }
 }
-@media print { .reading-progress { display: none; } }
 
 .back-top {
   position: fixed;
@@ -1499,7 +1478,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
   .back-top { animation: none; opacity: 1; visibility: visible; transform: none; }
 }
-@media print { .back-top { display: none; } }
 
 .heading-anchor {
   position: relative;
@@ -1526,7 +1504,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 @media (max-width: 480px) { .heading-anchor { width: 1em; height: 1em; margin-left: 0.18em; font-size: 0.7em; } }
 @media (prefers-reduced-motion: reduce) { .heading-anchor { transition: none; } }
-@media print { .heading-anchor { display: none; } }
 
 span.nowrap { white-space: nowrap; }
 
@@ -1590,7 +1567,6 @@ main:focus { outline: none; }
   .hl-toast { transition: opacity 0.14s var(--ease-in), transform 0.14s var(--ease-in); }
   .hl-toast.is-on { transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out); }
 }
-@media print { .hl-toast { display: none; } }
 
 .hl-cmd-overlay {
   position: fixed;
@@ -1835,7 +1811,6 @@ a.hl-cmd-item:hover { text-decoration: none; }
   .giscus-box.is-open .giscus-body { opacity: 1; transition: opacity 0.22s ease; }
   .giscus-frame { transition: opacity 0.25s ease; }
 }
-@media print { .giscus-wrap { display: none; } }
 
 .footnotes {
   margin-top: 2.4em;
@@ -1895,7 +1870,6 @@ a.hl-cmd-item:hover { text-decoration: none; }
     .fn-pop[data-side="above"]:popover-open { translate: 0 4px; }
   }
 }
-@media print { .fn-pop { display: none; } }
 
 button.image-zoom-label {
   -webkit-appearance: none;
@@ -1989,7 +1963,6 @@ body:has(.image-zoom-overlay:popover-open) { overflow: hidden; }
   html.img-fade .image-zoom-label > img { transition: opacity 0.32s var(--ease-out), transform 0.3s ease; }
   html.img-fade .image-zoom-label > img.img-wait { opacity: 0; }
 }
-@media print { .image-zoom-overlay { display: none !important; } }
 
 .image-zoom-container:not([popover]) { position: relative; display: block; }
 
@@ -2233,7 +2206,6 @@ ul.feed-view > li:last-child { border-bottom: none; }
 .heat-legend { display: inline-flex; align-items: center; gap: 3px; }
 .heat-legend .heat-cell { display: inline-block; }
 .stats-note { margin: var(--space-5) 0 0; padding-top: var(--space-3); border-top: 1px dashed var(--c-border); font-size: var(--text-xs); line-height: 1.65; color: var(--c-muted); }
-@media print { .heatmap-block { display: none; } }
 @media (max-width: 800px) {
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) 0; min-height: 0; padding: var(--space-5) 0; }
   .stats-grid .stat { padding: 0 var(--space-3); }
@@ -2316,10 +2288,6 @@ content .hello:hover .hello-card, content .hello:focus-within .hello-card, conte
   .mermaid-light { display: none; }
   .mermaid-dark { display: block; }
 }
-@media print {
-  .mermaid-light { display: block; }
-  .mermaid-dark  { display: none; }
-}
 
 content mark { padding: 0 0.1em; border-radius: 2px; background-color: var(--mark-bg); color: inherit; }
 
@@ -2353,10 +2321,6 @@ content dd:last-child { margin-bottom: 0; }
   html.chart-anim .heatmap { transition: clip-path 0.8s var(--ease-out); }
   html.chart-anim .heatmap-block:not(.is-in) .heatmap { clip-path: inset(0 100% 0 0); }
 }
-@media print {
-  html.chart-anim .month-bar { transform: none; }
-  html.chart-anim .heatmap { clip-path: none; }
-}
 
 @supports selector(::details-content) {
   @media (prefers-reduced-motion: no-preference) {
@@ -2372,37 +2336,6 @@ content dd:last-child { margin-bottom: 0; }
 }
 
 time, .post-item-date, .byline { font-variant-numeric: tabular-nums; }
-
-@media print {
-  @page { margin: 16mm 14mm; }
-
-  header, footer, .skip-link, div.toc, .back-top,
-  .giscus-wrap, .post-nav, .post-series, .heading-anchor { display: none; }
-
-  body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
-  content { line-height: 1.5; }
-
-  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
-  pre, table, figure, blockquote { break-inside: avoid; page-break-inside: avoid; }
-
-  pre, pre.chroma {
-    white-space: pre-wrap; word-break: break-word;
-    background: transparent; border: 1px solid #bbb;
-    border-radius: 0;
-  }
-  div.highlight code { background: transparent; }
-  code { background: transparent; border-color: #ddd; }
-  a    { color: #000; text-decoration: none; }
-  img  { max-width: 100%; height: auto; }
-
-  .print-url {
-    display: block;
-    margin-top: 1.5em; padding-top: 0.5em;
-    border-top: 1px dashed #999;
-    font-family: var(--font-secondary); font-size: 9pt; color: #555;
-    word-break: break-all;
-  }
-}
 
 .photo-grid {
   display: flex;

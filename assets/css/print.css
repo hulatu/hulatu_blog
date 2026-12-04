@@ -1,0 +1,74 @@
+/* 打印样式 —— 由 main.css 抽离，通过 <link media="print"> 非阻塞加载。
+ * 仅在打印/导出 PDF 时由浏览器应用，不影响屏幕渲染路径。 */
+
+/* 屏幕隐藏的交互元素 */
+content.long-form blockquote {
+  background: none;
+  padding-left: 1em;
+  border-left: 2px solid #000;
+}
+content.long-form blockquote::before { content: none; }
+
+:is(content, content.long-form) blockquote.callout {
+  background: none;
+  border-left: 2px solid #000;
+}
+.callout-title { color: #000; }
+
+.code-head .code-copy { display: none; }
+
+div.toc, .toc-mobile { display: none; }
+
+.post-nav, .post-series { display: none; }
+
+.reading-progress { display: none; }
+
+.back-top { display: none; }
+
+.heading-anchor { display: none; }
+
+.hl-toast { display: none; }
+
+.giscus-wrap { display: none; }
+
+.fn-pop { display: none; }
+
+.image-zoom-overlay { display: none !important; }
+
+.heatmap-block { display: none; }
+
+.mermaid-light { display: block; }
+.mermaid-dark  { display: none; }
+
+html.chart-anim .month-bar { transform: none; }
+html.chart-anim .heatmap { clip-path: none; }
+
+/* 打印版式核心 */
+@page { margin: 16mm 14mm; }
+
+header, footer, .skip-link, div.toc, .back-top,
+.giscus-wrap, .post-nav, .post-series, .heading-anchor { display: none; }
+
+body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
+content { line-height: 1.5; }
+
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+pre, table, figure, blockquote { break-inside: avoid; page-break-inside: avoid; }
+
+pre, pre.chroma {
+  white-space: pre-wrap; word-break: break-word;
+  background: transparent; border: 1px solid #bbb;
+  border-radius: 0;
+}
+div.highlight code { background: transparent; }
+code { background: transparent; border-color: #ddd; }
+a    { color: #000; text-decoration: none; }
+img  { max-width: 100%; height: auto; }
+
+.print-url {
+  display: block;
+  margin-top: 1.5em; padding-top: 0.5em;
+  border-top: 1px dashed #999;
+  font-family: var(--font-secondary); font-size: 9pt; color: #555;
+  word-break: break-all;
+}
