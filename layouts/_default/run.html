@@ -46,7 +46,7 @@
   {{ .Content }}
 
   <h2>总览</h2>
-  <div class="stats">
+  <div class="stats-grid">
     <div class="stat">
       <span class="stat-label">累计跑步</span>
       <span class="stat-value">{{ $totalCount }}<span class="stat-unit"> 次</span></span>
@@ -84,7 +84,7 @@
   </div>
 
   <h2>近期状态</h2>
-  <div class="stats">
+  <div class="stats-grid">
     <div class="stat">
       <span class="stat-label">近 7 天</span>
       <span class="stat-value">{{ index $recent7 "count" | default 0 }}<span class="stat-unit"> 次</span></span>
@@ -108,7 +108,7 @@
   </div>
 
   <h2>个人纪录</h2>
-  <div class="stats">
+  <div class="stats-grid">
     <div class="stat">
       <span class="stat-label">最长距离</span>
       <span class="stat-value">{{ with index $longest "distance_km" }}{{ printf "%.2f" . }}{{ else }}—{{ end }}<span class="stat-unit"> km</span></span>
@@ -133,7 +133,7 @@
 
   {{ with $yearly }}
     <h2>年度汇总</h2>
-    <div class="stats">
+    <div class="stats-grid stats-grid-auto">
       {{ range $year := . }}
         <div class="stat">
           <span class="stat-label">{{ index $year "year" }} 年</span>

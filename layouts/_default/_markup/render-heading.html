@@ -1,3 +1,7 @@
 {{- $anchor := and .Page.IsPage (in (slice "posts" "weekly") .Page.Type) -}}
 {{- $id := partial "heading-slug.html" .Anchor -}}
+{{- if gt .Level 3 -}}
+<p class="para-heading" id="{{ $id }}"{{ range $k, $v := .Attributes }}{{ if ne $k "id" }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>{{ partial "orphan-safe.html" .PlainText }}</p>
+{{- else -}}
 <h{{ .Level }} id="{{ $id }}"{{ range $k, $v := .Attributes }}{{ if ne $k "id" }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>{{ partial "orphan-safe.html" .PlainText }}{{ if $anchor }}<a class="heading-anchor" href="#{{ $id }}" aria-label="链接到本节：{{ .PlainText }}" title="链接到本节：{{ .PlainText }}">#</a>{{ end }}</h{{ .Level }}>
+{{- end -}}

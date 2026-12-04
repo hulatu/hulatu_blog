@@ -21,3 +21,5 @@ __pycache__/
 content/**/douyin/
 
 drafts/
+
+.stfolder/

@@ -368,6 +368,26 @@
     }
     if (!overlay.classList.contains('open')) return;
     if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Tab') {
+      var focusables = Array.prototype.filter.call(
+        overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+        function (el) { return el.tabIndex >= 0 && !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+      );
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (focusables.length === 1) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       closeCmd();
     } else if (e.key === 'ArrowDown' && currentItems.length) {

@@ -28,6 +28,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
 - `slug` 留空时由文件名兜底；英文文件名更稳。
 - `summary` / `description` / `categories` / `tags` 要填。
+- 正文标题最多三级（`#`–`###`）；更深的 `####` 及以下会渲染成加粗段落，不再产生 H4–H6。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。
 - 中文标题锚点由 `data/pinyin.json` 计算；缺字跑 `python3 scripts/sync-pinyin.py`。
 - 周刊 frontmatter 固定 `brief` 的 `observe` / `idea` / `read` / `use` 四个 key。
