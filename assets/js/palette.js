@@ -220,7 +220,7 @@
     );
 
     if (!currentItems.length) {
-      resultsEl.innerHTML = '<li style="padding:14px;text-align:center;color:var(--hl-mute);font-size:13.5px;">没有找到匹配的内容</li>';
+      resultsEl.innerHTML = '<li class="hl-cmd-empty">没有找到匹配的内容</li>';
       input.setAttribute('aria-expanded', 'false');
       input.removeAttribute('aria-activedescendant');
       return;
