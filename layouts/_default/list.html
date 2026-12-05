@@ -27,6 +27,6 @@
   </div>
   {{- else if and .Site.Params.showPostCount (not .Data.Singular) }}
   <p class="list-count">共 {{ len .Pages }} 篇。</p>
-  {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "还没有内容。" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
+  {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "还没有内容。") }}
 </content>
 {{ end }}

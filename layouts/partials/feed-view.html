@@ -7,7 +7,9 @@
 {{- else -}}
   {{- $items = where site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
 {{- end -}}
+{{- $total := len $items -}}
 {{- if ge $limit 1 -}}{{- $items = $items | first $limit -}}{{- end -}}
+{{- $shown := len $items -}}
 {{- $mainFeed := printf "%sindex.xml" site.BaseURL -}}
 {{- $weeklyFeed := printf "%sweekly/index.xml" site.BaseURL -}}
 <h1>{{ if $isWeekly }}{{ site.Params.weeklyName | default "发条周刊" }}订阅{{ else }}订阅{{ end }}</h1>
@@ -20,7 +22,7 @@
   <p>{{ site.Params.description }}</p>
   <p>把下面这个地址加进你的 RSS 阅读器，新文章发布时就会收到更新。这一页是它在浏览器里打开的样子。</p>
   <p>订阅地址：<code>{{ if $isWeekly }}{{ $weeklyFeed }}{{ else }}{{ $mainFeed }}{{ end }}</code></p>
-  <p>共 {{ len $items }} {{ if $isWeekly }}期周刊{{ else }}篇文章{{ end }}。</p>
+  <p>共 {{ $total }} {{ if $isWeekly }}期周刊{{ else }}篇文章{{ end }}{{ if lt $shown $total }}，这里列出最近 {{ $shown }} {{ if $isWeekly }}期{{ else }}篇{{ end }}{{ end }}。</p>
   <ul class="feed-view">
     {{- range $items }}
     <li>

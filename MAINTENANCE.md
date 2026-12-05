@@ -126,7 +126,7 @@ archetypes/             新文章 / 周刊模板
 - 排序：标题 > 分类 > 摘要。
 - 结果胶囊：命中分类显示「分类 · X」，命中摘要显示「摘要」，否则显示日期。
 - 索引 URL 带构建版本 `?v=<now.Unix>`，每次发布换 key。
-- Cloudflare 的 `/index.json` Edge TTL 建议 300 秒；可用 `bash scripts/check-cache.sh` 检查。
+- Cloudflare 的 `/index.json` Edge TTL 已设为 300 秒；可用 `bash scripts/check-cache.sh` 检查。
 
 ## 缓存与响应头
 

@@ -1455,7 +1455,6 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--c-border);
 }
-.hl-cmd-input-wrap:focus-within { border-bottom-color: var(--c-accent); }
 .hl-cmd-input {
   flex: 1;
   border: none;
@@ -2288,8 +2287,9 @@ content > .photo-grid:first-child { margin-top: 12px; }
 }
 
 .archive-cats a:hover,
+.archive-cats a:focus-visible,
 .archive-cats a[aria-pressed="true"] {
-  color: var(--c-text);
+  color: var(--c-accent);
 }
 
 @media (max-width: 480px) {
