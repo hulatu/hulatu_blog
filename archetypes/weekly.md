@@ -5,7 +5,6 @@ lastmod: {{ .Date }}
 slug: ""
 summary: ""
 description: ""
-categories: ["周刊"]
 tags: [""]
 comments: true
 featured: false

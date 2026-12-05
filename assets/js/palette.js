@@ -28,7 +28,6 @@
             date: p.dt || p.date || '',
             section: p.s || p.section || '文章',
             categories: Array.isArray(p.c) ? p.c : (Array.isArray(p.categories) ? p.categories : []),
-            tags: Array.isArray(p.g) ? p.g : (Array.isArray(p.tags) ? p.tags : []),
             summary: p.summary || p.d || ''
           };
         });
@@ -145,7 +144,6 @@
         score = 1;
       } else {
         var catHit = firstHit(p.categories, q);
-        var tagHit = firstHit(p.tags, q);
         if (norm(p.title).indexOf(q) !== -1) {
           score = 5;
           reason = 'title';
@@ -156,10 +154,6 @@
           score = 3.5;
           reason = 'category';
           hit = catHit;
-        } else if (tagHit) {
-          score = 3;
-          reason = 'tag';
-          hit = tagHit;
         }
       }
       if (score) matched.push({ p: p, score: score, idx: idx, reason: reason, hit: hit });

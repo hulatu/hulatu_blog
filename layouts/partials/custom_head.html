@@ -6,7 +6,7 @@
     if (!e.viewTransition || !act || !act.from) return;
     var from = new URL(act.from.url), P = /^\/posts\/\d{4}\//;
     if (from.origin !== location.origin) return;
-    if (P.test(location.pathname) && /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/|tags\/[^/]+\/)?$/.test(from.pathname)) {
+    if (P.test(location.pathname) && /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/)?$/.test(from.pathname)) {
       el = d.querySelector('main h1');
     } else if (P.test(from.pathname)) {
       var a = d.querySelectorAll('.post-list a');
@@ -64,4 +64,4 @@
       })();
 </script>
   {{- end -}}
-{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/series/"},{"href_matches":"/categories/"},{"href_matches":"/tags/*"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"or":[{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}]}</script>
+{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/series/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"or":[{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}]}</script>

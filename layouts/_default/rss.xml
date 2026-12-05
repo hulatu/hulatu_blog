@@ -69,9 +69,6 @@
       <guid>{{ .Permalink }}</guid>
       {{- range .Params.categories }}
       <category>{{ . }}</category>
-      {{- end }}
-      {{- range .Params.tags }}
-      <category>{{ . }}</category>
       {{- end }}<description>{{ .Summary | plainify | htmlUnescape }}</description>{{- $html := .Content | replaceRE `(?s)<div popover[^>]*class="image-zoom-overlay"[^>]*>.*?</div>` "" | replaceRE `<button type="button" class="image-zoom-label"[^>]*>(<img [^>]*>)</button>` "$1" -}}
       <content:encoded>{{ $html | transform.XMLEscape | safeHTML }}</content:encoded>
     </item>
