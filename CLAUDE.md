@@ -56,7 +56,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 首页由 `layouts/index.html` 自绘：不渲染页头页脚，只输出 `content/_index.md` 的正文 + 菜单 + 订阅按钮。
 - 构建前先停 `hugo server`，并清掉 `static/.DS_Store`；用 `hugo --minify --cleanDestinationDir`。
 - 不要手改 `public/`、`data/image-*.json`、`data/pinyin.json`、`data/runs.json`、`static/images/og/`。
-- Hugo 版本固定 `0.170.0`，`hugo.toml` 的 `[module.hugoVersion]` 与 CI/Cloudflare 一起改。
+- Hugo 版本固定 `0.171.0`，`hugo.toml` 的 `[module.hugoVersion]` 与 CI/Cloudflare 一起改。
 - `_headers` 每个路径块只能写一个路径。
 - 搜索索引走 `/index.json?v=<构建版本>`，发布后换 key；Cloudflare 的边缘 TTL 建议 300 秒。
 - 不引入前端框架、网络字体、CDN 样式；评论 Giscus、统计 GoatCounter 按现有方式保留。

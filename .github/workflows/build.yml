@@ -22,13 +22,13 @@ jobs:
       - name: 安装 Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "0.170.0"
+          hugo-version: "0.171.0"
 
       - name: 核对 Hugo 版本
         run: |
           hugo version
-          hugo version | grep -q "v0.170.0" || {
-            echo "::error::Hugo 版本不是 0.170.0，请同步 .github/workflows/build.yml 与 Cloudflare 的 HUGO_VERSION"
+          hugo version | grep -q "v0.171.0" || {
+            echo "::error::Hugo 版本不是 0.171.0，请同步 .github/workflows/build.yml 与 Cloudflare 的 HUGO_VERSION"
             exit 1
           }
 

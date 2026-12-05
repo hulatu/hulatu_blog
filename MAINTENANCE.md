@@ -4,7 +4,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 
 ## 技术栈
 
-- Hugo 0.170，静态构建，Cloudflare Pages 托管。
+- Hugo 0.171，静态构建，Cloudflare Pages 托管。
 - 没有主题：`themes/` 不存在；模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Giscus、统计 GoatCounter（同源代理）、订阅 RSS。
