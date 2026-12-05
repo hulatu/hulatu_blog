@@ -5,8 +5,12 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Cache-Control: public, max-age=0, s-maxage=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, s-maxage=300, must-revalidate
 
+
+/index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=300
 
 /index.xml
   ! Cache-Control
