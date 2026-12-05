@@ -40,10 +40,6 @@ disableKinds = ["taxonomy"]
   imageZoom = true
   externalLinksNewTab = true
 
-  [params.RSS]
-    enableRSS = true
-    pageLimit = 20
-
   [params.actions]
     # 文章末尾「支持作者」按钮：留空则隐藏
     donate = "/donate/"
