@@ -29,7 +29,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - `slug` 留空时由文件名兜底；英文文件名更稳。
 - `summary` / `description` / `categories` 要填。
 - `tags` 仅用于「相关文章」推荐算法，页面任何地方都不展示，可不填。
-- 分类固定 5 个：思考、工具、记录、运动健康、学习科研；新建分类需同步 `content/categories/<名>/_index.md` 的描述。
+- 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。
 - 周刊不填 `categories`（archetype 已移除该字段）。
 - 正文标题最多三级（`#`–`###`）；更深的 `####` 及以下会渲染成加粗段落，不再产生 H4–H6。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。
