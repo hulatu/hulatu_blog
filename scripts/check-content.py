@@ -1,0 +1,106 @@
+"""校验文章与周刊的 front matter 约定。
+
+只读取 content/posts/*.md 与 content/weekly/*.md（跳过 _index.md），
+检查分类白名单、一篇一个分类、禁止 tags/series、必填字段和 ASCII slug。
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ROOT / "content"
+ALLOWED_CATEGORIES = {"思考", "记录", "工具", "运动", "饮食", "健康", "学习", "科研"}
+SLUG_RE = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+REQUIRED = ("title", "date", "slug", "summary", "description")
+
+
+def split_front_matter(text: str) -> str | None:
+    if not text.startswith("---"):
+        return None
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return None
+    return parts[1]
+
+
+def field(fm: str, key: str) -> str | None:
+    match = re.search(rf"^{re.escape(key)}:\s*(.*?)\s*$", fm, re.M)
+    if not match:
+        return None
+    value = match.group(1).strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1]
+    return value
+
+
+def categories(fm: str) -> list[str]:
+    match = re.search(r"^categories:\s*\[(.*?)\]\s*$", fm, re.M)
+    if not match:
+        return []
+    return [x for x in re.findall(r'"([^"]*)"|\'([^\']*)\'', match.group(1)) for x in x if x]
+
+
+def main() -> int:
+    errors: list[str] = []
+    seen_slugs: dict[str, Path] = {}
+    files = sorted((CONTENT / "posts").glob("*.md")) + sorted((CONTENT / "weekly").glob("*.md"))
+    files = [f for f in files if f.name != "_index.md"]
+
+    for path in files:
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        fm = split_front_matter(text)
+        if fm is None:
+            errors.append(f"{rel}: 缺少 front matter")
+            continue
+
+        is_weekly = path.parent.name == "weekly"
+        for key in REQUIRED:
+            if not field(fm, key):
+                errors.append(f"{rel}: 缺少或为空 {key}")
+
+        if re.search(r"^tags:", fm, re.M):
+            errors.append(f"{rel}: 不允许 tags 字段")
+        if re.search(r"^series:", fm, re.M):
+            errors.append(f"{rel}: 不允许 series 字段")
+
+        if is_weekly:
+            if re.search(r"^categories:", fm, re.M):
+                errors.append(f"{rel}: 周刊不允许 categories")
+        else:
+            cats = categories(fm)
+            if len(cats) != 1:
+                errors.append(f"{rel}: 必须且只能有一个 categories，实际 {len(cats)} 个")
+            for cat in cats:
+                if cat not in ALLOWED_CATEGORIES:
+                    errors.append(f"{rel}: 未知分类「{cat}」")
+
+        slug = field(fm, "slug")
+        if slug:
+            if not SLUG_RE.fullmatch(slug):
+                errors.append(f"{rel}: slug 必须是 ASCII 短横线格式，实际「{slug}」")
+            if slug in seen_slugs:
+                errors.append(f"{rel}: slug「{slug}」与 {seen_slugs[slug].relative_to(ROOT)} 重复")
+            else:
+                seen_slugs[slug] = path
+
+        date = field(fm, "date")
+        if date and not DATE_RE.match(date):
+            errors.append(f"{rel}: date 格式不是 YYYY-MM-DD")
+
+    if errors:
+        print(f"front matter 检查失败：{len(errors)} 条", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    print(f"front matter 检查通过：{len(files)} 篇，分类与 slug 均符合约定")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

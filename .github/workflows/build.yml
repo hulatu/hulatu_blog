@@ -32,6 +32,9 @@ jobs:
             exit 1
           }
 
+      - name: 检查 front matter 约定
+        run: python3 scripts/check-content.py
+
       - name: 构建主站
         run: hugo --minify --gc --destination public
 

@@ -23,6 +23,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 | 构建 + 链接检查 | `bash ./deploy.sh` |
 | 站内链接检查 | `bash scripts/check-links.sh [public]` |
 | HTML 结构检查 | `bash scripts/check-html.sh public` |
+| front matter 约定检查 | `python3 scripts/check-content.py` |
 
 构建前先停 `hugo server`，并清掉 `static/.DS_Store`。`public/` 是构建产物，不手改。
 
@@ -72,7 +73,7 @@ archetypes/             新文章 / 周刊模板
 |---|---|---|
 | `/` | `layouts/index.html` | 自述 + 菜单 + 订阅；不渲染页头页脚 |
 | `/archive/` | `_default/archive.html` | 归档：分类分组导航（主入口） |
-| `/posts/` | `_default/archive.html` | 归档：同一套布局的 noindex 副本 |
+| `/posts/` | — | 不渲染，301 到 `/archive/` |
 | `/weekly/` | `_default/list.html` | 周刊列表 |
 | `/featured/` | `_default/featured.html` | `featured: true` 的文章 |
 | `/posts/...` | `_default/single.html` | 文章 / 周刊单页 |

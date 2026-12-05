@@ -1,0 +1,2 @@
+{{- $class := .Get "class" | default "default" -}}
+<div class="roll-list roll-list--{{ $class }}">{{ .Inner | markdownify }}</div>
