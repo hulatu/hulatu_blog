@@ -1,6 +1,6 @@
 {{- $scope := .scope | default "site" -}}
 {{- $isWeekly := eq $scope "weekly" -}}
-{{- $limit := site.Params.RSS.pageLimit | default site.Config.Services.RSS.Limit -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
 {{- $items := site.RegularPages -}}
 {{- if $isWeekly -}}
   {{- with site.GetPage "section" "weekly" -}}{{- $items = .RegularPages -}}{{- end -}}

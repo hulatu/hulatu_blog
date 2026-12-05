@@ -71,7 +71,7 @@ archetypes/             新文章 / 周刊模板
 | 路径 | 模板 | 说明 |
 |---|---|---|
 | `/` | `layouts/index.html` | 自述 + 菜单 + 订阅；不渲染页头页脚 |
-| `/archive/` | `_default/archive.html` | 文章列表、分类/系列、标签索引 |
+| `/archive/` | `_default/archive.html` | 文章列表：分类分组导航 + 系列入口 |
 | `/weekly/` | `_default/list.html` | 周刊列表 |
 | `/featured/` | `_default/featured.html` | `featured: true` 的文章 |
 | `/posts/...` | `_default/single.html` | 文章 / 周刊单页 |
@@ -85,7 +85,7 @@ archetypes/             新文章 / 周刊模板
 ## 写作
 
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
-- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`、`tags`。
+- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`；`tags` 仅喂相关文章算法，可省。
 - 精选加 `featured: true`；关于页用 `toc: false`。
 - 周刊 `brief` 固定 `observe` / `idea` / `read` / `use`。
 - `lastmod` 由脚本维护，不手改。
@@ -106,9 +106,10 @@ archetypes/             新文章 / 周刊模板
 | 列表 | `layouts/partials/post-list.html` + `.post-list` 样式 |
 | 文章页 | `layouts/_default/single.html` + `.post-list` / `.byline` / `.toc` 等样式 |
 | 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief` |
-| 文末分类标签 | `layouts/_default/single.html` + `.post-taxonomy` |
+| 文末支持作者 | `layouts/_default/single.html` 的 `.post-actions`（URL 在 `hugo.toml` 的 `params.actions.donate`） |
+| 文章头部元信息行 | `single.html` 的 `.byline`；分类显示在行末 `.byline-cat` |
 | 页脚 | `layouts/partials/footer.html`；邮箱浮层用 `partials/hello.html` + `assets/js/hello.js` |
-| 搜索索引 | `layouts/index.json` 字段 `t/u/c/g/d/dt/s`；匹配逻辑在 `assets/js/palette.js` |
+| 搜索索引 | `layouts/index.json` 字段 `t/u/c/d/dt/s`；匹配逻辑在 `assets/js/palette.js` |
 | 搜索触发 | 非首页空闲预取，悬停/触摸搜索按钮预热 |
 | 图片 | `layouts/_default/_markup/render-image.html` |
 | Mermaid | `layouts/shortcodes/mermaid-figure.html` + `assets/images/mermaid/*-light.svg` / `*-dark.svg` |
@@ -120,9 +121,9 @@ archetypes/             新文章 / 周刊模板
 
 ## 搜索
 
-- 索引：`layouts/index.json`，字段 `t/u/c/g/d/dt/s`（标题 / 路径 / 分类 / 标签 / 摘要 / 日期 / 栏目）。
-- 排序：标题 > 分类 > 标签 > 摘要。
-- 结果胶囊：命中分类显示「分类 · X」，命中标签显示「标签 · #X」，命中摘要显示「摘要」，否则显示日期。
+- 索引：`layouts/index.json`，字段 `t/u/c/d/dt/s`（标题 / 路径 / 分类 / 摘要 / 日期 / 栏目）。
+- 排序：标题 > 分类 > 摘要。
+- 结果胶囊：命中分类显示「分类 · X」，命中摘要显示「摘要」，否则显示日期。
 - 索引 URL 带构建版本 `?v=<now.Unix>`，每次发布换 key。
 - Cloudflare 的 `/index.json` Edge TTL 建议 300 秒；可用 `bash scripts/check-cache.sh` 检查。
 

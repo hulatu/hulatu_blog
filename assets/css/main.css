@@ -19,7 +19,6 @@
   --space-6: 32px;
   --space-7: 40px;
   --space-8: 48px;
-  --space-9: 64px;
 
   /* Type scale: one token per role, mobile steps included. */
   --text-2xs:     11px;
@@ -300,8 +299,7 @@ header {
   font-size: 15px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
 
@@ -378,7 +376,7 @@ header {
 @media (max-width: 400px) {
   .site-nav { gap: var(--space-3) var(--space-4); }
   .nav-links, .nav-actions { gap: 6px 10px; }
-  .nav-links a, .nav-search, .btn-subscribe { letter-spacing: 0.04em; }
+  .nav-links a, .nav-search, .btn-subscribe { letter-spacing: 0.02em; }
 }
 .hl-kbd {
   font-family: var(--font-secondary);
@@ -1293,8 +1291,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .home-links a {
   font-family: var(--font-nav);
   line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--c-muted);
   text-decoration: none;
 }
