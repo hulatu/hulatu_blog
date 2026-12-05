@@ -137,7 +137,6 @@ RSS / 关于 / 写信 / 隐私 / 地图 + 版权行。首页不显示页脚。�
 - 跨页：旧页 110ms 淡出，新页 190ms 上浮淡入，总 300ms，`cubic-bezier(.22,.65,.28,1)`。
 - 页头有 `view-transition-name: site-header`，切换时保持稳定。
 - 列表 → 文章有标题共享元素过渡。
-- 点击站内链接立即显示 2px 顶部进度条。
 - 支持 View Transitions 的浏览器走 CSS 转场；不支持的走 300ms JS 入场。
 - 首页首次访问有自述、链接、按钮依次入场。
 - 所有动效尊重 `prefers-reduced-motion`。
