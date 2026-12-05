@@ -6,8 +6,6 @@ slug: "not-interested-in-messing-with-ai-anymore"
 summary: "全都是泡沫，是一刹的花火。——《泡沫》"
 description: "这篇文章，介绍了一下我自己这段时间折腾、尝试各种新型 AI 工具的体验，分享了折腾 AI 的快乐，也意识到了背后的隐患以及我在这个过程中丢失的一些宝贵的能力，并且分享了一些我个人的思考、心路历程，希望对大家有帮助。"
 categories: ["思考"]
-tags: ["AI", "写作", "专注", "工具"]
-series: ""  
 featured: true
 comments: true
 draft: false

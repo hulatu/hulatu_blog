@@ -2,10 +2,15 @@
 <content>
   {{ if not .Data.Singular }}
   <h1>{{ .Title }}</h1>
-  {{ else }}<h1>{{ .Title }}</h1>
-  <small><a href="{{ "archive/" | relURL }}">全部文章</a></small>
-  {{ end }}
   {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
+  {{ else }}
+  <h1>{{ .Title }}</h1>
+  <div class="term-head">
+    <a href="{{ "archive/" | relURL }}">全部文章</a>
+    {{- if .Site.Params.showPostCount }}<p class="list-count">共 {{ len .Pages }} 篇。</p>{{ end }}
+  </div>
+  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
+  {{ end }}
 
   {{- $isWeekly := and (eq .Kind "section") (eq .Section "weekly") -}}
   {{- if $isWeekly }}
@@ -17,10 +22,10 @@
     </p>
     {{- end }}
     {{- if .Site.Params.showPostCount }}
-    <p class="list-count">已更新 {{ len .Pages }} 期 · 每周日更新 · <a href="{{ "weekly/index.xml" | relURL }}">订阅 RSS</a></p>
+    <p class="list-count">共 {{ len .Pages }} 期，<a href="{{ "weekly/index.xml" | relURL }}">订阅 RSS</a></p>
     {{- end }}
   </div>
-  {{- else if .Site.Params.showPostCount }}
+  {{- else if and .Site.Params.showPostCount (not .Data.Singular) }}
   <p class="list-count">共 {{ len .Pages }} 篇。</p>
   {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "还没有内容。" "desc" (and (eq .Kind "section") (ne .Section "weekly"))) }}
 </content>

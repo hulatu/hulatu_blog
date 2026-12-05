@@ -7,7 +7,6 @@ slug: "embrace-english"
 summary: "学好英语，一直都很重要。"
 description: "这篇文章，我结合自身的经历以及接触英文内容的过程，从「习惯、现象、逃避」几个方面，剖析了一些英语相关的心理学过程，希望能更好的呼吁大家，拥抱英语。"
 categories: ["思考"]
-tags: ["英语", "AI", "学习"]
 comments: true
 draft: false
 ---

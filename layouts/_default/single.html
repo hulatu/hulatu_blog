@@ -47,17 +47,7 @@
 {{- end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}{{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}{{- $content = partial "inline-links.html" (dict "c" $content "p" .) -}}{{- $bodyClass := or $longForm .Params.longForm -}}
-<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{- $seriesName := .Params.series -}}
-  {{- $seriesGroup := slice -}}
-  {{- $seriesPos := 0 -}}
-  {{- with $seriesName -}}
-    {{- $seriesAll := where site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
-    {{- $seriesGroup = (where $seriesAll "Params.series" .).ByDate -}}
-    {{- range $i, $p := $seriesGroup -}}
-      {{- if eq $p.RelPermalink $.RelPermalink -}}{{- $seriesPos = add $i 1 -}}{{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $hasSeriesBand := and $seriesName (gt (len $seriesGroup) 1) -}}{{- $allPosts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
+<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{- $allPosts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
   {{- $olderPage := false -}}
   {{- $newerPage := false -}}
   {{- range $i, $p := $allPosts -}}
@@ -66,12 +56,8 @@
       {{- if gt $i 0 -}}{{- $newerPage = index $allPosts (sub $i 1) -}}{{- end -}}
     {{- end -}}
   {{- end -}}{{- $exclude := slice $.RelPermalink -}}
-  {{- if $hasSeriesBand -}}
-    {{- range $seriesGroup -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-  {{- else -}}
-    {{- with $olderPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-    {{- with $newerPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-  {{- end -}}
+  {{- with $olderPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
+  {{- with $newerPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
   {{- $relPool := where site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
   {{- $related := slice -}}
   {{- range first 12 ($relPool.Related .) -}}
@@ -81,38 +67,13 @@
   {{- end -}}
   {{- $related = first 4 $related -}}
 
-  {{- if $hasSeriesBand -}}
-  <nav class="post-series" aria-label="系列导航">
-    <p class="post-series-head"><a href="{{ "series/" | relURL }}#{{ $seriesName | anchorize }}" title="查看「{{ $seriesName }}」全部 {{ len $seriesGroup }} 篇">系列</a> · <span class="post-series-name">{{ $seriesName }}</span><span class="post-series-count">第 {{ $seriesPos }} / {{ len $seriesGroup }} 篇</span></p>
-    <div class="post-series-links">
-      {{- if gt $seriesPos 1 -}}
-        {{- $prev := index $seriesGroup (sub $seriesPos 2) -}}{{- $prevLabel := strings.TrimPrefix (printf "%s之-" $seriesName) $prev.Title -}}
-        {{- $prevLabel = strings.TrimPrefix (printf "%s-" $seriesName) $prevLabel -}}
-        <a class="post-series-link" href="{{ $prev.RelPermalink }}" title="{{ $prev.Title }}">
-          <span class="post-series-dir">上一篇</span>
-          <span class="post-series-ord">{{ sub $seriesPos 1 }}</span>
-          <span class="post-series-title">{{ $prevLabel }}</span>
-        </a>
-      {{- end -}}
-      {{- if lt $seriesPos (len $seriesGroup) -}}
-        {{- $next := index $seriesGroup $seriesPos -}}
-        {{- $nextLabel := strings.TrimPrefix (printf "%s之-" $seriesName) $next.Title -}}
-        {{- $nextLabel = strings.TrimPrefix (printf "%s-" $seriesName) $nextLabel -}}
-        <a class="post-series-link" href="{{ $next.RelPermalink }}" title="{{ $next.Title }}">
-          <span class="post-series-dir">下一篇</span>
-          <span class="post-series-ord">{{ add $seriesPos 1 }}</span>
-          <span class="post-series-title">{{ $nextLabel }}</span>
-        </a>
-      {{- end -}}
-    </div>
-  </nav>
-  {{- end -}}{{- if and $longForm site.Params.actions.donate (ne .Params.comments false) }}
+  {{- if and $longForm site.Params.actions.donate (ne .Params.comments false) }}
 <div class="post-actions">
   {{- with site.Params.actions.donate }}
   <a class="post-action-btn" href="{{ . }}" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>
   {{- end }}
 </div>
-{{- end }}{{- if and (not $hasSeriesBand) $related }}
+{{- end }}{{- if $related }}
   <nav class="post-related" aria-label="相关文章">
     <p class="post-related-head">相关文章</p>
     <ul class="post-related-list">
@@ -124,7 +85,7 @@
       {{- end }}
     </ul>
   </nav>
-  {{- end }}{{- if and (not $hasSeriesBand) (not $related) -}}
+  {{- end }}{{- if not $related -}}
   {{- if or $olderPage $newerPage -}}
   <nav class="post-nav" aria-label="上一篇 / 下一篇">
     {{- with $olderPage }}

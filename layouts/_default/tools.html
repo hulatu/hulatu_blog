@@ -1,7 +1,7 @@
 {{ define "main" }}
 <content>
   <h1>{{ partial "orphan-safe.html" .Title }}</h1>
-  {{ .Content }}
+  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
   {{- $tools := hugo.Data.tools }}
   {{- if $tools }}
   <div class="tool-list">

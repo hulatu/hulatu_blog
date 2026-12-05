@@ -53,7 +53,8 @@ def head_text(rel_path: str) -> str | None:
 
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
-# 分类 / 标签 / 系列 / 精选 / 评论设置只影响导航与推荐，不改正文，不刷新「更新于」。
+# 分类 / 精选 / 评论设置只影响导航与推荐，不改正文，不刷新「更新于」。
+# series / tags 是历史字段，保留忽略，避免一次性删除大批字段时刷新 lastmod。
 IGNORED_FIELDS = ("lastmod", "series", "featured", "comments", "categories", "tags")
 
 BULK_LIMIT = 10
@@ -172,7 +173,7 @@ def main() -> int:
     if ignorable:
         print(
             f"    跳过 {len(ignorable)} 篇非实质改动"
-            "（行尾空白 / 分类 / 标签 / series 等元数据，内容没变，lastmod 不动）"
+            "（行尾空白 / 分类 等元数据，内容没变，lastmod 不动）"
         )
         if args.files or args.force or args.dry_run:
             for rel_path in ignorable:

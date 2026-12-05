@@ -1,7 +1,6 @@
 ---
 title: "如何更好的使用 AI 工具"
 categories: ["工具"]
-tags: ["AI", "效率"]
 date: 2026-01-26T09:59:07+08:00
 lastmod: 2026-01-26T09:59:07+08:00
 slug: how-to-better-use-ai-tools

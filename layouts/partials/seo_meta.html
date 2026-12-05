@@ -1,0 +1,74 @@
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary }}{{ else }}{{ with .Site.Params.Description }}{{ . }}{{ end }}{{ end }}{{ end }}">
+
+<link rel="canonical" href="{{ .Permalink }}">
+
+{{ template "_partials/opengraph.html" . }}
+
+{{ template "_partials/twitter_cards.html" . }}{{- $ogW := .Site.Params.ogImageWidth -}}
+{{- $ogH := .Site.Params.ogImageHeight -}}
+{{- if and $ogW $ogH -}}
+<meta property="og:image:width" content="{{ $ogW }}">
+<meta property="og:image:height" content="{{ $ogH }}">
+{{- end -}}{{- $img := partial "og-image.html" . -}}
+{{- if .IsHome -}}
+  {{- $ld := dict "@context" "https://schema.org" "@type" "WebSite"
+      "name" .Site.Title "url" .Site.BaseURL "inLanguage" .Site.Language.Locale
+      "publisher" (dict "@type" "Organization" "name" .Site.Title) -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else if eq .RelPermalink "/about/" -}}
+  {{- $personID := printf "%s#person" .Site.BaseURL -}}
+  {{- $profileID := printf "%s#profilepage" .Permalink -}}
+  {{- $person := dict "@type" "Person"
+      "@id" $personID
+      "name" .Site.Params.author.name
+      "url" (absURL "about/")
+      "jobTitle" .Site.Params.author.jobTitle
+      "description" .Site.Params.author.description
+      "image" .Site.Params.author.image
+      "sameAs" .Site.Params.author.sameAs
+      "email" (printf "mailto:%s" .Site.Params.author.email) -}}
+  {{- $profile := dict "@type" "ProfilePage"
+      "@id" $profileID
+      "url" .Permalink
+      "name" .Title
+      "mainEntity" (dict "@id" $personID) -}}
+  {{- $ld := dict "@context" "https://schema.org" "@graph" (slice $profile $person) -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
+  {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
+  {{- $keywords := "" -}}
+  {{- $ld := dict "@context" "https://schema.org" "@type" "BlogPosting"
+      "headline" .Title
+      "url" .Permalink
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+      "wordCount" .WordCount
+      "inLanguage" .Site.Language.Locale
+      "author" (dict "@type" "Person" "@id" (printf "%s#person" .Site.BaseURL) "name" .Site.Params.author.name "url" (absURL "about/"))
+      "publisher" (dict "@type" "Organization" "name" .Site.Title)
+      "image" (slice $img) -}}
+  {{- with .Date -}}
+    {{- $ld = merge $ld (dict "datePublished" (.Format "2006-01-02T15:04:05-07:00")) -}}
+  {{- end -}}
+  {{- with .Lastmod -}}
+    {{- $ld = merge $ld (dict "dateModified" (.Format "2006-01-02T15:04:05-07:00")) -}}
+  {{- end -}}
+  {{- with $section -}}
+    {{- $ld = merge $ld (dict "articleSection" .) -}}
+  {{- end -}}
+  {{- with $keywords -}}
+    {{- $ld = merge $ld (dict "keywords" .) -}}
+  {{- end -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- else -}}
+  {{- $ld := dict "@context" "https://schema.org" "@type" "WebPage"
+      "name" .Title "url" .Permalink -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- end -}}
+{{- else if eq .Kind "404" -}}{{- $ld := dict "@context" "https://schema.org" "@type" "WebPage"
+      "name" .Site.Title "url" .Permalink -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else -}}
+  {{- $ld := dict "@context" "https://schema.org" "@type" "CollectionPage"
+      "name" (or .Title .Site.Title) "url" .Permalink -}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- end -}}

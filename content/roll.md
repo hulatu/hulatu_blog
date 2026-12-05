@@ -7,16 +7,16 @@ toc: false
 date: 2026-10-10T00:00:00+08:00
 draft: false
 ---
-这里是我常读、常逛的地方，还有几个我认识的朋友。随手记下来，方便自己也方便别人。
+这里是我常读、常逛的地方，我的几个朋友和一些博客组织。
 
-<p class="roll-group">朋友</p>
+## 朋友
 
 - [花墨](https://flowersink.com)：一个很有设计感、很温暖的网站。
 - [Mello](https://www.rua.ink/)：在这里写写画画。
 - [Cytrogen](https://blog.cytrogen.icu/)：一个在美国上学的中国女孩，网站的首页同样很有个性，很有想象力的城堡。
 - [梁某银的博客](https://liangmouyin.com/)：日更的小梁，网站很清爽、简约，我很喜欢。
 
-<p class="roll-group">组织</p>
+## 组织
 
 - [有个站](https://www.ygz.ink/)：每一本书都是一座思想的花园。
 - [笔墨迹](https://bimoji.cn/)：链接博客，也保留博客本来的样子。
@@ -29,7 +29,7 @@ draft: false
 - [Blogfinder](https://bf.zzxworld.com/)：每个博客都是一座宝藏。
 - [中文博客琅琊榜](https://github.com/qianguyihao/blog-list/tree/main)：中文博客琅琊榜，只收录优质的中文独立博客，全网最精品。
 
-<p class="roll-group">交友原则</p>
+## 交友原则
 
 友链不是交换广告位，也不是人脉圈，它更像我们可以互相串门的赛博邻居。
 
@@ -39,7 +39,7 @@ draft: false
 
 如果想交换友链，请 {{< mail-link text="写信给我" subject="友链申请" >}}，附上站名、地址和简单介绍就好，谢谢！
 
-<p class="roll-group">我的友链信息</p>
+## 我的友链信息
 
 - 网站名称：胡拉图说
 - 网站地址：`https://hulatu.com`

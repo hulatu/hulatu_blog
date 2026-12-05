@@ -71,11 +71,11 @@ archetypes/             新文章 / 周刊模板
 | 路径 | 模板 | 说明 |
 |---|---|---|
 | `/` | `layouts/index.html` | 自述 + 菜单 + 订阅；不渲染页头页脚 |
-| `/archive/` | `_default/archive.html` | 文章列表：分类分组导航 + 系列入口 |
+| `/archive/` | `_default/archive.html` | 归档：分类分组导航（主入口） |
+| `/posts/` | `_default/archive.html` | 归档：同一套布局的 noindex 副本 |
 | `/weekly/` | `_default/list.html` | 周刊列表 |
 | `/featured/` | `_default/featured.html` | `featured: true` 的文章 |
 | `/posts/...` | `_default/single.html` | 文章 / 周刊单页 |
-| `/series/` | `_default/series.html` | 系列总览 |
 | `/categories/` | `_default/categories.html` | 分类总览 |
 | `/tools/` | `_default/tools.html` | 工具页 |
 | `/run/` | `_default/run.html` | Garmin 数据 |
@@ -85,7 +85,7 @@ archetypes/             新文章 / 周刊模板
 ## 写作
 
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
-- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`；`tags` 仅喂相关文章算法，可省。
+- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`。
 - 精选加 `featured: true`；关于页用 `toc: false`。
 - 周刊 `brief` 固定 `observe` / `idea` / `read` / `use`。
 - `lastmod` 由脚本维护，不手改。

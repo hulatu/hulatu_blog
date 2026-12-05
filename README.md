@@ -54,17 +54,18 @@ archetypes/         新文章 / 周刊模板
 ## 页面
 
 - `/` 首页：一段自述、菜单链接、右侧订阅按钮；不显示页头页脚。
-- `/archive/` 归档：文章列表、分类/系列入口、标签索引。
+- `/archive/` 归档：分类分组与筛选（主入口）。
+- `/posts/` 归档：同一套布局的 noindex 副本，不进索引。
 - `/weekly/` 发条周刊：周刊列表与 RSS。
 - `/featured/` 精选：frontmatter 写 `featured: true` 的文章，按日期倒序。
-- `/series/` 系列总览；`/categories/` 分类总览。
+- `/categories/` 分类总览。
 - `/tools/` 自用工具；`/run/` Garmin 跑步数据。
 - `/about/` 关于；`/map/` 站点地图；`/roll/` 邻居。
 - `/feed/`、`/feed/weekly/` RSS 浏览器视图。
 
 ## 写作
 
-- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`、`tags`。
+- frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`。
 - 精选加 `featured: true`；关于页使用 `toc: false`。
 - 周刊 `brief` 固定 `observe` / `idea` / `read` / `use`。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不要手改。
