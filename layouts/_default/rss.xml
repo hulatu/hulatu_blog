@@ -69,7 +69,19 @@
       <guid>{{ .Permalink }}</guid>
       {{- range .Params.categories }}
       <category>{{ . }}</category>
-      {{- end }}<description>{{ .Summary | plainify | htmlUnescape }}</description>{{- $html := .Content | replaceRE `(?s)<div popover[^>]*class="image-zoom-overlay"[^>]*>.*?</div>` "" | replaceRE `<button type="button" class="image-zoom-label"[^>]*>(<img [^>]*>)</button>` "$1" -}}
+      {{- end }}{{- $desc := .Description -}}{{- if not $desc }}{{ $desc = .Summary | plainify | htmlUnescape }}{{ end -}}
+      <description>{{ $desc }}</description>{{- $html := .Content -}}
+      {{- $html = replaceRE `(?s)<div popover[^>]*class="image-zoom-overlay"[^>]*>.*?</div>` "" $html -}}
+      {{- $html = replaceRE `<button type="button" class="image-zoom-label"[^>]*>(<img [^>]*>)</button>` "$1" $html -}}
+      {{- $html = replaceRE `<a class="heading-anchor"[^>]*>#</a>` "" $html -}}
+      {{- $html = replaceRE `(?s)<span class="hello-card">.*?</button>\s*</span>` "" $html -}}
+      {{- $html = replaceRE `<figure class="image-caption image-zoom-container" style="[^"]*"` `<figure class="image-caption"` $html -}}
+      {{- range slice "srcset" "sizes" "loading" "decoding" "fetchpriority" -}}
+        {{- $html = replaceRE (printf `(<img[^>]*?)\s+%s="[^"]*"([^>]*>)` .) "$1$2" $html -}}
+      {{- end -}}
+      {{- if and (in (slice "posts" "weekly") .Type) site.Params.actions.donate (ne .Params.comments false) -}}
+        {{- $html = printf `%s<div class="post-actions"><a class="post-action-btn" href="%s" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a></div>` $html (site.Params.actions.donate | absURL) -}}
+      {{- end -}}
       <content:encoded>{{ $html | transform.XMLEscape | safeHTML }}</content:encoded>
     </item>
     {{- end }}

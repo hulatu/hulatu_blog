@@ -8,10 +8,11 @@
       "name" $page.Title
       "url" $page.RelPermalink
       "count" (len $pages)
-      "desc" $page.Description) -}}
+      "desc" $page.Description
+      "weight" ($page.Weight | default 9999)) -}}
   {{- $total = add $total (len $pages) -}}
 {{- end -}}
-{{- $items = sort $items "count" "desc" -}}
+{{- $items = sort $items "weight" "asc" -}}
 <content>
   <h1>{{ .Title }}</h1>
   {{ .Content }}

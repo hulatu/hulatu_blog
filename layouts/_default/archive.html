@@ -11,10 +11,12 @@
   {{- range $name, $tax := site.Taxonomies.categories -}}
     {{- $cp := sort (where $tax "Type" "posts") "Date" "desc" -}}
     {{- if gt (len $cp) 0 -}}
-      {{- $cats = $cats | append (dict "name" $name "pages" $cp "count" (len $cp)) -}}
+      {{- $weight := 9999 -}}
+      {{- with $tax.Page }}{{ $weight = .Weight }}{{ end -}}
+      {{- $cats = $cats | append (dict "name" $name "pages" $cp "count" (len $cp) "weight" $weight) -}}
     {{- end -}}
   {{- end -}}
-  {{- $cats = sort $cats "count" "desc" -}}
+  {{- $cats = sort $cats "weight" "asc" -}}
 
   {{- if $cats }}
   <nav class="archive-cats" aria-label="按分类筛选">
