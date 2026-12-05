@@ -149,6 +149,9 @@
         if (norm(p.title).indexOf(q) !== -1) {
           score = 5;
           reason = 'title';
+        } else if (norm(p.summary).indexOf(q) !== -1) {
+          score = 4;
+          reason = 'summary';
         } else if (catHit) {
           score = 3.5;
           reason = 'category';
@@ -157,9 +160,6 @@
           score = 3;
           reason = 'tag';
           hit = tagHit;
-        } else if (norm(p.summary).indexOf(q) !== -1) {
-          score = 1;
-          reason = 'summary';
         }
       }
       if (score) matched.push({ p: p, score: score, idx: idx, reason: reason, hit: hit });

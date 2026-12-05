@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://img.hulatu.com">
 <link rel="dns-prefetch" href="https://img.hulatu.com">
   {{- end -}}
-{{- end }}<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+{{- end }}<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
 <meta name="search-index-version" content="{{ now.Unix }}"><link rel="ard" href="/.well-known/ard.json">{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- $printCss := resources.Get "css/print.css" | minify | fingerprint -}}

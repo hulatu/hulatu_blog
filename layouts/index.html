@@ -2,6 +2,7 @@
 {{ define "main" }}
 <h1 class="sr-only">{{ .Site.Title }}</h1>
 <section class="home-hero">
+  <p class="home-mark" aria-hidden="true">胡拉图说</p>
   <div class="home-intro">{{ .Content }}</div>
   <div class="home-row">
     <nav class="home-links" aria-label="站点导航">
@@ -23,22 +24,26 @@
     if (!nav || nav.type === 'reload' || nav.type === 'back_forward' || internal) return;
 
     var intro = document.querySelector('.home-intro');
+    var mark = document.querySelector('.home-mark');
     var links = document.querySelector('.home-links');
     var button = document.querySelector('.home-row .btn-subscribe');
     if (!intro) return;
 
     var ease = 'cubic-bezier(.22, .65, .28, 1)';
-    intro.animate([
-      { opacity: 0, transform: 'translateY(10px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 520, easing: ease, fill: 'both' });
+    [mark, intro].forEach(function (el, i) {
+      if (!el) return;
+      el.animate([
+        { opacity: 0, transform: 'translateY(10px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 520, delay: i * 80, easing: ease, fill: 'both' });
+    });
 
     [links, button].forEach(function (el, i) {
       if (!el) return;
       el.animate([
         { opacity: 0, transform: 'translateY(8px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 360, delay: 220 + i * 60, easing: ease, fill: 'both' });
+      ], { duration: 360, delay: 280 + i * 60, easing: ease, fill: 'both' });
     });
   })();
 </script>
