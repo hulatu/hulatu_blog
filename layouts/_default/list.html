@@ -5,7 +5,7 @@
   {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
   {{ else }}
   <h1>{{ .Title }}</h1>
-  <div class="term-head">
+  <div class="term-head page-bar">
     <a href="{{ "archive/" | relURL }}">全部文章</a>
     {{- if .Site.Params.showPostCount }}<p class="list-count">共 {{ len .Pages }} 篇。</p>{{ end }}
   </div>
@@ -14,7 +14,7 @@
 
   {{- $isWeekly := and (eq .Kind "section") (eq .Section "weekly") -}}
   {{- if $isWeekly }}
-  <div class="weekly-head">
+  <div class="weekly-head page-bar">
     {{- with site.Params.weeklySlogan }}
     <p class="weekly-slogan">
       <span class="weekly-slogan-mark" aria-hidden="true">{{ partial "weekly-mark.html" . }}</span>
@@ -22,7 +22,7 @@
     </p>
     {{- end }}
     {{- if .Site.Params.showPostCount }}
-    <p class="list-count">共 {{ len .Pages }} 期，<a href="{{ "weekly/index.xml" | relURL }}">订阅 RSS</a></p>
+    <p class="list-count">共 {{ len .Pages }} 期，<a href="{{ "weekly/index.xml" | relURL }}">订阅发条周刊</a></p>
     {{- end }}
   </div>
   {{- else if and .Site.Params.showPostCount (not .Data.Singular) }}

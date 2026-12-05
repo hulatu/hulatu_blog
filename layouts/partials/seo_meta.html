@@ -2,9 +2,9 @@
 
 <link rel="canonical" href="{{ .Permalink }}">
 
-{{ template "_partials/opengraph.html" . }}
+{{ partial "opengraph.html" . }}
 
-{{ template "_partials/twitter_cards.html" . }}{{- $ogW := .Site.Params.ogImageWidth -}}
+{{ partial "twitter_cards.html" . }}{{- $ogW := .Site.Params.ogImageWidth -}}
 {{- $ogH := .Site.Params.ogImageHeight -}}
 {{- if and $ogW $ogH -}}
 <meta property="og:image:width" content="{{ $ogW }}">

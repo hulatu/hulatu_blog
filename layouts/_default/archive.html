@@ -15,7 +15,7 @@
   {{- $cats = sort $cats "weight" "asc" -}}
 
   {{- if $cats }}
-  <div class="archive-head">
+  <div class="archive-head page-bar">
     <nav class="archive-cats" aria-label="按分类筛选">
       <a href="#all" aria-pressed="true">全部</a>
       {{- range $i, $c := $cats }}
