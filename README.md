@@ -34,6 +34,7 @@ hugo --minify --cleanDestinationDir
 | 干净构建 + 链接检查 | `bash ./deploy.sh` |
 | 站内链接/锚点检查 | `bash scripts/check-links.sh` |
 | HTML 结构检查 | `bash scripts/check-html.sh public` |
+| front matter 约定检查 | `python3 scripts/check-content.py` |
 
 `publish.sh` 会依次同步拼音锚点、lastmod、图片尺寸、图片主色和分享卡，然后提交并推送；Cloudflare Pages 自动构建。
 
@@ -55,7 +56,7 @@ archetypes/         新文章 / 周刊模板
 
 - `/` 首页：一段自述、菜单链接、右侧订阅按钮；不显示页头页脚。
 - `/archive/` 归档：分类分组与筛选（主入口）。
-- `/posts/` 归档：同一套布局的 noindex 副本，不进索引。
+- `/posts/` 归档旧入口：不渲染，301 到 `/archive/`。
 - `/weekly/` 发条周刊：周刊列表与 RSS。
 - `/featured/` 精选：frontmatter 写 `featured: true` 的文章，按日期倒序。
 - `/categories/` 分类总览。

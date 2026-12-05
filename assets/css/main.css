@@ -1186,12 +1186,17 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   .home-row .btn-subscribe { margin-left: auto; }
 }
 
+.weekly-head {
+  align-items: center;
+}
 .weekly-head .weekly-slogan {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
 }
 .weekly-head .list-count {
+  display: flex;
+  align-items: center;
   flex: 0 0 auto;
   margin: 0;
   color: var(--c-text);
@@ -1200,6 +1205,17 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   line-height: 1.75;
   letter-spacing: 0;
   white-space: nowrap;
+}
+.weekly-head .list-count .btn-subscribe {
+  margin-left: var(--space-2);
+  vertical-align: baseline;
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@media (max-width: 480px) {
+  .weekly-head .list-count .btn-subscribe { font-size: var(--text-md); }
 }
 @media (max-width: 720px) {
   .weekly-head { display: block; }
@@ -1878,25 +1894,25 @@ button, summary, .back-top, .heading-anchor, .hl-cmd-item { touch-action: manipu
 .donate-qr figcaption { font-size: var(--text-sm); color: var(--c-muted); }
 
 .roll-page content > p:first-of-type { font-size: 1.02em; }
-.roll-page content > ul:nth-of-type(1),
-.roll-page content > ul:nth-of-type(2) { list-style: none; padding: 0; margin: 0; }
-.roll-page content > ul:nth-of-type(1) li,
-.roll-page content > ul:nth-of-type(2) li { padding: var(--space-2) 0; margin: 0; line-height: 1.75; }
-.roll-page content > ul:nth-of-type(1) li > a,
-.roll-page content > ul:nth-of-type(2) li > a { font-weight: 600;  }
-.roll-page content > ul:nth-of-type(3) { list-style: none; padding: 0; margin: var(--space-4) 0 0; }
-.roll-page content > ul:nth-of-type(3) li { position: relative; margin: 0 0 var(--space-4); padding-left: 1.3em; line-height: 1.65; }
-.roll-page content > ul:nth-of-type(3) li::before {
+.roll-page .roll-list ul { list-style: none; padding: 0; margin: 0; }
+.roll-page .roll-list li { margin: 0; }
+.roll-page .roll-list--friends li,
+.roll-page .roll-list--orgs li { padding: var(--space-2) 0; line-height: 1.75; }
+.roll-page .roll-list--friends li > a,
+.roll-page .roll-list--orgs li > a { font-weight: 600; }
+.roll-page .roll-list--rules ul { margin: var(--space-4) 0 0; }
+.roll-page .roll-list--rules li { position: relative; margin: 0 0 var(--space-4); padding-left: 1.3em; line-height: 1.65; }
+.roll-page .roll-list--rules li::before {
   content: ""; position: absolute; left: 0.15em; top: 0.69em;
   width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent);
 }
-.roll-page content > ul:nth-of-type(3) li strong { color: var(--c-text); font-weight: 600; }
-.roll-page content > ul:nth-of-type(4) {
-  list-style: none; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-4);
-  border: 0; border-radius: 6px; background: var(--c-bg-tint); font-size: 0.9em;
+.roll-page .roll-list--rules li strong { color: var(--c-text); font-weight: 600; }
+.roll-page .roll-list--info ul {
+  margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-4);
+  border-radius: 6px; background: var(--c-bg-tint); font-size: 0.9em;
 }
-.roll-page content > ul:nth-of-type(4) li { padding: 7px 0; line-height: 1.6; }
-.roll-page content > ul:nth-of-type(4) code { font-size: 0.92em; }
+.roll-page .roll-list--info li { padding: 7px 0; line-height: 1.6; }
+.roll-page .roll-list--info code { font-size: 0.92em; }
 
 ul.feed-view { list-style: none; padding: 0; margin: 0; }
 ul.feed-view > li { padding: var(--space-4) 0; border-bottom: 1px solid var(--c-border); }

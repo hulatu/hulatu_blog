@@ -47,66 +47,7 @@
 {{- end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}{{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}{{- $content = partial "inline-links.html" (dict "c" $content "p" .) -}}{{- $bodyClass := or $longForm .Params.longForm -}}
-<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{- $allPosts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
-  {{- $olderPage := false -}}
-  {{- $newerPage := false -}}
-  {{- range $i, $p := $allPosts -}}
-    {{- if eq $p.RelPermalink $.RelPermalink -}}
-      {{- if lt (add $i 1) (len $allPosts) -}}{{- $olderPage = index $allPosts (add $i 1) -}}{{- end -}}
-      {{- if gt $i 0 -}}{{- $newerPage = index $allPosts (sub $i 1) -}}{{- end -}}
-    {{- end -}}
-  {{- end -}}{{- $exclude := slice $.RelPermalink -}}
-  {{- with $olderPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-  {{- with $newerPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-  {{- $relPool := where site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
-  {{- $related := slice -}}
-  {{- range first 12 ($relPool.Related .) -}}
-    {{- if not (in $exclude .RelPermalink) -}}
-      {{- $related = $related | append . -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $related = first 4 $related -}}
-
-  {{- if and $longForm site.Params.actions.donate (ne .Params.comments false) }}
-<div class="post-actions">
-  {{- with site.Params.actions.donate }}
-  <a class="post-action-btn" href="{{ . }}" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>
-  {{- end }}
-</div>
-{{- end }}{{- if $related }}
-  <nav class="post-related" aria-label="相关文章">
-    <p class="post-related-head">相关文章</p>
-    <ul class="post-related-list">
-      {{- range $related }}
-      <li class="post-related-item">
-        <a class="post-related-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
-        <span class="post-related-date">{{ .Date.Format site.Params.dateFormat }}</span>
-      </li>
-      {{- end }}
-    </ul>
-  </nav>
-  {{- end }}{{- if not $related -}}
-  {{- if or $olderPage $newerPage -}}
-  <nav class="post-nav" aria-label="上一篇 / 下一篇">
-    {{- with $olderPage }}
-    <a class="post-nav-item post-nav-prev" href="{{ .RelPermalink }}">
-      <span class="post-nav-dir">上一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
-    </a>
-    {{- else }}
-    <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
-    {{- end }}
-    {{- with $newerPage }}
-    <a class="post-nav-item post-nav-next" href="{{ .RelPermalink }}">
-      <span class="post-nav-dir">下一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
-    </a>
-    {{- else }}
-    <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
-    {{- end }}
-  </nav>
-  {{- end -}}
-  {{- end -}}{{- end }}{{- if and site.Params.giscus.repo $longForm (ne .Params.comments false) }}
+<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{ partial "post-footer.html" . }}{{- end }}{{- if and site.Params.giscus.repo $longForm (ne .Params.comments false) }}
 <section class="giscus-wrap" id="comments">
   {{ partial "giscus.html" (dict "title" "评论") }}
 </section>
