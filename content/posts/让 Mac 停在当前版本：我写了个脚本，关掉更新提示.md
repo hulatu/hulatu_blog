@@ -6,7 +6,6 @@ slug: pin-macos
 summary: 让 mac 发现不了更新，我做了一个脚本。
 description: "一个不到 300 行的开源脚本，从多方面屏蔽 macOS 的更新检测。"
 categories: ["工具"]
-tags: ["Mac", "脚本", "开源", "效率", "更新"]
 comments: true
 draft: false
 ---

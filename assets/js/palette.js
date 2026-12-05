@@ -170,9 +170,6 @@
       if (m.reason === 'category') {
         metaHtml = '分类 · ' + markHit(m.hit, q);
         fullMeta = '分类 · ' + m.hit;
-      } else if (m.reason === 'tag') {
-        metaHtml = '标签 · #' + markHit(m.hit, q);
-        fullMeta = '标签 · #' + m.hit;
       } else if (m.reason === 'summary') {
         metaHtml = '摘要';
         fullMeta = '摘要';
@@ -240,7 +237,7 @@
       el.setAttribute('aria-selected', 'false');
       el.tabIndex = -1;
       if (item.fullMeta) el.title = item.label + ' — ' + item.fullMeta;
-      el.innerHTML = '<span>' + (item.labelHtml || esc(item.label)) + '</span><span class="hl-tag-pill">' + (item.metaHtml || esc(item.meta)) + '</span>';
+      el.innerHTML = '<span>' + (item.labelHtml || esc(item.label)) + '</span><span>' + (item.metaHtml || esc(item.meta)) + '</span>';
       el.addEventListener('click', function (e) {
         if (item.url) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

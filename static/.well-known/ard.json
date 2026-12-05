@@ -29,7 +29,7 @@
       "displayName": "胡拉图说 · 全站搜索索引",
       "type": "application/json",
       "url": "https://hulatu.com/index.json",
-      "description": "全站文章的结构化 JSON 索引，包含标题、摘要、分类、标签与链接，适合 AI 代理与搜索引擎批量检索博客内容。",
+      "description": "全站文章的结构化 JSON 索引，包含标题、摘要、分类与链接，适合 AI 代理与搜索引擎批量检索博客内容。",
       "representativeQueries": [
         "胡拉图说 全站文章索引",
         "hulatu.com search index json",

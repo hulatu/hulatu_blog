@@ -2,10 +2,6 @@
 {{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
 <content>
   <h1>{{ .Title }}</h1>
-  <div class="archive-head">
-    <p class="archive-note">周刊文章不在本页展示，前往 <a href="{{ "weekly/" | relURL }}">周刊页面</a> 浏览。</p>
-    {{ if .Site.Params.showPostCount }}<p class="list-count">共 {{ len $posts }} 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
-  </div>
 
   {{- $cats := slice -}}
   {{- range $name, $tax := site.Taxonomies.categories -}}
@@ -19,12 +15,15 @@
   {{- $cats = sort $cats "weight" "asc" -}}
 
   {{- if $cats }}
-  <nav class="archive-cats" aria-label="按分类筛选">
-    <a href="#all" aria-pressed="true">全部</a>
-    {{- range $i, $c := $cats }}
-    <a href="#cat-{{ $i }}" aria-pressed="false">{{ $c.name }}</a>
-    {{- end }}
-  </nav>
+  <div class="archive-head">
+    <nav class="archive-cats" aria-label="按分类筛选">
+      <a href="#all" aria-pressed="true">全部</a>
+      {{- range $i, $c := $cats }}
+      <a href="#cat-{{ $i }}" aria-pressed="false">{{ $c.name }}</a>
+      {{- end }}
+    </nav>
+    {{ if .Site.Params.showPostCount }}<p class="list-count">共 {{ len $posts }} 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
+  </div>
 
   {{- range $i, $c := $cats }}
   <section class="archive-group" id="cat-{{ $i }}">
@@ -43,24 +42,6 @@
   {{- end }}
   {{- end }}
 
-  {{- $all := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
-  {{- $seriesNames := slice -}}
-  {{- $seriesTotal := 0 -}}
-  {{- range $all -}}
-    {{- with .Params.series -}}
-      {{- $seriesNames = $seriesNames | append . -}}
-      {{- $seriesTotal = add $seriesTotal 1 -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $seriesNames = $seriesNames | uniq | sort -}}
-  {{- if $seriesNames }}
-  <p class="archive-browse">
-    <a class="series-entry" href="{{ "series/" | relURL }}">
-      <span class="series-entry-label">系列</span>
-      <span class="series-entry-meta">{{ len $seriesNames }} 组 · {{ $seriesTotal }} 篇</span>
-    </a>
-  </p>
-  {{ end }}
 </content>
 
 {{- $archJS := resources.Get "js/archive-filter.js" | minify | fingerprint -}}

@@ -80,7 +80,7 @@ cat <<EOF
 
 接下来：
   1. 写正文
-  2. 填 front matter 里的 slug / summary / description / categories / tags
+  2. 填 front matter 里的 slug / summary / description / categories
   3. 把 draft 从 true 改成 false
   4. 终端跑 up —— 会自动补标题锚点、刷新 lastmod、生成分享卡、抓图片尺寸，再推送
 

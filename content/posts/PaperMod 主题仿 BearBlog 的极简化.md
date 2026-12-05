@@ -1,7 +1,6 @@
 ---
 title: PaperMod 主题仿 BearBlog 的极简化
 categories: ["工具"]
-tags: ["博客", "Hugo"]
 date: 2026-01-24T11:23:53+08:00
 lastmod: 2026-11-23T16:21:52+08:00
 slug: blog-beautification-papermodbearblog

@@ -19,7 +19,7 @@ content.long-form blockquote::before { content: none; }
 
 div.toc, .toc-mobile { display: none; }
 
-.post-nav, .post-series { display: none; }
+.post-nav { display: none; }
 
 .reading-progress { display: none; }
 
@@ -47,7 +47,7 @@ html.chart-anim .heatmap { clip-path: none; }
 @page { margin: 16mm 14mm; }
 
 header, footer, .skip-link, div.toc, .back-top,
-.giscus-wrap, .post-nav, .post-series, .heading-anchor { display: none; }
+.giscus-wrap, .post-nav, .heading-anchor { display: none; }
 
 body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
 content { line-height: 1.5; }

@@ -15,7 +15,7 @@
 {{- $items = sort $items "weight" "asc" -}}
 <content>
   <h1>{{ .Title }}</h1>
-  {{ .Content }}
+  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
   <p class="category-summary">{{ len $items }} 个分类 · 共 {{ $total }} 篇</p>
   <div class="category-index">
     {{- range $items }}

@@ -1,7 +1,6 @@
 ---
 title: 用 HuggingFace + MongoDb 搭建 Twikoo 评论系统
 categories: ["工具"]
-tags: ["Hugo", "Twikoo", "评论", "博客"]
 date: 2026-01-26T10:19:41+08:00
 lastmod: 2026-11-23T16:21:52+08:00
 slug: "set-up-twikoo-comment-system"
