@@ -416,36 +416,6 @@ footer {
 .footer-meta { margin: 0; }
 .footer-meta a { color: inherit; }
 
-.nav-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--c-accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 10000;
-  transition: opacity 0.12s ease;
-}
-.nav-progress.is-on {
-  opacity: 1;
-  animation: nav-progress-grow 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-@keyframes nav-progress-grow {
-  0%   { transform: scaleX(0); }
-  40%  { transform: scaleX(0.5); }
-  100% { transform: scaleX(0.9); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-progress.is-on {
-    animation: none;
-    transform: scaleX(0.6);
-  }
-}
-
 main { overflow-x: clip; }
 
 content {
