@@ -160,4 +160,4 @@ disableKinds = ["taxonomy"]
 
 [module]
   [module.hugoVersion]
-    min = "0.170.0"
+    min = "0.171.0"
