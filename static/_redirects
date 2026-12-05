@@ -22,7 +22,9 @@
 /colophon/ /map/ 301
 
 /tags/ /archive/ 301
+/tags/* /archive/ 301
 /series/ /categories/ 301
+/series/* /categories/ 301
 /posts/ /archive/ 301
 
 /categories/%E5%AD%A6%E4%B9%A0%E7%A7%91%E7%A0%94/ /categories/%E7%A7%91%E7%A0%94/ 301

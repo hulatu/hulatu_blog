@@ -1,58 +1,12 @@
 {{- $pages := .pages -}}
 {{- $empty := .empty | default "这里还没有内容。" -}}
-{{- $desc := .desc -}}
-{{- $collapsible := .collapsible -}}
 {{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
 
-{{- if $collapsible -}}
-  {{- $years := slice -}}
-  {{- $currentYear := "" -}}
-  {{- $bucket := slice -}}
-  {{- range $pages -}}
-    {{- $y := printf "%d" .Date.Year -}}
-    {{- if ne $y $currentYear -}}
-      {{- if $currentYear -}}
-        {{- $years = $years | append (dict "year" $currentYear "pages" $bucket) -}}
-      {{- end -}}
-      {{- $currentYear = $y -}}
-      {{- $bucket = slice -}}
-    {{- end -}}
-    {{- $bucket = $bucket | append . -}}
-  {{- end -}}
-  {{- if $currentYear -}}
-    {{- $years = $years | append (dict "year" $currentYear "pages" $bucket) -}}
-  {{- end -}}
-  {{- $firstYear := "" -}}
-  {{- if $years }}{{ $firstYear = (index $years 0).year }}{{ end -}}
-<ul class="archive-years">
-  {{- range $years }}
-  <li class="year-group">
-    <details class="archive-year"{{ if eq .year $firstYear }} open{{ end }}>
-      <summary>
-        <span class="archive-year-name">{{ .year }}</span>
-        <span class="year-count">{{ len .pages }} 篇</span>
-      </summary>
-      <ul class="post-list">
-        {{- range .pages }}
-        <li class="post-item">
-          <div class="post-item-main">
-            <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
-          </div>
-          <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
-        </li>
-        {{- end }}
-      </ul>
-    </details>
-  </li>
-  {{- end }}
-</ul>
-{{- else -}}
 <ul class="post-list">
   {{- range $pages }}
   <li class="post-item">
     <div class="post-item-main">
       <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
-      {{- if $desc }}{{ with .Description }}<p class="post-item-desc">{{ . }}</p>{{ end }}{{ end }}
     </div>
     <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
   </li>
@@ -60,4 +14,3 @@
   <li class="post-item post-item-empty">{{ $empty }}</li>
   {{- end }}
 </ul>
-{{- end -}}

@@ -36,7 +36,6 @@
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
   {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
-  {{- $keywords := "" -}}
   {{- $ld := dict "@context" "https://schema.org" "@type" "BlogPosting"
       "headline" .Title
       "url" .Permalink
@@ -54,9 +53,6 @@
   {{- end -}}
   {{- with $section -}}
     {{- $ld = merge $ld (dict "articleSection" .) -}}
-  {{- end -}}
-  {{- with $keywords -}}
-    {{- $ld = merge $ld (dict "keywords" .) -}}
   {{- end -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
   {{- else -}}

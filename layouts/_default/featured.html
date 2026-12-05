@@ -3,6 +3,6 @@
   <h1>{{ .Title }}</h1>
   {{- with .Description }}<div class="list-intro"><p>{{ . }}</p></div>{{ else }}{{ with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}{{ end }}
   {{- $pages := where site.RegularPages "Params.featured" true -}}
-  {{ partial "post-list.html" (dict "pages" $pages.ByDate.Reverse "empty" "还没有精选文章。" "desc" false) }}
+  {{ partial "post-list.html" (dict "pages" $pages.ByDate.Reverse "empty" "还没有精选文章。") }}
 </content>
 {{ end }}
