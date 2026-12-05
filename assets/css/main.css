@@ -1,6 +1,6 @@
 :root {
 
-  --c-bg:      #ffffff;
+  --c-bg:      #fcfbf9;
   --c-text:    #171512;
   --c-muted:   #6b675f;
   --c-border:  #e6e1d6;
@@ -53,10 +53,8 @@
   --ease-in:  cubic-bezier(0.32, 0, 0.67, 0);
 
   --bg:              var(--c-bg);
-  --green:           #15803d;
   --shadow:          0 4px 16px -4px rgba(0,0,0,0.08);
 
-  --hl-mute:         var(--c-muted);
   --hl-shadow:       var(--shadow);
 
   color-scheme: light dark;
@@ -221,13 +219,11 @@ code {
 
 pre code {
   display: block;
-  padding: var(--space-4);
   white-space: pre-wrap;
   overflow-x: auto;
   font-size: inherit;
   background: none;
   border-radius: 0;
-  padding: 0;
 }
 pre.chroma {
   tab-size: 4;
@@ -375,7 +371,7 @@ header {
 }
 .hl-kbd {
   font-family: var(--font-secondary);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   padding: 1px 4px;
   border-radius: 2px;
   background: var(--c-bg-tint);
@@ -440,6 +436,9 @@ content h6 { font-size: var(--text-md); font-weight: 600; line-height: 1.4;  mar
 
 content h2 + p, content h3 + p, content h4 + p,
 content h5 + p, content h6 + p { margin-top: 0; }
+
+/* An H3 directly under an H2 is a child section: pull it closer. */
+content h2 + h3 { margin-top: var(--space-4); }
 
 content .para-heading {
   margin: var(--space-6) 0 var(--space-2);
@@ -551,6 +550,9 @@ content img { box-sizing: border-box; }
 content .image-caption img {
   border: 1px solid rgba(0,0,0,0.08);
   border-radius: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  content .image-caption img { border-color: rgba(255,255,255,0.14); }
 }
 
 content.long-form a:not(.heading-anchor):not(.footnote-ref):not(.footnote-backref) {
@@ -1058,6 +1060,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   line-height: 1.45;
   color: var(--c-text);
   text-decoration: none;
+  text-wrap: balance;
 }
 .post-item-title:hover {
   color: var(--c-accent);
@@ -1067,7 +1070,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .post-item-desc {
   margin: 2px 0 0;
   font-size: var(--text-md);
-  line-height: 1.55;
+  line-height: 1.62;
   color: var(--c-muted);
 }
 .post-item-date {
@@ -1300,15 +1303,24 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   flex-direction: column;
   justify-content: center;
   min-height: 100svh;
-  padding: 8vh 0;
+  /* Optical center: hero sits slightly above geometric center. */
+  padding: 5vh 0 11vh;
 }
 .home-hero { width: 100%; }
+.home-mark {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-nav);
+  font-size: var(--text-sm);
+  letter-spacing: 0.32em;
+  color: var(--c-muted);
+}
 .home-intro > p {
   margin: 0;
   font-size: var(--text-display);
-  line-height: 1.55;
+  line-height: 1.6;
   letter-spacing: -0.01em;
   color: var(--c-text);
+  text-wrap: pretty;
 }
 .home-intro a { color: var(--c-accent); }
 .home-row {
@@ -1334,11 +1346,16 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   color: var(--c-muted);
   text-decoration: none;
 }
-.home-links a:hover { color: var(--c-accent); }
+.home-links a:hover,
+.home-links a:focus-visible {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 @media (max-width: 600px) {
   .home main {
     min-height: auto;
-    padding: 14vh 0 6vh;
+    padding: 12vh 0 8vh;
   }
   .home-intro > p { font-size: var(--text-h2-sm); }
   .home-links { gap: var(--space-2) var(--space-4); }
@@ -1458,7 +1475,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   height: 1.1em;
   margin-left: 0.3em;
   border-radius: 50%;
-  color: var(--c-accent);
+  color: var(--c-muted);
   font-size: 1em;
   font-weight: 400;
   line-height: 1;
@@ -1466,7 +1483,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   opacity: 1;
   transition: color 0.15s ease, background 0.15s ease;
 }
-.heading-anchor:hover { background: var(--c-bg-tint); }
+.heading-anchor:hover { background: var(--c-bg-tint); color: var(--c-accent); }
 .heading-anchor::after {
   content: "";
   position: absolute;
@@ -1479,6 +1496,21 @@ span.nowrap { white-space: nowrap; }
 
 * { scrollbar-width: none; }
 ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Functional scroll areas keep a thin scrollbar as an affordance. */
+pre.chroma, .table-wrap, .post-taxonomy {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-border) transparent;
+}
+pre.chroma::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar,
+.post-taxonomy::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+pre.chroma::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb,
+.post-taxonomy::-webkit-scrollbar-thumb {
+  background: var(--c-border);
+  border-radius: 3px;
+}
 
 a:focus-visible,
 button:focus-visible,
