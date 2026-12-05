@@ -93,7 +93,7 @@
   }
 
   var POST = /^\/posts\/\d{4}\//;
-  var LISTPAGE = /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/|tags\/[^/]+\/)?$/;
+  var LISTPAGE = /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/)?$/;
   var LISTLINKS = '.post-list a';
 
   window.addEventListener('pageswap', function (e) {

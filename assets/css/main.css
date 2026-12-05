@@ -294,13 +294,24 @@ header {
 }
 .nav-links a,
 .nav-search,
-.btn-subscribe {
+.btn-subscribe,
+.home-links a {
   font-family: var(--font-nav);
-  font-size: var(--text-base);
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
+}
+
+/* Nav size steps follow tw93.fun: 15px base, 16px tablet, 17px desktop. */
+@media (min-width: 736px) {
+  .nav-links a, .nav-search, .btn-subscribe, .home-links a { font-size: 16px; }
+}
+
+@media (min-width: 1000px) {
+  .nav-links a, .nav-search, .btn-subscribe, .home-links a { font-size: 17px; }
 }
 .nav-links a,
 .nav-search {
@@ -428,8 +439,8 @@ main :is(pre, code, kbd, samp, math, .mermaid-box, input, textarea) {
 main h1, content h2, content h3 { text-wrap: balance; }
 content p, content li { text-wrap: pretty; }
 
-content h2 { font-size: var(--text-h2); font-weight: 600; line-height: 1.35; margin: var(--space-9) 0 var(--space-4); }
-content h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.4;  margin: var(--space-6) 0 var(--space-4); }
+content h2 { font-size: var(--text-h2); font-weight: 600; line-height: 1.4; margin: 1.4em 0 0.4em; }
+content h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.4;  margin: 1.3em 0 0.4em; }
 content h4 { font-size: var(--text-body); font-weight: 600; line-height: 1.4;  margin: var(--space-6) 0 var(--space-2); }
 content h5 { font-size: var(--text-copy); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
 content h6 { font-size: var(--text-md); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
@@ -522,8 +533,8 @@ main h1.post-title {
   content { font-size: var(--text-body-sm); }
   main h1  { font-size: var(--text-h1-sm); }
   main h1.post-title { font-size: clamp(30px, 8vw, 34px); }
-  content h2 { font-size: var(--text-h2-sm); margin-top: var(--space-8); margin-bottom: var(--space-4); }
-  content h3 { font-size: var(--text-h3-sm); margin-top: var(--space-6); margin-bottom: var(--space-4); }
+  content h2 { font-size: var(--text-h2-sm); margin-top: 1.4em; margin-bottom: 0.4em; }
+  content h3 { font-size: var(--text-h3-sm); margin-top: 1.3em; margin-bottom: 0.4em; }
   content h4 { margin-top: var(--space-6); margin-bottom: var(--space-2); }
   content > p { margin-bottom: var(--space-5); }
   content > ul, content > ol, content > blockquote, content > .image-caption {
@@ -923,7 +934,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .byline {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   column-gap: var(--space-4);
   row-gap: 0.1rem;
   font-family: var(--font-nav);
@@ -1002,34 +1013,17 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   }
 }
 
-.post-taxonomy {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0.35rem var(--space-4);
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-md);
-  line-height: 1.6;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+/* Category link at the end of the article byline row (tw93-style plain link). */
+.byline-cat { white-space: nowrap; }
+
+.byline-cat a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.12s var(--ease-out);
 }
-.post-taxonomy::-webkit-scrollbar { display: none; }
-.post-taxonomy > * { flex: 0 0 auto; }
-.post-category {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-}
-.post-category-dot {
-  width: 5px;
-  height: 5px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: currentColor;
-}
-@media (max-width: 600px) {
-  .post-taxonomy { gap: 0.3rem 0.5rem; font-size: var(--text-base); }
+
+.byline-cat a:hover {
+  color: var(--c-accent);
 }
 
 .list-intro { margin: 0 0 var(--space-5); color: var(--c-muted); }
@@ -1218,47 +1212,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .series-entry-label { font-weight: 600; }
 .series-entry-meta { font-size: var(--text-sm); color: var(--c-muted); }
 
-.tag-index { display: block; margin: var(--space-6) 0 var(--space-4); font-size: var(--text-sm); line-height: 1.9; }
-.tag-index a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 0 2px;
-  line-height: 24px;
-}
-.tag-index-head { margin: 0 0 0.35rem; font-size: var(--text-copy); font-weight: 600; }
-.tag-index-more { margin-top: 0.35rem; }
-.tag-index-more > summary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding-left: 22px;
-  cursor: pointer;
-  font-size: 0.95em;
-  color: var(--c-muted);
-  user-select: none;
-  list-style: none;
-}
-.tag-index-more > summary::-webkit-details-marker { display: none; }
-.tag-index-more > summary::before,
-.tag-index-more > summary::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 12px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.24s var(--ease-out);
-}
-.tag-index-more > summary::before { transform: translateY(-50%); }
-.tag-index-more > summary::after { transform: translateY(-50%) rotate(90deg); }
-.tag-index-more[open] > summary::after { transform: translateY(-50%) rotate(0deg); }
-.tag-index-more > summary:hover { color: var(--c-text); }
-.tag-index-more > div { margin-top: 0.25rem; }
-
 .series-page { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
 .series-group-head { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.4rem; }
 .series-group-count { font-size: var(--text-sm); font-weight: 400; color: var(--c-muted); }
@@ -1339,7 +1292,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 .home-links a {
   font-family: var(--font-nav);
-  font-size: var(--text-base);
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1498,16 +1450,14 @@ span.nowrap { white-space: nowrap; }
 ::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 /* Functional scroll areas keep a thin scrollbar as an affordance. */
-pre.chroma, .table-wrap, .post-taxonomy {
+pre.chroma, .table-wrap {
   scrollbar-width: thin;
   scrollbar-color: var(--c-border) transparent;
 }
 pre.chroma::-webkit-scrollbar,
-.table-wrap::-webkit-scrollbar,
-.post-taxonomy::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
+.table-wrap::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
 pre.chroma::-webkit-scrollbar-thumb,
-.table-wrap::-webkit-scrollbar-thumb,
-.post-taxonomy::-webkit-scrollbar-thumb {
+.table-wrap::-webkit-scrollbar-thumb {
   background: var(--c-border);
   border-radius: 3px;
 }
@@ -2410,4 +2360,92 @@ time, .post-item-date, .byline { font-variant-numeric: tabular-nums; }
     flex: 0 0 112px;
     scroll-snap-align: start;
   }
+}
+
+/* Post footer actions: support button, tw93-style solid pill. */
+.post-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-3);
+}
+
+.post-action-btn {
+  display: inline-block;
+  min-width: 136px;
+  padding: 0 20px;
+  height: 40px;
+  line-height: 36px;
+  box-sizing: border-box;
+  font-family: var(--font-nav);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-decoration: none;
+  background: var(--c-text);
+  color: var(--c-bg);
+  border: 2px solid var(--c-text);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s var(--ease-out), color 0.12s var(--ease-out);
+}
+
+.post-action-btn:hover {
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.post-action-heart {
+  margin-right: 6px;
+  font-size: 0.9em;
+}
+
+/* Archive page: category filter nav and grouped post lists (tw93 style). */
+.archive-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: var(--space-5);
+}
+
+.archive-cats a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  color: var(--c-muted);
+  font-family: var(--font-nav);
+  font-size: var(--text-md);
+  text-decoration: none;
+  transition: color 0.12s var(--ease-out);
+}
+
+.archive-cats a:hover,
+.archive-cats a[aria-pressed="true"] {
+  color: var(--c-text);
+}
+
+.archive-group {
+  margin-top: var(--space-6);
+  scroll-margin-top: 80px;
+}
+
+.archive-group[hidden] {
+  display: none;
+}
+
+.archive-group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: var(--text-h3);
+  line-height: 1.35;
+}
+
+.archive-group h2 span {
+  font-family: var(--font-nav);
+  font-size: var(--text-sm);
+  font-weight: normal;
+  color: var(--c-muted);
 }

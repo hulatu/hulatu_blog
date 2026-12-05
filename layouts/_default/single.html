@@ -27,6 +27,10 @@
     <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
     <span><span class="sr-only">阅读</span><span data-views-count></span><span class="sr-only">次</span></span>
   </span>
+  {{- $cats := .GetTerms "categories" -}}
+  {{- with index $cats 0 }}
+  <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>
+  {{- end }}
   {{- end }}
 </p>
 {{ end }}
@@ -43,17 +47,7 @@
 {{- end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}{{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}{{- $content = partial "inline-links.html" (dict "c" $content "p" .) -}}{{- $bodyClass := or $longForm .Params.longForm -}}
-<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- $cats := .GetTerms "categories" -}}
-{{- $cat := false -}}
-{{- if and (ne .Type "weekly") $cats -}}{{- $cat = index $cats 0 -}}{{- end -}}
-{{- $tags := .GetTerms "tags" -}}
-{{- if or $cat $tags }}
-<p class="post-taxonomy">
-  {{- with $cat }}<a class="post-category" href="{{ .RelPermalink }}"><span class="post-category-dot" aria-hidden="true"></span><span class="sr-only">分类：</span>{{ .LinkTitle }}</a>{{ end }}
-  {{- with $tags }}<span class="sr-only">标签：</span>{{ end }}
-  {{- range $tags }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
-</p>
-{{- end }}{{- if $longForm }}{{- $seriesName := .Params.series -}}
+<content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{- $seriesName := .Params.series -}}
   {{- $seriesGroup := slice -}}
   {{- $seriesPos := 0 -}}
   {{- with $seriesName -}}
@@ -112,7 +106,13 @@
       {{- end -}}
     </div>
   </nav>
-  {{- end -}}{{- if and (not $hasSeriesBand) $related }}
+  {{- end -}}{{- if and $longForm site.Params.actions.donate (ne .Params.comments false) }}
+<div class="post-actions">
+  {{- with site.Params.actions.donate }}
+  <a class="post-action-btn" href="{{ . }}" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>
+  {{- end }}
+</div>
+{{- end }}{{- if and (not $hasSeriesBand) $related }}
   <nav class="post-related" aria-label="相关文章">
     <p class="post-related-head">相关文章</p>
     <ul class="post-related-list">

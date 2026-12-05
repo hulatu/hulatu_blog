@@ -37,7 +37,6 @@
 {{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
   {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
   {{- $keywords := "" -}}
-  {{- with .Params.tags }}{{ $keywords = delimit . ", " }}{{ end -}}
   {{- $ld := dict "@context" "https://schema.org" "@type" "BlogPosting"
       "headline" .Title
       "url" .Permalink

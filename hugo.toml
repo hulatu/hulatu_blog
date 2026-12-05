@@ -44,6 +44,10 @@ disableKinds = ["taxonomy"]
     enableRSS = true
     pageLimit = 20
 
+  [params.actions]
+    # 文章末尾「支持作者」按钮：留空则隐藏
+    donate = "/donate/"
+
   [params.author]
     name = "胡拉图"
     email = "hello@hulatu.com"
@@ -144,7 +148,6 @@ disableKinds = ["taxonomy"]
 
 [taxonomies]
   category = "categories"
-  tag = "tags"
 
 [related]
   threshold = 20
