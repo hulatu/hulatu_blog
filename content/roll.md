@@ -26,6 +26,7 @@ draft: false
 - [笔墨迹](https://bimoji.cn/)：链接博客，也保留博客本来的样子。
 - [博客集](https://bloginc.cn/)：为优秀的博客提供一个展示的窗口，同时也为喜爱阅读的朋友们搭一座发现的桥梁。
 - [博客雷达](https://rss.nooj.cn/)：一个中文独立博客的 RSS 信息聚合站。
+- [若梦博客](https://www.rmbk.cc/)：一个博客聚合站。
 - [个站商店](https://storeweb.cn/)：一个精致的，带社交元素的个人网站发布平台，博客收录网站
 - [iblogroll](https://iblogroll.com/blog/125)：一个简约、排版美观的博客聚合站。
 - [博客大联盟](https://bo.ke/tags/blog/?sort=weight)：一个属于写作者的博客联盟。慢一点，写长一点，读认真一点。
