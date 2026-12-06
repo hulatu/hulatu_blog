@@ -9,19 +9,19 @@
 - name: 少数派阅读增强
   tagline: 把少数派改成更适合阅读的地方。
   icon: book-open
-  kind: 浏览器脚本 · 需 Tampermonkey 等扩展
+  kind: 浏览器脚本
   repo: https://github.com/hulatu/sspai-tidy
 
 - name: 网页全屏
   tagline: 一个键，把视频变成网页全屏。
   icon: maximize-2
-  kind: 浏览器脚本 · 需 Tampermonkey 等扩展
+  kind: 浏览器脚本
   repo: https://github.com/hulatu/Video-Fullscreen
 
 - name: Medium 免费阅读
   tagline: 打开 Medium 文章，自动跳到 Freedium 镜像读全文。
   icon: unlock
-  kind: 浏览器脚本 · 需 Tampermonkey 等扩展
+  kind: 浏览器脚本
   repo: https://github.com/hulatu/medium-freedium
 
 - name: Pin-MacOS

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -8,7 +7,48 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import _frontmatter
+FRONT_MATTER = re.compile(r"^---\r?\n(.*?)\r?\n---[ \t]*\r?\n", re.S)
+
+def split(text: str) -> tuple[str, str] | None:
+
+    match = FRONT_MATTER.match(text)
+    if not match:
+        return None
+    return match.group(1), text[match.end():]
+
+def _line_pattern(key: str) -> re.Pattern[str]:
+    return re.compile(rf"^{re.escape(key)}:[ \t]*.*$", re.M)
+
+def remove(text: str, key: str) -> str:
+
+    parts = split(text)
+    if not parts:
+        return text
+    match = FRONT_MATTER.match(text)
+    stripped = _line_pattern(key).sub("", parts[0])
+    return text[: match.start(1)] + stripped + text[match.end(1):]
+
+def write(text: str, key: str, value: str, after: str = "date") -> tuple[str, bool]:
+
+    match = FRONT_MATTER.match(text)
+    if not match:
+        return text, False
+    front_matter = match.group(1)
+    line = _line_pattern(key)
+    if line.search(front_matter):
+        updated = line.sub(f"{key}: {value}", front_matter, count=1)
+    else:
+        anchor = re.search(rf"^{re.escape(after)}:[ \t]*.*$", front_matter, re.M)
+        if not anchor:
+            return text, False
+        updated = (
+            front_matter[: anchor.end()]
+            + f"\n{key}: {value}"
+            + front_matter[anchor.end():]
+        )
+    if updated == front_matter:
+        return text, False
+    return text[: match.start(1)] + updated + text[match.end(1):], True
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
@@ -53,18 +93,17 @@ def head_text(rel_path: str) -> str | None:
 
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
-# 分类 / 精选 / 评论设置只影响导航与推荐，不改正文，不刷新「更新于」。
 IGNORED_FIELDS = ("lastmod", "featured", "comments", "categories")
 
 BULK_LIMIT = 10
 
 def without_lastmod(text: str) -> str:
 
-    return _frontmatter.remove(text, "lastmod")
+    return remove(text, "lastmod")
 
 def fingerprint_body(text: str) -> str:
 
-    parts = _frontmatter.split(text)
+    parts = split(text)
     if not parts:
         return text
     front_matter, body = parts
@@ -84,7 +123,7 @@ def content_fingerprint(text: str) -> str:
 
 def with_lastmod(text: str, stamp: str) -> tuple[str, bool]:
 
-    return _frontmatter.write(text, "lastmod", stamp, after="date")
+    return write(text, "lastmod", stamp, after="date")
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -141,7 +180,7 @@ def main() -> int:
         if not changed:
             reason = (
                 "没有 front matter"
-                if _frontmatter.split(text) is None
+                if split(text) is None
                 else "lastmod 已经是这个时间"
             )
             skipped.append(f"{rel_path}（{reason}）")

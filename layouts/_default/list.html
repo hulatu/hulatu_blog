@@ -16,9 +16,9 @@
   {{- if $isWeekly }}
   <div class="weekly-head page-bar">
     {{- with site.Params.weeklySlogan }}
-    <p class="weekly-slogan">
-      <span class="weekly-slogan-mark" aria-hidden="true">{{ partial "weekly-mark.html" . }}</span>
-      <span class="weekly-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
+    <p class="page-slogan">
+      <span class="page-slogan-mark" aria-hidden="true">{{ partial "page-mark.html" "clock" }}</span>
+      <span class="page-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
     </p>
     {{- end }}
     {{- if .Site.Params.showPostCount }}

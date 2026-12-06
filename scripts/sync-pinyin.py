@@ -1,20 +1,10 @@
 """维护 data/pinyin.json —— 标题锚点用的「汉字 → 拼音」字典。
 
-── 这个脚本为什么不改 md 了 ────────────────────────────────────────────
-2026-09-26 的老脚本（add-heading-anchors.py）是往每篇文章的标题后面**写死**
-`## 习惯 {#xi-guan}`，一共刷了 560 处、99 个文件。写文章时满屏噪音，
-改一个标题还得回去改锚点。
+md 里只写 `## 习惯`，锚点由 layouts/partials/heading-slug.html 在构建时算出来。
+算拼音要一张字表，就是本脚本维护的 data/pinyin.json；本脚本只动这个 JSON。
 
-2026-11-04 起改成**构建期计算**：
-  · md 里只写 `## 习惯`
-  · 拼音由 layouts/partials/heading-slug.html 在构建时算出来
-  · 算拼音要一张字表 → 就是本脚本维护的 data/pinyin.json
-所以本脚本**只动那一个 JSON**，一个 md 文件都不碰。
-
-── 为什么要单独存一张表 ────────────────────────────────────────────────
-拼音转写用的是 macOS 自带的 Foundation（NSStringTransformToLatin），
-**Linux 上没有**。而 Cloudflare Pages 的构建机是 Linux —— 构建时转不了拼音。
-所以只能在本机把结果落进 JSON 提交上去，云端直接查表。
+拼音转写用 macOS 的 Foundation（NSStringTransformToLatin），Linux 构建机没有，
+所以要在本机把字表算好、提交上去，云端只查表。
 
 ── 用法 ────────────────────────────────────────────────────────────────
   python3 scripts/sync-pinyin.py            # 补齐缺字（需要 macOS）

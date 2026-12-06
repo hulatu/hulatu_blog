@@ -1,4 +1,3 @@
-
 (function () {
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var root = document.documentElement;

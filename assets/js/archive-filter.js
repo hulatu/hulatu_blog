@@ -1,6 +1,3 @@
-// Archive page category filter: 全部 is a single newest-first list; picking a
-// category narrows that same list in place. Without JS the links go to the
-// category pages instead, which are already chronological.
 (function () {
   var nav = document.querySelector('.archive-cats');
   var list = document.getElementById('archive-list');
