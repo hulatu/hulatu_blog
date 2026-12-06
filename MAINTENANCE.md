@@ -72,7 +72,7 @@ archetypes/             新文章 / 周刊模板
 | 路径 | 模板 | 说明 |
 |---|---|---|
 | `/` | `layouts/index.html` | 自述 + 菜单 + 订阅；不渲染页头页脚 |
-| `/archive/` | `_default/archive.html` | 归档：分类分组导航（主入口） |
+| `/archive/` | `_default/archive.html` | 归档：分类筛选 + 时间倒序列表（主入口） |
 | `/posts/` | — | 不渲染，301 到 `/archive/` |
 | `/weekly/` | `_default/list.html` | 周刊列表 |
 | `/featured/` | `_default/featured.html` | `featured: true` 的文章 |
@@ -88,7 +88,7 @@ archetypes/             新文章 / 周刊模板
 | 入口 | 地址 | 规则 |
 |---|---|---|
 | 机器（聚合站 / 阅读器） | `/index.xml`、`/weekly/index.xml` | 永远纯 XML；聚合站提交这两个，改名会断订阅 |
-| 人看 | `/feed/`、`/feed/weekly/` | 说明页；顶栏、首页、文末、页脚所有「订阅 / RSS」指向这里 |
+| 人看 | `/feed/`、`/feed/weekly/` | 说明页；顶栏、首页、页脚所有「订阅 / RSS」指向这里，文章末尾不放 |
 | 别名 | `/feed.xml`、`/rss.xml` | 301 到 `/index.xml` |
 
 不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`，中间件只剩 www 兜底。
@@ -117,7 +117,7 @@ archetypes/             新文章 / 周刊模板
 | 列表 | `layouts/partials/post-list.html` + `.post-list` 样式 |
 | 文章页 | `layouts/_default/single.html` + `.post-list` / `.byline` / `.toc` 等样式 |
 | 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief` |
-| 文末订阅 / 支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`（RSS 按钮指向 `/feed/`，赞赏 URL 在 `hugo.toml` 的 `params.actions.donate`） |
+| 文末支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`（赞赏 URL 在 `hugo.toml` 的 `params.actions.donate`；文章末尾不放订阅按钮） |
 | 文章头部元信息行 | `single.html` 的 `.byline`；分类显示在行末 `.byline-cat` |
 | 页脚 | `layouts/partials/footer.html`；邮箱浮层用 `partials/hello.html` + `assets/js/hello.js` |
 | 搜索索引 | `layouts/index.json` 字段 `t/u/c/d/dt/s`；匹配逻辑在 `assets/js/palette.js` |

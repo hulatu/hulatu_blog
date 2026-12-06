@@ -1,31 +1,40 @@
-// Archive page category filter: 全部 shows every group, a category shows only
-// its own. Without JS every group stays visible and the links just scroll.
+// Archive page category filter: 全部 is a single newest-first list; picking a
+// category narrows that same list in place. Without JS the links go to the
+// category pages instead, which are already chronological.
 (function () {
   var nav = document.querySelector('.archive-cats');
-  if (!nav) return;
-  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
-  var groups = Array.prototype.slice.call(document.querySelectorAll('.archive-group'));
-  if (!groups.length) return;
+  var list = document.getElementById('archive-list');
+  if (!nav || !list) return;
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-cat]'));
+  var items = Array.prototype.slice.call(list.querySelectorAll('.post-item'));
+  var count = document.getElementById('archive-count');
+  if (!links.length || !items.length) return;
 
-  function apply(id) {
+  function apply(cat) {
     links.forEach(function (a) {
-      a.setAttribute('aria-pressed', String(a.getAttribute('href') === '#' + id));
+      a.setAttribute('aria-pressed', String((a.getAttribute('data-cat') || '') === cat));
     });
-    groups.forEach(function (g) {
-      g.hidden = id !== 'all' && g.id !== id;
+    var shown = 0;
+    items.forEach(function (li) {
+      var cats = ' ' + (li.getAttribute('data-cats') || '') + ' ';
+      var on = !cat || cats.indexOf(' ' + cat + ' ') !== -1;
+      li.hidden = !on;
+      if (on) shown++;
     });
+    if (count) count.textContent = String(shown);
   }
 
   nav.addEventListener('click', function (event) {
-    var a = event.target.closest('a[href^="#"]');
+    var a = event.target.closest('a[data-cat]');
     if (!a) return;
     event.preventDefault();
-    var id = a.getAttribute('href').slice(1);
-    history.replaceState(null, '', '#' + id);
-    apply(id);
+    var cat = a.getAttribute('data-cat') || '';
+    history.replaceState(null, '', cat ? '#cat-' + encodeURIComponent(cat) : '#all');
+    apply(cat);
   });
 
   var hash = decodeURIComponent((location.hash || '').slice(1));
-  var known = groups.some(function (g) { return g.id === hash; });
-  apply(known ? hash : 'all');
+  var initial = hash.indexOf('cat-') === 0 ? hash.slice(4) : '';
+  var known = links.some(function (a) { return (a.getAttribute('data-cat') || '') === initial; });
+  apply(known ? initial : '');
 })();
