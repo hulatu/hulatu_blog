@@ -21,7 +21,8 @@
 <content>
   <p>{{ site.Params.description }}</p>
   <p>把下面这个地址加进你的 RSS 阅读器，新文章发布时就会收到更新。这一页是它在浏览器里打开的样子。</p>
-  <p>订阅地址：<code>{{ if $isWeekly }}{{ $weeklyFeed }}{{ else }}{{ $mainFeed }}{{ end }}</code></p>
+  {{- $feedURL := cond $isWeekly $weeklyFeed $mainFeed -}}
+  <p class="feed-address">订阅地址：<code>{{ $feedURL }}</code><button type="button" class="feed-copy" data-copy="{{ $feedURL }}" hidden>复制</button><span class="sr-only" id="feed-copy-status" role="status" aria-live="polite"></span></p>
   <p>共 {{ $total }} {{ if $isWeekly }}期周刊{{ else }}篇文章{{ end }}{{ if lt $shown $total }}，这里列出最近 {{ $shown }} {{ if $isWeekly }}期{{ else }}篇{{ end }}{{ end }}。</p>
   <ul class="feed-view">
     {{- range $items }}
@@ -37,4 +38,25 @@
   {{- else }}
   <p><small>另有一路周刊专线：<code>{{ $weeklyFeed }}</code></small></p>
   {{- end }}
+  <script>
+    (function () {
+      var btn = document.querySelector('.feed-copy');
+      var status = document.getElementById('feed-copy-status');
+      if (!btn || !navigator.clipboard) return;
+      btn.hidden = false;
+      var text = btn.getAttribute('data-copy');
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          btn.classList.add('is-copied');
+          if (status) status.textContent = '订阅地址已复制';
+          setTimeout(function () {
+            btn.textContent = '复制';
+            btn.classList.remove('is-copied');
+            if (status) status.textContent = '';
+          }, 1600);
+        });
+      });
+    })();
+  </script>
 </content>

@@ -306,6 +306,9 @@ header {
   padding: var(--space-1) 0;
   cursor: pointer;
 }
+/* Keep nav tap targets at the 24px minimum (WCAG 2.5.8). */
+.nav-links a,
+.nav-search { min-height: 24px; }
 .nav-links a:hover,
 .nav-search:hover,
 .nav-links a[aria-current="page"] {
@@ -379,6 +382,7 @@ footer {
 }
 .footer-links a {
   color: var(--c-muted);
+  min-height: 24px;
 }
 .footer-links a:hover { color: var(--c-accent); }
 .footer-meta { margin: 0; }
@@ -1025,13 +1029,17 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   gap: 2px var(--space-5);
   padding: var(--space-3) 0;
 }
+.post-item[hidden] { display: none; }
 .post-item-main { min-width: 0; }
 .post-item-title {
+  display: block;
   font-size: var(--text-list);
   line-height: 1.45;
   color: var(--c-text);
   text-wrap: balance;
 }
+/* Weekly rows carry a "#33 发条周刊 |" prefix; balancing splits the hook mid-word. */
+.post-item-title:has(.wk-brand) { text-wrap: wrap; }
 .post-item-title:hover {
   color: var(--c-accent);
 }
@@ -1911,6 +1919,22 @@ ul.feed-view > li:last-child { border-bottom: none; }
 .feed-view-title { margin: 0 0 6px; }
 .feed-view-summary { margin: 0; font-size: 0.9em; color: var(--c-text); }
 .feed-view-slogan  { margin: 0 0 var(--space-4); color: var(--c-text); font-size: var(--text-md); line-height: 1.7; letter-spacing: 0.02em; text-wrap: balance; }
+.feed-copy {
+  margin-left: var(--space-2);
+  padding: 2px 8px;
+  min-height: 24px;
+  font-family: var(--font-nav);
+  font-size: var(--text-xs);
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
+}
+.feed-copy:hover,
+.feed-copy:focus-visible,
+.feed-copy.is-copied { color: var(--c-accent); border-color: currentColor; }
 
 .oa-wrap { max-width: 256px; margin: var(--space-5) auto var(--space-7); text-align: center; }
 .oa-qr {
@@ -2219,13 +2243,10 @@ content > .photo-grid:first-child { margin-top: 12px; }
   }
 }
 
-/* Post footer pair: RSS 订阅 + 支持作者, same pill buttons as tw93.fun. */
+/* Post footer: the single 支持作者 pill (same metrics as tw93.fun). */
 .post-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: var(--space-4);
   margin: 40px 0 20px;
 }
 
@@ -2291,27 +2312,3 @@ content > .photo-grid:first-child { margin-top: 12px; }
   .archive-cats a { font-size: var(--text-sm); }
 }
 
-.archive-group {
-  margin-top: var(--page-gap);
-  scroll-margin-top: 80px;
-}
-
-.archive-group[hidden] {
-  display: none;
-}
-
-.archive-group h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 10px;
-  font-size: var(--text-h3);
-  line-height: 1.35;
-}
-
-.archive-group h2 span {
-  font-family: var(--font-nav);
-  font-size: var(--text-sm);
-  font-weight: normal;
-  color: var(--c-muted);
-}
