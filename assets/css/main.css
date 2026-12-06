@@ -60,6 +60,26 @@
 
   --hl-shadow:       var(--shadow);
 
+  /* Syntax highlighting. */
+  --code-fg:       #24292f;
+  --code-comment:  #656d76;
+  --code-keyword:  #cf222e;
+  --code-string:   #0a3069;
+  --code-number:   #0550ae;
+  --code-function: #8250df;
+  --code-builtin:  #953800;
+  --code-tag:      #116329;
+
+  /* Callout accents. */
+  --callout-note:      #1d4ed8;
+  --callout-tip:       #166534;
+  --callout-important: #7c3aed;
+  --callout-warning:   #92400e;
+  --callout-caution:   #b91c1c;
+
+  --hl-selection: rgba(29,78,216,0.18);
+  --mark-bg: rgba(250,204,21,0.38);
+
   color-scheme: light dark;
 }
 
@@ -72,22 +92,7 @@
     --c-accent:  #60A5FA;
 
     --shadow: 0 4px 16px -4px rgba(0,0,0,0.5);
-    color-scheme: dark;
-  }
-}
 
-:root {
-  --code-fg:       #24292f;
-  --code-comment:  #656d76;
-  --code-keyword:  #cf222e;
-  --code-string:   #0a3069;
-  --code-number:   #0550ae;
-  --code-function: #8250df;
-  --code-builtin:  #953800;
-  --code-tag:      #116329;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
     --code-fg:       #e5e5e5;
     --code-comment:  #8b949e;
     --code-keyword:  #ff7b72;
@@ -96,36 +101,21 @@
     --code-function: #d2a8ff;
     --code-builtin:  #ffa657;
     --code-tag:      #7ee787;
-  }
-}
 
-:root {
-  --callout-note:      #1d4ed8;
-  --callout-tip:       #166534;
-  --callout-important: #7c3aed;
-  --callout-warning:   #92400e;
-  --callout-caution:   #b91c1c;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
     --callout-note:      #60a5fa;
     --callout-tip:       #4ade80;
     --callout-important: #c4b5fd;
     --callout-warning:   #fbbf24;
     --callout-caution:   #f87171;
+
+    --hl-selection: rgba(96,165,250,0.28);
+    --mark-bg: rgba(250,204,21,0.20);
+
+    color-scheme: dark;
   }
 }
 
-:root { --hl-selection: rgba(29,78,216,0.18); }
-@media (prefers-color-scheme: dark) {
-  :root { --hl-selection: rgba(96,165,250,0.28); }
-}
 ::selection { background-color: var(--hl-selection); }
-
-:root { --mark-bg: rgba(250,204,21,0.38); }
-@media (prefers-color-scheme: dark) {
-  :root { --mark-bg: rgba(250,204,21,0.20); }
-}
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -1021,6 +1011,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   letter-spacing: 0.02em;
   color: var(--c-muted);
 }
+.list-count .btn-subscribe { margin-left: var(--space-3); }
 
 .post-list {
   list-style: none;
@@ -2228,24 +2219,27 @@ content > .photo-grid:first-child { margin-top: 12px; }
   }
 }
 
-/* Post footer actions: support button, tw93-style solid pill. */
+/* Post footer pair: RSS 订阅 + 支持作者, same pill buttons as tw93.fun. */
 .post-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: var(--space-5);
-  margin-top: var(--space-8);
-  margin-bottom: var(--space-3);
+  gap: var(--space-4);
+  margin: 40px 0 20px;
 }
 
 .post-action-btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 136px;
-  padding: 0 20px;
+  padding: 0 18px;
   height: 40px;
-  line-height: 36px;
   box-sizing: border-box;
   font-family: var(--font-nav);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
+  line-height: 1;
   text-align: center;
   background: var(--c-text);
   color: var(--c-bg);

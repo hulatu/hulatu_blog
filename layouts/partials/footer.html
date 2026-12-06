@@ -1,10 +1,11 @@
 <div class="footer-inner">
   <p class="footer-links">
-    <a href="{{ "index.xml" | relURL }}">RSS</a>
+    <a href="{{ "feed/" | relURL }}">RSS</a>
     <a href="{{ "about/" | relURL }}">关于</a>
     {{ partial "hello.html" (dict "text" "写信" "email" .Site.Params.author.email) }}
     <a href="{{ "privacy/" | relURL }}">隐私</a>
     <a href="{{ "map/" | relURL }}">地图</a>
+    <a href="https://www.travellings.cn/go.html" target="_blank" rel="noopener noreferrer">开往</a>
   </p>
   <p class="footer-meta">{{ .Site.Params.copyright }}{{ with .Site.Params.licenseName }} · <a href="{{ $.Site.Params.licenseURL }}">{{ . }}</a>{{ end }}</p>
 </div>

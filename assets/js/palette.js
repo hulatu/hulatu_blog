@@ -392,4 +392,8 @@
       activate(currentItems[selectedIdx], e.metaKey || e.ctrlKey);
     }
   });
+  // Exposed for the lazy loader in custom_head.html: it loads this file on the
+  // first search intent and then calls these instead of replaying the event.
+  window.__hlOpenCmd = openCmd;
+  window.__hlRandom = openRandomPost;
 })();

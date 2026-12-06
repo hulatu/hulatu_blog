@@ -5,6 +5,6 @@
   </div>
   <div class="nav-actions">
     <button type="button" class="nav-search" id="hlOpenCmdBtn" aria-label="站内搜索">搜索<span class="hl-kbd">/</span></button>
-    <a class="btn-subscribe" href="{{ "index.xml" | relURL }}">订阅</a>
+    {{- partial "subscribe-btn.html" . -}}
   </div>
 </nav>

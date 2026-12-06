@@ -20,9 +20,12 @@
 {{- end -}}
 {{- $related = first 4 $related -}}
 
-{{- if and site.Params.actions.donate (ne $page.Params.comments false) }}
+{{- if ne $page.Params.comments false }}
 <div class="post-actions">
-  <a class="post-action-btn" href="{{ site.Params.actions.donate }}" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>
+  <a class="post-action-btn" href="{{ "feed/" | relURL }}">RSS 订阅</a>
+  {{- with site.Params.actions.donate }}
+  <a class="post-action-btn" href="{{ . }}" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>
+  {{- end }}
 </div>
 {{- end }}{{- if $related }}
 <nav class="post-related" aria-label="相关文章">

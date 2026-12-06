@@ -26,8 +26,86 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
 <meta name="search-index-version" content="{{ now.Unix }}"><link rel="ard" href="/.well-known/ard.json">{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- $printCss := resources.Get "css/print.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $printCss.RelPermalink }}" integrity="{{ $printCss.Data.Integrity }}" media="print" crossorigin="anonymous">{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/palette.js") (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
-<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>{{- end }}{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
+<link rel="stylesheet" href="{{ $printCss.RelPermalink }}" integrity="{{ $printCss.Data.Integrity }}" media="print" crossorigin="anonymous">
+{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
+<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint -}}
+<script>
+  // The search palette is most of the JS; load it on first real intent so it
+  // stays out of the first paint. palette.js exposes __hlOpenCmd/__hlRandom.
+  (function () {
+    var url = "{{ $paletteJS.RelPermalink }}";
+    var integrity = "{{ $paletteJS.Data.Integrity }}";
+    var state = 0, pending = null;
+
+    function detach() {
+      document.removeEventListener('keydown', onKey, true);
+      var btn = document.getElementById('hlOpenCmdBtn');
+      if (btn) {
+        btn.removeEventListener('click', onOpen, true);
+        btn.removeEventListener('pointerenter', warm);
+        btn.removeEventListener('touchstart', warm);
+      }
+      var random = document.getElementById('archive-random');
+      if (random) random.removeEventListener('click', onRandom, true);
+    }
+
+    function load(action) {
+      if (state === 2) { if (action) action(); return; }
+      if (action) pending = action;
+      if (state === 1) return;
+      state = 1;
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = false;
+      s.integrity = integrity;
+      s.crossOrigin = 'anonymous';
+      s.onload = function () {
+        state = 2;
+        detach();
+        var run = pending;
+        pending = null;
+        if (run) run();
+      };
+      s.onerror = function () { state = 0; pending = null; };
+      document.head.appendChild(s);
+    }
+
+    function open() { load(function () { if (window.__hlOpenCmd) window.__hlOpenCmd(); }); }
+    function random() { load(function () { if (window.__hlRandom) window.__hlRandom(); }); }
+    function warm() { load(null); }
+
+    function typing() {
+      var el = document.activeElement;
+      var tag = el ? el.tagName : '';
+      return tag === 'INPUT' || tag === 'TEXTAREA';
+    }
+
+    function onKey(e) {
+      var k = (e.key || '').toLowerCase();
+      if ((e.key === '/' && !typing()) || ((e.metaKey || e.ctrlKey) && k === 'k')) {
+        e.preventDefault();
+        open();
+      }
+    }
+    function onOpen(e) { e.preventDefault(); open(); }
+    function onRandom(e) { e.preventDefault(); random(); }
+
+    function init() {
+      var btn = document.getElementById('hlOpenCmdBtn');
+      document.addEventListener('keydown', onKey, true);
+      if (btn) {
+        btn.addEventListener('click', onOpen, true);
+        btn.addEventListener('pointerenter', warm);
+        btn.addEventListener('touchstart', warm, { passive: true });
+      }
+      var randomLink = document.getElementById('archive-random');
+      if (randomLink) randomLink.addEventListener('click', onRandom, true);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();</script>{{- end }}{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end -}}<noscript><style>.nav-search{display:none}</style></noscript>{{- with site.Params.analytics -}}
@@ -64,4 +142,4 @@
       })();
 </script>
   {{- end -}}
-{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}],"prerender":[{"source":"document","where":{"or":[{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"}]},"eagerness":"moderate"}]}</script>
+{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}]}</script>

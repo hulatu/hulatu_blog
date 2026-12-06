@@ -6,11 +6,9 @@
   <div class="home-intro">{{ .Content }}</div>
   <div class="home-row">
     <nav class="home-links" aria-label="站点导航">
-      {{- range .Site.Menus.main }}
-      <a href="{{ .URL | relURL }}">{{ .Name }}</a>
-      {{- end }}
+      {{- partial "nav.html" . -}}
     </nav>
-    <a class="btn-subscribe" href="{{ "index.xml" | relURL }}">订阅</a>
+    {{- partial "subscribe-btn.html" . -}}
   </div>
 </section>
 <script>
