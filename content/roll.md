@@ -21,6 +21,7 @@ draft: false
 ## 组织
 
 {{< roll-list class="orgs" >}}
+- [Indi](https://indi.blog/)：一个收录中文独立博客的聚合站，很简约、站点很多。
 - [有个站](https://www.ygz.ink/)：每一本书都是一座思想的花园。
 - [笔墨迹](https://bimoji.cn/)：链接博客，也保留博客本来的样子。
 - [博客集](https://bloginc.cn/)：为优秀的博客提供一个展示的窗口，同时也为喜爱阅读的朋友们搭一座发现的桥梁。
