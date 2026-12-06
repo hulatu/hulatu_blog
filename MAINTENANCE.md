@@ -83,6 +83,16 @@ archetypes/             新文章 / 周刊模板
 | `/feed/` | `partials/feed-view.html` | RSS 浏览器视图 |
 | `/404.html` | `layouts/404.html` | 404 |
 
+## 订阅
+
+| 入口 | 地址 | 规则 |
+|---|---|---|
+| 机器（聚合站 / 阅读器） | `/index.xml`、`/weekly/index.xml` | 永远纯 XML；聚合站提交这两个，改名会断订阅 |
+| 人看 | `/feed/`、`/feed/weekly/` | 说明页；顶栏、首页、文末、页脚所有「订阅 / RSS」指向这里 |
+| 别名 | `/feed.xml`、`/rss.xml` | 301 到 `/index.xml` |
+
+不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`，中间件只剩 www 兜底。
+
 ## 写作
 
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
@@ -107,11 +117,11 @@ archetypes/             新文章 / 周刊模板
 | 列表 | `layouts/partials/post-list.html` + `.post-list` 样式 |
 | 文章页 | `layouts/_default/single.html` + `.post-list` / `.byline` / `.toc` 等样式 |
 | 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief` |
-| 文末支持作者 | `layouts/_default/single.html` 的 `.post-actions`（URL 在 `hugo.toml` 的 `params.actions.donate`） |
+| 文末订阅 / 支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`（RSS 按钮指向 `/feed/`，赞赏 URL 在 `hugo.toml` 的 `params.actions.donate`） |
 | 文章头部元信息行 | `single.html` 的 `.byline`；分类显示在行末 `.byline-cat` |
 | 页脚 | `layouts/partials/footer.html`；邮箱浮层用 `partials/hello.html` + `assets/js/hello.js` |
 | 搜索索引 | `layouts/index.json` 字段 `t/u/c/d/dt/s`；匹配逻辑在 `assets/js/palette.js` |
-| 搜索触发 | 非首页空闲预取，悬停/触摸搜索按钮预热 |
+| 搜索触发 | `palette.js` 首次按 `/`、`⌘K`、悬停或点按搜索按钮时注入，之后空闲预取索引 |
 | 图片 | `layouts/_default/_markup/render-image.html` |
 | Mermaid | `layouts/shortcodes/mermaid-figure.html` + `assets/images/mermaid/*-light.svg` / `*-dark.svg` |
 | 分享卡 | `scripts/gen-og.js` |
@@ -141,7 +151,7 @@ archetypes/             新文章 / 周刊模板
 - Giscus：GitHub Discussions 评论，只在长文页按需加载。
 - GoatCounter：统计与阅读数，走 `/stats/` 同源代理，尊重 DNT / GPC。
 - 图片：Cloudflare R2 + Image Resizing。
-- Functions：www 跳转、RSS 内容协商、统计代理。
+- Functions：www 跳转兜底、统计代理（`/stats/*`）。订阅源不做内容协商。
 - 没有前端框架、没有网络字体、没有 CDN CSS。
 
 ## 验收

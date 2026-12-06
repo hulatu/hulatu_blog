@@ -33,3 +33,7 @@
 /media/ / 301
 /stats/ /archive/ 301
 
+# 订阅别名：常见的猜测地址统一到机器入口 /index.xml
+/feed.xml /index.xml 301
+/rss.xml /index.xml 301
+
