@@ -1,4 +1,3 @@
-
 (function () {
   var nodes = document.querySelectorAll('.hello');
   if (!nodes.length) return;

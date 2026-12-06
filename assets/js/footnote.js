@@ -1,4 +1,3 @@
-
 (function () {
   var refs = document.querySelectorAll('a.footnote-ref[href^="#fn"]');
   if (!refs.length || !('popover' in HTMLElement.prototype)) return;

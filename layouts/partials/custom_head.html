@@ -31,8 +31,6 @@
 <script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint -}}
 <script>
-  // The search palette is most of the JS; load it on first real intent so it
-  // stays out of the first paint. palette.js exposes __hlOpenCmd/__hlRandom.
   (function () {
     var url = "{{ $paletteJS.RelPermalink }}";
     var integrity = "{{ $paletteJS.Data.Integrity }}";

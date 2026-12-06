@@ -1,4 +1,3 @@
-
 baseURL = "https://hulatu.com/"
 title = "胡拉图说"
 locale = "zh-CN"
@@ -15,8 +14,6 @@ disableKinds = ["taxonomy"]
 [params]
   description = "胡拉图说：一个普通研究生的个人博客，喜欢记录思考、分享日常、观察生活，内容包含但不限于运动、健康、成长、科研与工具折腾。"
 
-  favicon = "favicon.svg"
-
   feedIcon = "images/feed-icon.png"
   images = ["images/share.png"]
 
@@ -25,7 +22,6 @@ disableKinds = ["taxonomy"]
 
   copyright = "版权所有 © 2025-2026 · 胡拉图"
 
-  copyrightNote = "本站内容采用"
   licenseName = "CC BY-NC-SA 4.0"
   licenseURL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
@@ -41,7 +37,6 @@ disableKinds = ["taxonomy"]
   externalLinksNewTab = true
 
   [params.actions]
-    # 文章末尾「支持作者」按钮：留空则隐藏
     donate = "/donate/"
 
   [params.author]
@@ -59,7 +54,6 @@ disableKinds = ["taxonomy"]
     ]
 
   [params.giscus]
-    enabled = true
     repo = "hulatu/hulatu_blog"
     repoId = "R_kgDOTApIwg"
     category = "Announcements"
@@ -70,7 +64,6 @@ disableKinds = ["taxonomy"]
     emitMetadata = false
     inputPosition = "bottom"
     lang = "zh-CN"
-    theme = "preferred_color_scheme"
 
   [params.analytics]
     goatcounter = "https://hulatu.com/stats/count"
@@ -136,7 +129,6 @@ disableKinds = ["taxonomy"]
 [outputs]
   home = ["HTML", "RSS", "JSON"]
   section = ["HTML"]
-  taxonomy = ["HTML"]
   term = ["HTML"]
 
 [services.rss]

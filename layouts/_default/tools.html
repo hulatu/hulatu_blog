@@ -1,7 +1,7 @@
 {{ define "main" }}
 <content>
   <h1>{{ partial "orphan-safe.html" .Title }}</h1>
-  {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
+  {{- with .Description }}<div class="list-intro"><p class="page-slogan"><span class="page-slogan-mark" aria-hidden="true">{{ partial "page-mark.html" "tool" }}</span><span class="page-slogan-text">{{ . }}</span></p></div>{{ else }}{{ with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}{{ end }}
   {{- $tools := hugo.Data.tools }}
   {{- if $tools }}
   <div class="tool-list">
@@ -11,18 +11,11 @@
       <span class="tool-icon">{{ partial "tool-icon.html" $t.icon }}</span>
       <div class="tool-body">
         <div class="tool-head">
-          <h2 class="tool-name">{{ $t.name }}</h2>
-          <span class="tool-links">
-            {{- with $t.url }}
-            <a class="tool-open" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="打开在线版：{{ $t.name }}（在新窗口打开）">打开 <span aria-hidden="true">↗</span></a>
-            {{- end }}
-            <a class="tool-repo" href="{{ $t.repo }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库：{{ $t.name }}（在新窗口打开）">GitHub <span aria-hidden="true">↗</span></a>
-          </span>
+          <h2 class="tool-name"><a href="{{ $t.url | default $t.repo }}" target="_blank" rel="noopener noreferrer">{{ $t.name }}<span class="sr-only">（在新窗口打开）</span></a></h2>
+          {{- with $t.kind }}<span class="tool-kind">{{ . }}</span>{{ end }}
+          <a class="tool-repo" href="{{ $t.repo }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库：{{ $t.name }}（在新窗口打开）">GitHub</a>
         </div>
         <p class="tool-tagline">{{ $t.tagline }}</p>
-        {{- with $t.kind }}
-        <p class="tool-kind">{{ . }}</p>
-        {{- end }}
       </div>
     </article>
     {{- end }}

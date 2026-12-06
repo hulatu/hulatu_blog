@@ -1,7 +1,3 @@
-/* 打印样式 —— 由 main.css 抽离，通过 <link media="print"> 非阻塞加载。
- * 仅在打印/导出 PDF 时由浏览器应用，不影响屏幕渲染路径。 */
-
-/* 屏幕隐藏的交互元素 */
 content.long-form blockquote {
   background: none;
   padding-left: 1em;
@@ -43,7 +39,6 @@ div.toc, .toc-mobile { display: none; }
 html.chart-anim .month-bar { transform: none; }
 html.chart-anim .heatmap { clip-path: none; }
 
-/* 打印版式核心 */
 @page { margin: 16mm 14mm; }
 
 header, footer, .skip-link, div.toc, .back-top,

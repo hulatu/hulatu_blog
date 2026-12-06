@@ -1,4 +1,3 @@
-
 (function () {
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
 

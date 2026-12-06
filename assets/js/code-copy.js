@@ -1,4 +1,3 @@
-
 (function () {
   function copyText(text, onDone, onFail) {
     if (navigator.clipboard && navigator.clipboard.writeText) {

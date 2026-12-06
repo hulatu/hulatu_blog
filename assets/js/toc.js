@@ -1,4 +1,3 @@
-
 (function () {
   var toc = document.querySelector('div.toc');
   if (!toc) return;

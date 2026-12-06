@@ -46,7 +46,7 @@
   {{- end -}}
 {{- end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
-{{- end -}}{{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}{{- $content = partial "inline-links.html" (dict "c" $content "p" .) -}}{{- $bodyClass := or $longForm .Params.longForm -}}
+{{- end -}}{{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}{{- $content = partial "inline-links.html" (dict "c" $content "p" .) -}}{{- $bodyClass := or $longForm .Params.longForm -}}{{- if eq .Params.bodyClass "roll-page" -}}{{- $content = replaceRE `(?s)^\s*<p>(.*?)</p>` (printf `<p class="page-slogan"><span class="page-slogan-mark" aria-hidden="true">%s</span><span class="page-slogan-text">$1</span></p>` (partial "page-mark.html" "link")) $content 1 -}}{{- end -}}
 <content{{ if $bodyClass }} class="long-form"{{ end }}> {{ $content | safeHTML }} </content>{{- if $longForm }}{{ partial "post-footer.html" . }}{{- end }}{{- if and site.Params.giscus.repo $longForm (ne .Params.comments false) }}
 <section class="giscus-wrap" id="comments">
   {{ partial "giscus.html" (dict "title" "评论") }}
