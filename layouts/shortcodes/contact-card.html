@@ -1,0 +1,17 @@
+{{- $qr := .Get "qr" -}}
+{{- $alt := .Get "alt" | default "二维码" -}}
+{{- $tip := .Get "tip" | default "扫一扫，或长按识别二维码" -}}
+{{- $name := .Get "name" | default "" -}}
+{{- $desc := .Get "desc" | default "" -}}
+{{- $avatar := .Get "avatar" | default "/images/wechat/avatar.webp" -}}
+<div class="oa-wrap">
+  <img class="oa-qr" src="{{ $qr }}" alt="{{ $alt }}" width="256" height="256" decoding="async">
+  <p class="oa-tip">{{ $tip }}</p>
+  <div class="oa-profile">
+    <img class="oa-avatar" src="{{ $avatar }}" alt="" width="48" height="48" decoding="async">
+    <div class="oa-meta">
+      <p class="oa-name">{{ $name }}</p>
+      <p class="oa-desc">{{ $desc }}</p>
+    </div>
+  </div>
+</div>

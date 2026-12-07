@@ -35,13 +35,6 @@
   if (!headings.length) return;
 
   var current = null;
-  var mobileCurrent = document.getElementById('tocMobileCurrent');
-  var mobileLinks = {};
-  Array.prototype.forEach.call(document.querySelectorAll('.toc-mobile-list a[href^="#"]'), function (a) {
-    var id = decodeURIComponent(a.getAttribute('href').slice(1));
-    if (!mobileLinks[id]) mobileLinks[id] = a;
-  });
-  var mobileActive = null;
   var lock = null;
   function unlock() {
     if (!lock) return;
@@ -54,11 +47,6 @@
   window.addEventListener('pointerdown', function (e) {
     if (!toc.contains(e.target)) unlock();
   }, { passive: true });
-
-  function updateMobileCurrent(a) {
-    if (!mobileCurrent) return;
-    mobileCurrent.textContent = a ? ' · ' + a.textContent.trim() : '';
-  }
 
   function keepActiveInView(a) {
     if (!a || toc.classList.contains('toc-scrolling') || toc.scrollHeight <= toc.clientHeight) return;
@@ -79,11 +67,6 @@
       a.classList.add('active');
       a.setAttribute('aria-current', 'location');
     }
-    var id = a ? decodeURIComponent(a.getAttribute('href').slice(1)) : '';
-    if (mobileActive) mobileActive.classList.remove('active');
-    mobileActive = (id && mobileLinks[id]) || null;
-    if (mobileActive) mobileActive.classList.add('active');
-    updateMobileCurrent(a);
     keepActiveInView(a);
   }
   function update() {

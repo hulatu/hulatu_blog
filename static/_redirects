@@ -37,3 +37,10 @@
 /feed.xml /index.xml 301
 /rss.xml /index.xml 301
 
+
+# 旧订阅页已下线，统一到 RSS
+/feed/weekly/ /weekly/index.xml 301
+/feed/weekly /weekly/index.xml 301
+/feed/ /index.xml 301
+/feed /index.xml 301
+/feed/* /index.xml 301

@@ -105,26 +105,6 @@
     else init();
   }
 
-  /* 订阅页的复制按钮 */
-  var copyBtn = d.querySelector('.feed-copy');
-  var copyStatus = d.getElementById('feed-copy-status');
-  if (copyBtn && navigator.clipboard) {
-    copyBtn.hidden = false;
-    var copyText = copyBtn.getAttribute('data-copy');
-    copyBtn.addEventListener('click', function () {
-      navigator.clipboard.writeText(copyText).then(function () {
-        copyBtn.textContent = '已复制';
-        copyBtn.classList.add('is-copied');
-        if (copyStatus) copyStatus.textContent = '订阅地址已复制';
-        setTimeout(function () {
-          copyBtn.textContent = '复制';
-          copyBtn.classList.remove('is-copied');
-          if (copyStatus) copyStatus.textContent = '';
-        }, 1600);
-      });
-    });
-  }
-
   /* 统计：空闲时再加载，尊重 DNT/GPC */
   var gc = d.querySelector('meta[name="goatcounter"]');
   if (gc && gc.getAttribute('content')) {
