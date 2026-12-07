@@ -836,13 +836,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .byline-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
-}
-.byline-icon {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  opacity: 0.85;
 }
 
 .dek {
