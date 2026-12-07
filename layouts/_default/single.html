@@ -1,7 +1,4 @@
-{{ define "main" }}{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}{{- if $longForm }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}{{- $hanChars := len (findRE "\\p{Han}" .Plain) -}}
-{{- $engWords := len (findRE "[A-Za-z]+" .Plain) -}}
-{{- $readMins := int (math.Ceil (add (div (float $hanChars) 400.0) (div (float $engWords) 200.0))) -}}
-{{- if lt $readMins 1 }}{{ $readMins = 1 }}{{ end -}}
+{{ define "main" }}{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}{{- if $longForm }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
 {{- $showUpdated := and .Lastmod (.Lastmod.After .Date) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) -}}{{- $tocEnabled := default .Site.Params.toc .Params.toc -}}{{- partial "breadcrumbs.html" . -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
 <h1{{ if $longForm }} class="post-title"{{ end }}>{{ partial "orphan-safe.html" .Title }}</h1>
@@ -19,17 +16,16 @@
   </span>
   {{- end }}
   {{- if $longForm }}
-  <span class="byline-item byline-read">
-    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 1.8"></path></svg>
-    <span><span class="sr-only">阅读约</span>{{ $readMins }} 分钟</span>
-  </span>
   <span class="byline-item byline-views" data-views-path="{{ .RelPermalink }}" hidden>
     <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
     <span><span class="sr-only">阅读</span><span data-views-count></span><span class="sr-only">次</span></span>
   </span>
   {{- $cats := .GetTerms "categories" -}}
   {{- with index $cats 0 }}
-  <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>
+  <span class="byline-item byline-cat">
+    <svg class="byline-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2.5 12.5V3h9.5l8.6 8.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.2" cy="7.2" r="1.1"></circle></svg>
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+  </span>
   {{- end }}
   {{- end }}
 </p>
