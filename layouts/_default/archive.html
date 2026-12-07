@@ -1,5 +1,4 @@
 {{ define "main" }}{{- $posts := (where site.RegularPages "Type" "posts").ByDate.Reverse -}}
-{{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
 <content>
   <h1>{{ .Title }}</h1>
 
@@ -18,24 +17,15 @@
   {{- if $cats }}
   <div class="archive-head page-bar">
     <nav class="archive-cats" aria-label="按分类筛选">
-      <a href="#all" data-cat="" aria-pressed="true">全部</a>
+      <a href="#archive-list" data-cat="" aria-pressed="true">全部</a>
       {{- range $c := $cats }}
       <a href="{{ $c.url }}" data-cat="{{ $c.name }}" aria-pressed="false">{{ $c.name }}</a>
       {{- end }}
     </nav>
-    {{ if .Site.Params.showPostCount }}<p class="list-count">共 <span id="archive-count">{{ len $posts }}</span> 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
+    {{- if .Site.Params.showPostCount }}<p class="list-count">共 <span id="archive-count">{{ len $posts }}</span> 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
   </div>
 
-  <ul class="post-list" id="archive-list">
-    {{- range $posts }}
-    <li class="post-item" data-cats="{{ delimit .Params.categories " " }}">
-      <div class="post-item-main">
-        <a class="post-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
-      </div>
-      <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
-    </li>
-    {{- end }}
-  </ul>
+  {{ partial "post-list.html" (dict "pages" $posts "id" "archive-list" "withCats" true) }}
   {{- end }}
 
 </content>

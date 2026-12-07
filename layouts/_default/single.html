@@ -50,8 +50,11 @@
 {{- end }}
 
 {{ if $tocEnabled }}
-<div class="toc">{{- $tocHTML := partial "toc.html" . -}}
-{{- partial "toc-anchors.html" (dict "html" $tocHTML "page" .) | safeHTML -}}
+{{- $tocHTML := .TableOfContents -}}
+{{- if and $tocHTML (ne $tocHTML "<nav id=\"TableOfContents\"></nav>") -}}
+{{- $tocHTML = printf `<aside class="toc-nav" role="navigation" aria-label="目录">%s</aside>` $tocHTML -}}
+{{- end }}
+<div class="toc">{{- partial "toc-anchors.html" (dict "html" $tocHTML "page" .) | safeHTML -}}
 </div>{{ end }}
 
 {{ end }}

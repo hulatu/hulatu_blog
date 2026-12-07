@@ -3,7 +3,6 @@ title = "胡拉图说"
 locale = "zh-CN"
 hasCJKLanguage = true
 enableRobotsTXT = true
-enableGitInfo = true
 
 disableKinds = ["taxonomy"]
 

@@ -26,7 +26,7 @@
     if (!a) return;
     event.preventDefault();
     var cat = a.getAttribute('data-cat') || '';
-    history.replaceState(null, '', cat ? '#cat-' + encodeURIComponent(cat) : '#all');
+    history.replaceState(null, '', cat ? '#cat-' + encodeURIComponent(cat) : '#archive-list');
     apply(cat);
   });
 

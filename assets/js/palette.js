@@ -10,10 +10,7 @@
     if (indexCache) return Promise.resolve(indexCache);
     if (indexPromise) return indexPromise;
     indexFailed = false;
-    var versionEl = document.querySelector('meta[name="search-index-version"]');
-    var version = versionEl ? versionEl.getAttribute('content') : '';
-    var indexUrl = '/index.json' + (version ? '?v=' + encodeURIComponent(version) : '');
-    indexPromise = fetch(indexUrl)
+    indexPromise = fetch('/index.json')
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();

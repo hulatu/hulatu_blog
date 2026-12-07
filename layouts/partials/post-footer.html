@@ -1,13 +1,6 @@
 {{- $page := . -}}
-{{- $allPosts := (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByDate.Reverse -}}
-{{- $olderPage := false -}}
-{{- $newerPage := false -}}
-{{- range $i, $p := $allPosts -}}
-  {{- if eq $p.RelPermalink $page.RelPermalink -}}
-    {{- if lt (add $i 1) (len $allPosts) -}}{{- $olderPage = index $allPosts (add $i 1) -}}{{- end -}}
-    {{- if gt $i 0 -}}{{- $newerPage = index $allPosts (sub $i 1) -}}{{- end -}}
-  {{- end -}}
-{{- end -}}
+{{- $olderPage := .PrevInSection -}}
+{{- $newerPage := .NextInSection -}}
 {{- $exclude := slice $page.RelPermalink -}}
 {{- with $olderPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
 {{- with $newerPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
