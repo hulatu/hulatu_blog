@@ -1,21 +1,12 @@
 """维护 data/pinyin.json —— 标题锚点用的「汉字 → 拼音」字典。
 
-md 里只写 `## 习惯`，锚点由 layouts/partials/heading-slug.html 在构建时算出来。
-算拼音要一张字表，就是本脚本维护的 data/pinyin.json；本脚本只动这个 JSON。
+md 里只写 `## 习惯`，锚点由 layouts/partials/heading-slug.html 构建时算出。
+拼音用 macOS Foundation 转写，Linux 构建机只查表，所以在本机运行。
 
-拼音转写用 macOS 的 Foundation（NSStringTransformToLatin），Linux 构建机没有，
-所以要在本机把字表算好、提交上去，云端只查表。
-
-── 用法 ────────────────────────────────────────────────────────────────
-  python3 scripts/sync-pinyin.py            # 补齐缺字（需要 macOS）
-  python3 scripts/sync-pinyin.py --dry-run  # 只打印会补哪些字
-  python3 scripts/sync-pinyin.py --check    # 只检查：缺字就退出码 1
-
-── 缺字会发生什么 ──────────────────────────────────────────────────────
-heading-slug.html 遇到字典里没有的汉字会**整条回退**成中文锚点
-（`#%E4%B9%A0%E6%83%AF` 这种），不会算出半截拼音。
-所以缺字不会让站点坏掉，只是那一节的链接变丑 —— `--check` 就是用来提前发现它的。
-⚠️ 新增文章用了生僻字，记得跑一次本脚本再提交。
+用法：
+  python3 scripts/sync-pinyin.py            # 补齐缺字
+  python3 scripts/sync-pinyin.py --dry-run  # 预览
+  python3 scripts/sync-pinyin.py --check    # 缺字时退出码 1
 """
 
 from __future__ import annotations
@@ -51,11 +42,7 @@ function run(argv) {
 """
 
 def iter_heading_texts(path: Path):
-    """遍历一个 md 文件里的标题文字，跳过 front matter 与围栏代码块。
-
-    两种写法都要覆盖：`## 标题`（ATX）和「标题 + ----」（Setext）。
-    本站早期文章大量使用下划线式标题，漏掉它们会算漏一批汉字。
-    """
+    """遍历 md 文件里的标题文字，跳过 front matter 与围栏代码块；覆盖 ATX 与 Setext 两种写法。"""
     lines = path.read_text(encoding="utf-8").split("\n")
     start = 0
     if lines and lines[0].strip() == "---":

@@ -52,11 +52,7 @@ export async function onRequest(context) {
 
     const target = `https://hulatu.goatcounter.com/counter${pagePath}.json`;
 
-    /* GoatCounter 对「没有任何记录」的路径返回 404，响应体仍是合法 JSON（计数全 0）。
-       从 Cloudflare 的出口请求这个 404 时，连接还会被上游重置，fetch 直接抛错。
-       两种情况都只说明「这一页还没有计数」，不能当成接口故障：否则每篇新文章
-       （或还没被访问过的文章）都会因为 502 而把阅读数整块隐藏。
-       所以统一回 0，保证阅读数始终有值；真正的故障只是短暂显示 0，5 分钟后自愈。 */
+    /* 上游 404（无记录）或请求失败都返回 0，保证阅读数始终有值。 */
     let count = { count: '0', count_unique: '0' };
     try {
       const upstream = await fetch(target, {
