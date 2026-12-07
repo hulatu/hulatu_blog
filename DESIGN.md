@@ -49,6 +49,8 @@ hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；�
 
 字号统一使用 `--text-*` 角色 token；结构间距使用 `--space-*`，小于 12px 的光学微调可以保留原值。语义字号固定 8 档：caption 12 / small 13 / meta 14 / ui 16 / body 18 / h3 21 / h2 26 / h1 34；480px 断点只对 H1、H2 保留字面量。
 
+圆角固定 4 档：`--radius-xs` 2px / `--radius-md` 6px / `--radius-pill` 999px / `--radius-round` 50%。阴影分 `--shadow-sm / md / lg` 三层，深色模式只覆盖这三层；焦点环用 `--ring-soft / strong / border / accent`，不混进阴影。动效时长 `--t-fast` .15s / `--t-base` .2s / `--t-slow` .25s，入场和图片淡入的 0.3s 以上时长单独保留。
+
 ## 页面骨架
 
 ### 页面开头
