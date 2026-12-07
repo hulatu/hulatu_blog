@@ -1,10 +1,12 @@
 {{- $pages := .pages -}}
 {{- $empty := .empty | default "这里还没有内容。" -}}
 {{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
+{{- $id := .id -}}
+{{- $withCats := .withCats -}}
 
-<ul class="post-list">
+<ul class="post-list"{{ with $id }} id="{{ . }}"{{ end }}>
   {{- range $pages }}
-  <li class="post-item">
+  <li class="post-item"{{ if $withCats }} data-cats="{{ delimit .Params.categories " " }}"{{ end }}>
     <div class="post-item-main">
       <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
     </div>

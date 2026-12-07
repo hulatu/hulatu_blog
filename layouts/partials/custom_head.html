@@ -1,143 +1,34 @@
-<script>
-  if ('onpagereveal' in window) window.addEventListener('pagereveal', function (e) {
-    var d = document, old = d.querySelectorAll('[data-vt-title]'), i, el = null;
-    for (i = 0; i < old.length; i++) { old[i].style.viewTransitionName = ''; old[i].removeAttribute('data-vt-title'); }
-    var act = window.navigation && navigation.activation;
-    if (!e.viewTransition || !act || !act.from) return;
-    var from = new URL(act.from.url), P = /^\/posts\/\d{4}\//;
-    if (from.origin !== location.origin) return;
-    if (P.test(location.pathname) && /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/)?$/.test(from.pathname)) {
-      el = d.querySelector('main h1');
-    } else if (P.test(from.pathname)) {
-      var a = d.querySelectorAll('.post-list a');
-      for (i = 0; i < a.length; i++) if (a[i].pathname === from.pathname) { el = a[i]; break; }
-    }
-    if (!el) return;
-    el.style.viewTransitionName = 'post-title';
-    el.setAttribute('data-vt-title', '');
-    e.viewTransition.finished.finally(function () { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-title'); });
-  });
-</script>{{- with .Content -}}
+{{- /* 图片域名预连接：只有正文真的引用了图床时才发 */ -}}
+{{- with .Content -}}
   {{- if and (strings.Contains . "img.hulatu.com") (strings.Contains . "<img") }}
 <link rel="preconnect" href="https://img.hulatu.com">
 <link rel="dns-prefetch" href="https://img.hulatu.com">
   {{- end -}}
-{{- end }}<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf9">
+{{- end }}
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
-<meta name="search-index-version" content="{{ now.Unix }}"><link rel="ard" href="/.well-known/ard.json">{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">{{- $printCss := resources.Get "css/print.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $printCss.RelPermalink }}" integrity="{{ $printCss.Data.Integrity }}" media="print" crossorigin="anonymous">
-{{- if not .IsHome }}{{- $siteJS := slice (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint -}}
+<link rel="ard" href="/.well-known/ard.json">
+{{- /* 样式 */ -}}
+{{- $css := resources.Get "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+{{- /* 运行时配置（head.js 读取） */ -}}
+{{- if not .IsHome }}
+{{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint }}
+<meta name="palette-js" content="{{ $paletteJS.RelPermalink }}" data-integrity="{{ $paletteJS.Data.Integrity }}">
+{{- end }}
+{{- with site.Params.analytics }}{{ with .goatcounter }}
+<meta name="goatcounter" content="{{ . }}">
+{{- end }}{{ end }}
+{{- /* 脚本：head.js 全站加载；site.js 仅内页 */ -}}
+{{- $headJS := resources.Get "js/head.js" | minify | fingerprint }}
+<script src="{{ $headJS.RelPermalink }}" integrity="{{ $headJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- if not .IsHome }}
+{{- $siteJS := slice (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint }}
 <script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint -}}
-<script>
-  (function () {
-    var url = "{{ $paletteJS.RelPermalink }}";
-    var integrity = "{{ $paletteJS.Data.Integrity }}";
-    var state = 0, pending = null;
-
-    function detach() {
-      document.removeEventListener('keydown', onKey, true);
-      var btn = document.getElementById('hlOpenCmdBtn');
-      if (btn) {
-        btn.removeEventListener('click', onOpen, true);
-        btn.removeEventListener('pointerenter', warm);
-        btn.removeEventListener('touchstart', warm);
-      }
-      var random = document.getElementById('archive-random');
-      if (random) random.removeEventListener('click', onRandom, true);
-    }
-
-    function load(action) {
-      if (state === 2) { if (action) action(); return; }
-      if (action) pending = action;
-      if (state === 1) return;
-      state = 1;
-      var s = document.createElement('script');
-      s.src = url;
-      s.async = false;
-      s.integrity = integrity;
-      s.crossOrigin = 'anonymous';
-      s.onload = function () {
-        state = 2;
-        detach();
-        var run = pending;
-        pending = null;
-        if (run) run();
-      };
-      s.onerror = function () { state = 0; pending = null; };
-      document.head.appendChild(s);
-    }
-
-    function open() { load(function () { if (window.__hlOpenCmd) window.__hlOpenCmd(); }); }
-    function random() { load(function () { if (window.__hlRandom) window.__hlRandom(); }); }
-    function warm() { load(null); }
-
-    function typing() {
-      var el = document.activeElement;
-      var tag = el ? el.tagName : '';
-      return tag === 'INPUT' || tag === 'TEXTAREA';
-    }
-
-    function onKey(e) {
-      var k = (e.key || '').toLowerCase();
-      if ((e.key === '/' && !typing()) || ((e.metaKey || e.ctrlKey) && k === 'k')) {
-        e.preventDefault();
-        open();
-      }
-    }
-    function onOpen(e) { e.preventDefault(); open(); }
-    function onRandom(e) { e.preventDefault(); random(); }
-
-    function init() {
-      var btn = document.getElementById('hlOpenCmdBtn');
-      document.addEventListener('keydown', onKey, true);
-      if (btn) {
-        btn.addEventListener('click', onOpen, true);
-        btn.addEventListener('pointerenter', warm);
-        btn.addEventListener('touchstart', warm, { passive: true });
-      }
-      var randomLink = document.getElementById('archive-random');
-      if (randomLink) randomLink.addEventListener('click', onRandom, true);
-    }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
-  })();</script>{{- end }}{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
-{{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint -}}
+{{- end }}
+{{- if and .IsPage (in (slice "posts" "weekly") .Type) }}
+{{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint }}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- end -}}<noscript><style>.nav-search{display:none}</style></noscript>{{- with site.Params.analytics -}}
-  {{- with .goatcounter -}}
-    <script>
-      (function () {
-
-        if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
-        var loaded = false;
-        function load() {
-          if (loaded) return;
-          loaded = true;
-          var endpoint = "{{ . }}";
-          var s = document.createElement("script");
-          s.async = true;
-          s.src = "/stats/count.js";
-          s.dataset.goatcounter = endpoint;
-          document.body.appendChild(s);
-        }
-        function schedule() {
-          if ("requestIdleCallback" in window) {
-            window.requestIdleCallback(load, { timeout: 2000 });
-          } else {
-            window.addEventListener("scroll", load, { once: true, passive: true });
-            window.addEventListener("pointerdown", load, { once: true, passive: true });
-            setTimeout(load, 3000);
-          }
-        }
-        if (document.prerendering) {
-          document.addEventListener("prerenderingchange", schedule, { once: true });
-        } else {
-          schedule();
-        }
-      })();
-</script>
-  {{- end -}}
-{{- end -}}<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}]}</script>
+{{- end }}
+<noscript><style>.nav-search{display:none}</style></noscript>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}]}</script>

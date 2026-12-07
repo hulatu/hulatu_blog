@@ -1,5 +1,0 @@
-{{- $hasCode := and .IsPage (strings.Contains .Content "class=\"highlight\"") -}}
-{{- if $hasCode -}}
-{{- $codeCopyJs := resources.Get "js/code-copy.js" | minify | fingerprint -}}
-<script src="{{ $codeCopyJs.RelPermalink }}" integrity="{{ $codeCopyJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- end -}}

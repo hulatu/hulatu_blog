@@ -1,4 +1,0 @@
-{{- if and .IsPage (strings.Contains .Content "class=\"footnote-ref\"") -}}
-{{- $fnJs := resources.Get "js/footnote.js" | minify | fingerprint -}}
-<script src="{{ $fnJs.RelPermalink }}" integrity="{{ $fnJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- end -}}

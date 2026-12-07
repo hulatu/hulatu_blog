@@ -38,25 +38,4 @@
   {{- else }}
   <p><small>另有一路周刊专线：<code>{{ $weeklyFeed }}</code></small></p>
   {{- end }}
-  <script>
-    (function () {
-      var btn = document.querySelector('.feed-copy');
-      var status = document.getElementById('feed-copy-status');
-      if (!btn || !navigator.clipboard) return;
-      btn.hidden = false;
-      var text = btn.getAttribute('data-copy');
-      btn.addEventListener('click', function () {
-        navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = '已复制';
-          btn.classList.add('is-copied');
-          if (status) status.textContent = '订阅地址已复制';
-          setTimeout(function () {
-            btn.textContent = '复制';
-            btn.classList.remove('is-copied');
-            if (status) status.textContent = '';
-          }, 1600);
-        });
-      });
-    })();
-  </script>
 </content>

@@ -1,15 +1,55 @@
-<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary }}{{ else }}{{ with .Site.Params.Description }}{{ . }}{{ end }}{{ end }}{{ end }}">
-
+{{- $pageTitle := .Title -}}
+{{- if eq .Kind "404" }}{{ $pageTitle = "这一页不在账上" }}{{ end -}}
+{{- $desc := "" -}}
+{{- with .Description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary }}{{ else }}{{ with .Site.Params.Description }}{{ $desc = . }}{{ end }}{{ end }}{{ end -}}
+{{- $ogImage := "" -}}
+{{- if and .IsPage (in (slice "posts" "weekly") .Type) -}}
+  {{- $rel := printf "images/og/%s.png" .Slug -}}
+  {{- if fileExists (printf "static/%s" $rel) }}{{ $ogImage = $rel | absURL }}{{ end -}}
+{{- end -}}
+{{- if not $ogImage }}{{ with .Site.Params.images }}{{ $ogImage = index . 0 | absURL }}{{ end }}{{ end -}}
+<meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
 
-{{ partial "opengraph.html" . }}
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ $pageTitle }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:locale" content="{{ .Site.Language.Locale | replaceRE "-" "_" }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+{{- with $ogImage }}
+<meta property="og:image" content="{{ . }}">
+<meta property="og:image:alt" content="{{ $pageTitle }}">
+{{- end }}
+{{- if and .IsPage (in (slice "posts" "weekly") .Type) }}
+{{- with .Date }}
+<meta property="article:published_time" content="{{ .Format "2006-01-02T15:04:05-07:00" }}">
+{{- end }}
+{{- with .Lastmod }}
+<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05-07:00" }}">
+{{- end }}
+<meta property="article:author" content="{{ "about/" | absURL }}">
+{{- with .Params.categories }}
+{{- range first 1 . }}
+<meta property="article:section" content="{{ . }}">
+{{- end }}
+{{- end }}
+{{- end }}
 
-{{ partial "twitter_cards.html" . }}{{- $ogW := .Site.Params.ogImageWidth -}}
+<meta name="twitter:card" content="summary_large_image">
+{{- with $ogImage }}
+<meta name="twitter:image" content="{{ . }}">
+<meta name="twitter:image:alt" content="{{ $pageTitle }}">
+{{- end }}
+<meta name="twitter:title" content="{{ $pageTitle }}">
+<meta name="twitter:description" content="{{ $desc }}">
+{{- $ogW := .Site.Params.ogImageWidth -}}
 {{- $ogH := .Site.Params.ogImageHeight -}}
 {{- if and $ogW $ogH -}}
 <meta property="og:image:width" content="{{ $ogW }}">
 <meta property="og:image:height" content="{{ $ogH }}">
-{{- end -}}{{- $img := partial "og-image.html" . -}}
+{{- end -}}
+
 {{- if .IsHome -}}
   {{- $ld := dict "@context" "https://schema.org" "@type" "WebSite"
       "name" .Site.Title "url" .Site.BaseURL "inLanguage" .Site.Language.Locale
@@ -44,7 +84,7 @@
       "inLanguage" .Site.Language.Locale
       "author" (dict "@type" "Person" "@id" (printf "%s#person" .Site.BaseURL) "name" .Site.Params.author.name "url" (absURL "about/"))
       "publisher" (dict "@type" "Organization" "name" .Site.Title)
-      "image" (slice $img) -}}
+      "image" (slice $ogImage) -}}
   {{- with .Date -}}
     {{- $ld = merge $ld (dict "datePublished" (.Format "2006-01-02T15:04:05-07:00")) -}}
   {{- end -}}

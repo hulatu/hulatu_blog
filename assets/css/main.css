@@ -2289,3 +2289,93 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
   .archive-cats a { font-size: var(--text-sm); }
 }
 
+
+/* ===== 打印 ===== */
+@media print {
+  content.long-form blockquote {
+    background: none;
+    padding-left: 1em;
+    border-left: 2px solid #000;
+  }
+  content.long-form blockquote::before { content: none; }
+
+  :is(content, content.long-form) blockquote.callout {
+    background: none;
+    border-left: 2px solid #000;
+  }
+  .callout-title { color: #000; }
+
+  .code-head .code-copy { display: none; }
+
+  div.toc, .toc-mobile { display: none; }
+
+  .post-nav { display: none; }
+  .reading-progress { display: none; }
+  .back-top { display: none; }
+  .heading-anchor { display: none; }
+  .hl-toast { display: none; }
+  .giscus-wrap { display: none; }
+  .fn-pop { display: none; }
+  .image-zoom-overlay { display: none !important; }
+  .heatmap-block { display: none; }
+
+  .mermaid-light { display: block; }
+  .mermaid-dark  { display: none; }
+
+  html.chart-anim .month-bar { transform: none; }
+  html.chart-anim .heatmap { clip-path: none; }
+
+  @page { margin: 16mm 14mm; }
+
+  header, footer, .skip-link { display: none; }
+
+  body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
+  content { line-height: 1.5; }
+
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  pre, table, figure, blockquote { break-inside: avoid; page-break-inside: avoid; }
+
+  pre, pre.chroma {
+    white-space: pre-wrap; word-break: break-word;
+    background: transparent; border: 1px solid #bbb;
+    border-radius: 0;
+  }
+  div.highlight code { background: transparent; }
+  code { background: transparent; border-color: #ddd; }
+  a    { color: #000; text-decoration: none; }
+  img  { max-width: 100%; height: auto; }
+
+  .print-url {
+    display: block;
+    margin-top: 1.5em; padding-top: 0.5em;
+    border-top: 1px dashed #999;
+    font-family: var(--font-secondary); font-size: 9pt; color: #555;
+    word-break: break-all;
+  }
+}
+
+/* ===== 入场（由 JS 加类触发，逻辑见 page-entrance / index） ===== */
+@media (prefers-reduced-motion: no-preference) {
+  html.page-enter main {
+    animation: page-enter 0.3s cubic-bezier(0.22, 0.65, 0.28, 1) both;
+  }
+  @keyframes page-enter {
+    from { opacity: 0.25; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (min-width: 621px) and (hover: hover) and (pointer: fine) {
+    html.home-enter .home-mark { animation: home-rise 0.52s cubic-bezier(0.22, 0.65, 0.28, 1) both; }
+    html.home-enter .home-intro { animation: home-rise 0.52s cubic-bezier(0.22, 0.65, 0.28, 1) 0.08s both; }
+    html.home-enter .home-links { animation: home-rise-sm 0.36s cubic-bezier(0.22, 0.65, 0.28, 1) 0.28s both; }
+    html.home-enter .home-row .btn-subscribe { animation: home-rise-sm 0.36s cubic-bezier(0.22, 0.65, 0.28, 1) 0.34s both; }
+  }
+  @keyframes home-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes home-rise-sm {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}

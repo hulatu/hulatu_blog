@@ -4,7 +4,9 @@
   <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  {{- partial "favicon.html" . -}}
+  {{- $iconV := "3" }}
+  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}?v={{ $iconV }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}?v={{ $iconV }}"><link rel="manifest" href="{{ "manifest.webmanifest" | relURL }}">
   <title>{{- block "title" . }}{{ with .Title }}{{ . }} | {{ end }}{{ .Site.Title }}{{- end }}</title>{{- if partial "noindex.html" . }}
   <meta name="robots" content="noindex, follow">
   {{- end }}
@@ -37,7 +39,22 @@
   <footer>
     {{- partial "footer.html" . -}}
   </footer>
-  {{- end }}{{- partial "back-top.html" . -}}{{- partial "code-copy.html" . -}}{{- partial "footnote.html" . -}}
+  {{- end }}
+  {{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) }}
+  {{- $longList := in (slice "/archive/" "/weekly/") .RelPermalink }}
+  {{- if or $longForm $longList }}
+  <a class="back-top" href="#top" aria-label="返回顶部" title="返回顶部">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+  </a>
+  {{- end }}
+  {{- if and .IsPage (strings.Contains .Content "class=\"highlight\"") }}
+  {{- $codeCopyJs := resources.Get "js/code-copy.js" | minify | fingerprint }}
+  <script src="{{ $codeCopyJs.RelPermalink }}" integrity="{{ $codeCopyJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
+  {{- end }}
+  {{- if and .IsPage (strings.Contains .Content "class=\"footnote-ref\"") }}
+  {{- $fnJs := resources.Get "js/footnote.js" | minify | fingerprint }}
+  <script src="{{ $fnJs.RelPermalink }}" integrity="{{ $fnJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
+  {{- end }}
 
   {{- partial "page-entrance.html" . -}}
   {{- if not .IsHome }}{{- partial "custom_body.html" . -}}{{- end }}
