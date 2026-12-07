@@ -6,6 +6,7 @@ hideDate: true
 toc: false
 comments: false
 longForm: true
+noindex: true
 ---
 
 这一页把正文里会用到的东西都渲染一遍。以后改字号、行高、段距、颜色或引用框，先来这里看一眼，就知道有没有把哪个元素弄坏。

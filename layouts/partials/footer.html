@@ -1,6 +1,6 @@
 <div class="footer-inner">
   <p class="footer-links">
-    <a href="{{ "feed/" | relURL }}">RSS</a>
+    <a href="{{ "index.xml" | relURL }}">RSS</a>
     <a href="{{ "about/" | relURL }}">关于</a>
     {{ partial "hello.html" (dict "text" "写信" "email" .Site.Params.author.email) }}
     <a href="{{ "privacy/" | relURL }}">隐私</a>

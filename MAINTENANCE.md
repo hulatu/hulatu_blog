@@ -80,7 +80,7 @@ archetypes/             新文章 / 周刊模板
 | `/categories/` | `_default/categories.html` | 分类总览 |
 | `/tools/` | `_default/tools.html` | 工具页 |
 | `/run/` | `_default/run.html` | Garmin 数据 |
-| `/feed/` | `partials/feed-view.html` | RSS 浏览器视图 |
+| 旧 `/feed/` | `static/_redirects` | 301 到 `/index.xml` / `/weekly/index.xml` |
 | `/404.html` | `layouts/404.html` | 404 |
 
 ## 订阅
@@ -88,7 +88,7 @@ archetypes/             新文章 / 周刊模板
 | 入口 | 地址 | 规则 |
 |---|---|---|
 | 机器（聚合站 / 阅读器） | `/index.xml`、`/weekly/index.xml` | 永远纯 XML；聚合站提交这两个，改名会断订阅 |
-| 人看 | `/feed/`、`/feed/weekly/` | 说明页；顶栏、首页、页脚所有「订阅 / RSS」指向这里，文章末尾不放 |
+| 人看 | `/index.xml`、`/weekly/index.xml` | 顶栏、首页、页脚所有「订阅 / RSS」直接指向订阅源，文章末尾不放 |
 | 别名 | `/feed.xml`、`/rss.xml` | 301 到 `/index.xml` |
 
 不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`，中间件只剩 www 兜底。

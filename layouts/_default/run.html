@@ -40,6 +40,19 @@
 {{- $firstYear := "" -}}
 {{- with index $byYear 0 }}{{ $firstYear = index . "year" }}{{ end -}}
 
+{{- $longestDistance := "—" }}{{ with index $longest "distance_km" }}{{ $longestDistance = printf "%.2f" . }}{{ end -}}
+{{- $longestDate := index $longest "date" | default "" -}}
+{{- $fastestPace := index $fastest "pace" | default "—" -}}
+{{- $fastestDate := index $fastest "date" | default "" -}}
+{{- $mostCaloriesValue := "—" }}{{ with index $mostCalories "calories" }}{{ $mostCaloriesValue = printf "%d" (int .) }}{{ end -}}
+{{- $mostCaloriesDate := index $mostCalories "date" | default "" -}}
+{{- $highestHrValue := "—" }}{{ with index $highestHr "avg_hr" }}{{ $highestHrValue = printf "%d" (int .) }}{{ end -}}
+{{- $highestHrDate := index $highestHr "date" | default "" -}}
+{{- $recent7Sub := printf "%.1f km" (float (index $recent7 "distance_km" | default 0)) -}}
+{{- with index $recent7 "pace" }}{{ $recent7Sub = printf "%s · %s" $recent7Sub . }}{{ end -}}
+{{- $recent30Sub := printf "%.1f km" (float (index $recent30 "distance_km" | default 0)) -}}
+{{- with index $recent30 "pace" }}{{ $recent30Sub = printf "%s · %s" $recent30Sub . }}{{ end -}}
+
 <h1>{{ partial "orphan-safe.html" .Title }}</h1>
 
 <content>
@@ -47,99 +60,43 @@
 
   <h2>总览</h2>
   <div class="stats-grid">
-    <div class="stat">
-      <span class="stat-label">累计跑步</span>
-      <span class="stat-value">{{ $totalCount }}<span class="stat-unit"> 次</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">累计里程</span>
-      <span class="stat-value">{{ printf "%.1f" $totalDistance }}<span class="stat-unit"> km</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">累计时长</span>
-      <span class="stat-value">{{ printf "%.1f" (math.Div $totalDuration 3600.0) }}<span class="stat-unit"> 小时</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">平均配速</span>
-      <span class="stat-value">{{ if $totalPace }}{{ $totalPace }}{{ else }}—{{ end }}<span class="stat-unit"> min/km</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">累计消耗</span>
-      <span class="stat-value">{{ printf "%d" $totalCalories }}<span class="stat-unit"> kcal</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">平均心率</span>
-      <span class="stat-value">{{ printf "%d" $totalHr }}<span class="stat-unit"> bpm</span></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">最长单次</span>
-      <span class="stat-value">{{ with index $longest "distance_km" }}{{ printf "%.2f" . }}{{ else }}—{{ end }}<span class="stat-unit"> km</span></span>
-      <span class="stat-sub">{{ with index $longest "date" }}{{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">最快平均配速</span>
-      <span class="stat-value">{{ with index $fastest "pace" }}{{ . }}{{ else }}—{{ end }}<span class="stat-unit"> min/km</span></span>
-      <span class="stat-sub">{{ with index $fastest "date" }}{{ . }}{{ end }}</span>
-    </div>
+    {{- range slice
+      (dict "label" "累计跑步" "value" $totalCount "unit" " 次")
+      (dict "label" "累计里程" "value" (printf "%.1f" $totalDistance) "unit" " km")
+      (dict "label" "累计时长" "value" (printf "%.1f" (math.Div $totalDuration 3600.0)) "unit" " 小时")
+      (dict "label" "平均配速" "value" (or $totalPace "—") "unit" " min/km")
+      (dict "label" "累计消耗" "value" (printf "%d" $totalCalories) "unit" " kcal")
+      (dict "label" "平均心率" "value" (printf "%d" $totalHr) "unit" " bpm")
+      (dict "label" "最长单次" "value" $longestDistance "unit" " km" "sub" $longestDate)
+      (dict "label" "最快平均配速" "value" $fastestPace "unit" " min/km" "sub" $fastestDate)
+    }}{{ partial "stat.html" . }}{{ end }}
   </div>
 
   <h2>近期状态</h2>
   <div class="stats-grid">
-    <div class="stat">
-      <span class="stat-label">近 7 天</span>
-      <span class="stat-value">{{ index $recent7 "count" | default 0 }}<span class="stat-unit"> 次</span></span>
-      <span class="stat-sub">{{ printf "%.1f" (float (index $recent7 "distance_km" | default 0)) }} km{{ with index $recent7 "pace" }} · {{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">近 30 天</span>
-      <span class="stat-value">{{ index $recent30 "count" | default 0 }}<span class="stat-unit"> 次</span></span>
-      <span class="stat-sub">{{ printf "%.1f" (float (index $recent30 "distance_km" | default 0)) }} km{{ with index $recent30 "pace" }} · {{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">当前连续</span>
-      <span class="stat-value">{{ $stats.streak_current | default 0 }}<span class="stat-unit"> 天</span></span>
-      <span class="stat-sub">截至最新一条记录</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">最长连续</span>
-      <span class="stat-value">{{ $stats.streak_longest | default 0 }}<span class="stat-unit"> 天</span></span>
-      <span class="stat-sub">有跑步记录的天数</span>
-    </div>
+    {{- range slice
+      (dict "label" "近 7 天" "value" (index $recent7 "count" | default 0) "unit" " 次" "sub" $recent7Sub)
+      (dict "label" "近 30 天" "value" (index $recent30 "count" | default 0) "unit" " 次" "sub" $recent30Sub)
+      (dict "label" "当前连续" "value" ($stats.streak_current | default 0) "unit" " 天" "sub" "截至最新一条记录")
+      (dict "label" "最长连续" "value" ($stats.streak_longest | default 0) "unit" " 天" "sub" "有跑步记录的天数")
+    }}{{ partial "stat.html" . }}{{ end }}
   </div>
 
   <h2>个人纪录</h2>
   <div class="stats-grid">
-    <div class="stat">
-      <span class="stat-label">最长距离</span>
-      <span class="stat-value">{{ with index $longest "distance_km" }}{{ printf "%.2f" . }}{{ else }}—{{ end }}<span class="stat-unit"> km</span></span>
-      <span class="stat-sub">{{ with index $longest "date" }}{{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">最快平均配速</span>
-      <span class="stat-value">{{ with index $fastest "pace" }}{{ . }}{{ else }}—{{ end }}<span class="stat-unit"> min/km</span></span>
-      <span class="stat-sub">{{ with index $fastest "date" }}{{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">单次最多消耗</span>
-      <span class="stat-value">{{ with index $mostCalories "calories" }}{{ printf "%d" (int .) }}{{ else }}—{{ end }}<span class="stat-unit"> kcal</span></span>
-      <span class="stat-sub">{{ with index $mostCalories "date" }}{{ . }}{{ end }}</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">最高平均心率</span>
-      <span class="stat-value">{{ with index $highestHr "avg_hr" }}{{ printf "%d" (int .) }}{{ else }}—{{ end }}<span class="stat-unit"> bpm</span></span>
-      <span class="stat-sub">{{ with index $highestHr "date" }}{{ . }}{{ end }}</span>
-    </div>
+    {{- range slice
+      (dict "label" "最长距离" "value" $longestDistance "unit" " km" "sub" $longestDate)
+      (dict "label" "最快平均配速" "value" $fastestPace "unit" " min/km" "sub" $fastestDate)
+      (dict "label" "单次最多消耗" "value" $mostCaloriesValue "unit" " kcal" "sub" $mostCaloriesDate)
+      (dict "label" "最高平均心率" "value" $highestHrValue "unit" " bpm" "sub" $highestHrDate)
+    }}{{ partial "stat.html" . }}{{ end }}
   </div>
 
   {{ with $yearly }}
     <h2>年度汇总</h2>
     <div class="stats-grid stats-grid-auto">
       {{ range $year := . }}
-        <div class="stat">
-          <span class="stat-label">{{ index $year "year" }} 年</span>
-          <span class="stat-value">{{ printf "%.1f" (float (index $year "distance_km")) }}<span class="stat-unit"> km</span></span>
-          <span class="stat-sub">{{ index $year "count" }} 次 · 配速 {{ with index $year "pace" }}{{ . }}{{ end }}</span>
-        </div>
+        {{ partial "stat.html" (dict "label" (printf "%s 年" (index $year "year")) "value" (printf "%.1f" (float (index $year "distance_km"))) "unit" " km" "sub" (printf "%d 次 · 配速 %s" (int (index $year "count")) (index $year "pace" | default "—"))) }}
       {{ end }}
     </div>
   {{ end }}

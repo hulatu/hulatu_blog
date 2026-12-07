@@ -62,7 +62,7 @@ archetypes/         新文章 / 周刊模板
 - `/categories/` 分类总览。
 - `/tools/` 自用工具；`/run/` Garmin 跑步数据。
 - `/about/` 关于；`/map/` 站点地图；`/roll/` 邻居。
-- `/feed/`、`/feed/weekly/` RSS 浏览器视图。
+- `/index.xml`、`/weekly/index.xml` 订阅源；旧 `/feed/` 已 301 到对应订阅源。
 
 ## 写作
 

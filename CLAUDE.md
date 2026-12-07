@@ -47,7 +47,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - `assets/css/main.css` 唯一 CSS；`assets/js/` 只有搜索、目录、图片放大、脚注、代码复制、阅读数。
 - `data/`：`tools.yaml`、`runs.json`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。
-- `functions/` Cloudflare Functions：`www` 跳转、RSS 内容协商、GoatCounter/阅读数代理。
+- `functions/` Cloudflare Functions：`www` 跳转、GoatCounter/阅读数代理。
 - `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验与 Garmin 同步。
 
 ## 边界与坑
