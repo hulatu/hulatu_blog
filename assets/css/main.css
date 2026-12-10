@@ -1671,6 +1671,32 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
 .comments-body .twikoo .tk-input__count { color: var(--c-muted); opacity: 0.65; }
 .comments-body .twikoo .tk-preview,
 .comments-body .twikoo .tk-submit-action-icon.__markdown { display: none; }
+.comments-body .twikoo .tk-comments-container.tk-loading-parent--relative { position: static; }
+.comments-body .twikoo .tk-loading-mask {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.comments-body .twikoo .tk-loading-mask::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--c-border);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.comments-body .twikoo .tk-loading-spinner .circular {
+  width: 24px;
+  height: 24px;
+  animation-duration: 0.9s;
+}
+.comments-body .twikoo .tk-loading-spinner .path {
+  stroke: var(--c-accent);
+  stroke-width: 3;
+}
 .comments-body .twikoo .tk-submit .tk-send {
   display: inline-flex;
   align-items: center;
