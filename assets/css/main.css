@@ -1677,7 +1677,11 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.comments-body .twikoo .tk-loading-mask::before {
+.comments-body .twikoo .tk-loading-spinner {
+  position: relative;
+  transform: translateY(18px);
+}
+.comments-body .twikoo .tk-loading-spinner::before {
   content: "";
   position: absolute;
   top: 50%;
