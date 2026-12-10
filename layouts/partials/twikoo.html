@@ -1,0 +1,25 @@
+{{- with site.Params.twikoo.envId -}}
+  {{- $version := site.Params.twikoo.version | default "2.0.20" -}}
+  {{- $twikooJS := resources.Get (printf "js/vendor/twikoo-%s.min.js" $version) | fingerprint -}}
+  <div class="comments-head">
+    <details class="comments-box is-open" id="comments-box" open><summary class="comments-toggle" id="comments-toggle" role="button" aria-expanded="true" aria-label="收起评论">
+        <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
+      </summary>
+      <div class="comments-body" id="comments-body">
+        <div id="comments-slot"
+          data-src="{{ $twikooJS.RelPermalink }}"
+          data-integrity="{{ $twikooJS.Data.Integrity }}"
+          data-env-id="{{ . }}"
+          data-lang="{{ site.Params.twikoo.lang | default "zh-CN" }}"
+          data-path="{{ $.path | default "" }}"></div>
+      </div>
+    </details><div class="comments-hint">
+      {{- with site.Params.Author.email }}
+      <p class="comments-fallback">欢迎评论，如果不想公开评论或加载有问题，欢迎给我{{ partial "hello.html" (dict "text" "写信" "email" . "subject" "博客评论") }}！</p>
+      {{- end }}
+      <p class="comments-loading" id="comments-loading" hidden aria-live="polite">正在加载评论…</p>
+    </div>
+  </div>
+  {{- $commentsJS := resources.Get "js/twikoo.js" | minify | fingerprint -}}
+  <script src="{{ $commentsJS.RelPermalink }}" integrity="{{ $commentsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}

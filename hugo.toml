@@ -52,16 +52,9 @@ disableKinds = ["taxonomy"]
       "https://x.com/flyhulatu",
     ]
 
-  [params.giscus]
-    repo = "hulatu/hulatu_blog"
-    repoId = "R_kgDOTApIwg"
-    category = "Announcements"
-    categoryId = "DIC_kwDOTApIws4DCXd5"
-    mapping = "pathname"
-    strict = false
-    reactions = true
-    emitMetadata = false
-    inputPosition = "bottom"
+  [params.twikoo]
+    envId = "https://twk.hulatu.com"
+    version = "2.0.20"
     lang = "zh-CN"
 
   [params.analytics]

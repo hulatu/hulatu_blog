@@ -1,20 +1,20 @@
 ---
 title: "隐私政策"
-description: "胡拉图说的隐私政策：本站不收集个人身份信息，不写入追踪 Cookie。这里说明访问日志、评论系统与统计工具各自会处理哪些数据，以及你有哪些选择。"
+description: "胡拉图说的隐私政策：说明本站会处理哪些数据、评论系统与统计工具各自做什么，以及你有哪些选择。"
 noindex: true
 date: 2026-09-19T00:00:00+08:00
 draft: false
 ---
 
-本站是个人博客，不提供账号注册，也**不会主动收集你的姓名、电话、邮箱等个人身份信息**。下面说明访问本站时会涉及的数据处理。
+本站是个人博客，不提供账号注册。只有在你主动发表评论时，才会处理你填写的昵称、邮箱和网址；除此之外，不会主动要求你提供姓名、电话等个人身份信息。下面说明访问本站时会涉及的数据处理。
 
-本政策适用于 `hulatu.com`（含 `www.hulatu.com`）与图床域名 `img.hulatu.com`。
+本政策适用于 `hulatu.com`（含 `www.hulatu.com`）、评论子域名 `twk.hulatu.com` 与图床域名 `img.hulatu.com`。
 
 ## 本站自身的数据处理
 
 - **访问日志**：托管平台会自动记录访问请求（IP 地址、访问时间、浏览器类型、访问页面等），用于保障服务稳定与安全。这些日志由托管平台 Cloudflare 保存，本站不自行读取或二次利用。
 - **深浅色**：跟随操作系统的浅色 / 深色设置，本站不保存你的选择，也没有手动切换按钮。
-- **本地存储**：本站自身**不使用 Cookie**，也不写 LocalStorage。全站搜索面板不保存历史记录。
+- **本地存储**：本站自身**不使用 Cookie**。评论组件 Twikoo 会在 LocalStorage 中保存你填过的昵称、邮箱、网址和评论草稿，方便下次自动填入；可以在浏览器设置里清除。全站搜索面板不保存历史记录。
 
 ## 第三方服务
 
@@ -25,6 +25,7 @@ draft: false
 主站托管在 Cloudflare Pages：
 
 - Cloudflare Pages（`hulatu.com`）：<https://www.cloudflare.com/privacypolicy/>
+- Cloudflare Workers（`twk.hulatu.com`）：评论后端，评论数据存放在 Cloudflare D1。
 
 ### 访问统计
 
@@ -36,14 +37,15 @@ draft: false
 
 - GoatCounter：<https://www.goatcounter.com/help/privacy>
 
-### 评论系统 giscus
+### 评论系统 Twikoo
 
-文章评论使用 giscus，评论内容存储在 GitHub Discussions（仓库 `hulatu/hulatu_blog`）。加载评论时，浏览器会请求 `giscus.app` 与 GitHub 的接口。
+文章评论使用 Twikoo，后端部署在 Cloudflare Workers，评论数据存放在 Cloudflare D1。加载评论时，浏览器会请求本站的子域名 `twk.hulatu.com`，不会连接 GitHub 或其他评论服务。
 
-- 不登录 GitHub 也可以浏览评论；**发表评论或点赞需要 GitHub 账号**，这一过程由 GitHub 处理你的账号信息。
-- giscus 可能在浏览器本地存储（LocalStorage）中保存主题等偏好；当你在 giscus 内登录 GitHub 时，GitHub 可能在 `github.com` 域名下设置自己的 Cookie。
-- giscus 项目：<https://giscus.app>
-- GitHub 隐私政策：<https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>
+- 不需要账号即可浏览和发表评论。发表评论时可以填写昵称、邮箱和网址；邮箱用于生成头像哈希和接收回复通知（如果开启），不会公开显示。
+- 服务器会记录你的 IP 地址，用于频率限制、评论审核和 IP 属地判断；原始 IP 不会公开展示，评论旁可能显示 IP 属地。
+- Twikoo 会在浏览器 LocalStorage 中保存你填过的昵称、邮箱、网址、评论草稿和管理员登录令牌，方便下次自动填入；可以在浏览器设置里清除。
+- 评论内容会公开显示在对应文章下方。
+- Twikoo 项目：<https://twikoo.js.org>
 
 ### 图片与静态资源
 
@@ -62,11 +64,11 @@ draft: false
 ## 评论内容的处理
 
 - 你发表的评论会公开显示在对应文章下方。
-- 删除评论需通过 GitHub 账户完成；如需协助删除，可通过文末邮箱联系我。
+- 删除评论可通过文末邮箱联系我。
 
 ## 你的权利
 
-由于本站不主动收集个人身份信息，我无法也不打算基于这些数据识别你。若你对第三方（Cloudflare、GoatCounter、GitHub）处理的数据有疑问或想行使相关权利，可直接联系对应服务方；我也可以协助说明本站的接入方式。
+除你主动填写的评论信息外，本站不收集个人身份信息，也不会基于这些数据识别你。若你对第三方（Cloudflare、GoatCounter）处理的数据有疑问或想行使相关权利，可直接联系对应服务方；我也可以协助说明本站的接入方式。
 
 ## 联系方式
 

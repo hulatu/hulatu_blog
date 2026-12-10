@@ -7,7 +7,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 - Hugo 0.171，静态构建，Cloudflare Pages 托管。
 - 没有主题：`themes/` 不存在；模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
-- 评论 Giscus、统计 GoatCounter（同源代理）、订阅 RSS。
+- 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。
 - 深色跟随系统 `prefers-color-scheme`，没有手动开关。
 
@@ -146,9 +146,20 @@ archetypes/             新文章 / 周刊模板
 - `_headers` 每个路径块只写一个路径。
 - 安全头：nosniff、Referrer-Policy、Permissions-Policy、frame-ancestors、HSTS。
 
+## 评论后端（Twikoo）
+
+- 源码和构建产物在本机 `~/MyTools/twikoo-worker`，对应 Twikoo `2.0.20` 标签；博客仓库只放前端脚本。
+- 构建需要 Node.js 26（本机用 `export PATH="/opt/homebrew/opt/node@26/bin:$PATH"`）：先把 `packages/shared/package.json` 与 `packages/server-cloudflare/package.json` 的 `version` 都改成 `2.0.20`，再运行 `pnpm -r --filter '@twikoojs/cloudflare...' build`。不改版本号，管理面板会显示前后端版本不一致。
+- 部署目录是 `packages/server-cloudflare`，`wrangler.toml` 里绑定了 D1（binding `DB`）和自定义域名 `twk.hulatu.com`。
+- 首次部署：`npx wrangler login` → `npx wrangler d1 create twikoo` → 把返回的 `database_id` 填进 `wrangler.toml` → `npx wrangler deploy`。
+- 备份：`npx wrangler d1 export twikoo --remote --output ~/Backups/twikoo-$(date +%F).sql`。建议每月一次，或在升级前导出一份。
+- 升级前后端要一起换：后端重新构建部署，前端替换 `assets/js/vendor/twikoo-<版本>.min.js` 并同步 `hugo.toml` 的 `version`。
+- 免费版 Workers 每次请求 10ms CPU，控制台出现 `exceededCpu` 时再考虑升级到 Paid，或把后端换到 Netlify。
+- 当前在 D1 的 `config` 里关闭了 `SHOW_IMAGE`（图片上传，未配图床）与 `SHOW_EMOTION`（表情面板，避免第三方表情 CDN）；要改回在管理面板的「配置」里操作。
+
 ## 当前依赖
 
-- Giscus：GitHub Discussions 评论，只在长文页按需加载。
+- Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管，只在长文页接近评论区时按需加载。
 - GoatCounter：统计与阅读数，走 `/stats/` 同源代理，尊重 DNT / GPC。
 - 图片：Cloudflare R2 + Image Resizing。
 - Functions：www 跳转兜底、统计代理（`/stats/*`）。订阅源不做内容协商。
