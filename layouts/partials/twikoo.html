@@ -2,7 +2,7 @@
   {{- $version := site.Params.twikoo.version | default "2.0.20" -}}
   {{- $twikooJS := resources.Get (printf "js/vendor/twikoo-%s.min.js" $version) | fingerprint -}}
   <div class="comments-head">
-    <details class="comments-box is-open" id="comments-box" open><summary class="comments-toggle" id="comments-toggle" role="button" aria-expanded="true" aria-label="收起评论">
+    <details class="comments-box" id="comments-box"><summary class="comments-toggle" id="comments-toggle" role="button" aria-expanded="false" aria-label="展开评论">
         <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
       </summary>
       <div class="comments-body" id="comments-body">

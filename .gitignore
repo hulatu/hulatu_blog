@@ -12,6 +12,7 @@ hugo_stats.json
 .idea/
 
 node_modules/
+.wrangler/
 
 __pycache__/
 *.pyc

@@ -9,6 +9,7 @@
   var initialized = false;
   var starting = false;
   var slowTimer = null;
+  var errorObserver = null;
 
   function setLoading(text) {
     box.classList.toggle('is-loading', !!text);
@@ -58,6 +59,18 @@
     return scriptPromise;
   }
 
+  function watchError() {
+    if (errorObserver || typeof MutationObserver === 'undefined') return;
+    errorObserver = new MutationObserver(function () {
+      if (!slot.querySelector('.tk-error')) return;
+      errorObserver.disconnect();
+      errorObserver = null;
+      clearSlowTimer();
+      setLoading('');
+    });
+    errorObserver.observe(slot, { childList: true, subtree: true });
+  }
+
   function init() {
     if (initialized || starting || !box.classList.contains('is-open')) return;
     starting = true;
@@ -87,6 +100,7 @@
             setLoading('');
           }
         });
+        watchError();
         if (result && typeof result.catch === 'function') {
           result.catch(function () {
             clearSlowTimer();
@@ -119,6 +133,15 @@
     clearSlowTimer();
     setLoading('');
   }
+
+  function openFromHash() {
+    if (location.hash !== '#comments' && location.hash !== '#comments-box') return;
+    if (box.open) return;
+    box.open = true;
+    open();
+  }
+
+  window.addEventListener('hashchange', openFromHash);
 
   toggle.addEventListener('mousedown', function (event) {
     event.preventDefault();
@@ -153,6 +176,8 @@
     }, { rootMargin: '300px 0px' });
     observer.observe(slot);
   }
+
+  openFromHash();
 
   if (document.prerendering) {
     document.addEventListener('prerenderingchange', preload, { once: true });
