@@ -1649,6 +1649,8 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
 }
 .comments-body .twikoo .tk-textarea .tk-input__inner:focus { border-color: var(--c-accent); }
 .comments-body .twikoo .tk-input__count { color: var(--c-muted); opacity: 0.65; }
+.comments-body .twikoo .tk-preview,
+.comments-body .twikoo .tk-submit-action-icon.__markdown { display: none; }
 
 /* 头像、列表和标题：压低色彩与边框噪音 */
 .comments-body .twikoo .tk-avatar,
