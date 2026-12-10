@@ -2,7 +2,7 @@
 title: 用 HuggingFace + MongoDb 搭建 Twikoo 评论系统
 categories: ["工具"]
 date: 2026-01-26T10:19:41+08:00
-lastmod: 2026-11-23T16:21:52+08:00
+lastmod: 2026-12-10T09:56:43+08:00
 slug: "set-up-twikoo-comment-system"
 
 summary: “缺少评论系统的博客，总觉得缺少点灵魂。“
@@ -11,8 +11,8 @@ draft: false
 comments: true
 ---
 
-> [!NOTE] 2026 年 11 月补记
-> 这篇写于还在用 PaperMod 主题的时候。现在本站已经换回了 giscus（基于 GitHub Discussions），不再用 Twikoo；主题也早就换了。下面的步骤我没再验证过，HuggingFace 和 MongoDB Atlas 的界面可能已经变了，照着做的时候留个心眼。
+> [!NOTE] 2026 年 12 月补记
+> 这篇写于还在用 PaperMod 主题的时候。2026 年 12 月本站重新用回 Twikoo，后端改成 Cloudflare Workers + D1，前端脚本本地托管；下面 HuggingFace + MongoDB 的步骤是当时的做法，现在已经不适用。主题也早就换了。
 
 如果你想有一个个人网站，市面上有很多搭建教程，我就先不写了，基于 <strong>Hexo、Hugo、WordPress、VuePress……</strong>这些平台都可以，挑选一款喜欢的主题，比如我的主题是 hugo-PaperMod，然后就可以开始搭建了，把网站放在 GitHub 的仓库里。
 

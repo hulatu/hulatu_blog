@@ -20,9 +20,9 @@
 {{ end }}{{ if $longForm }}{{ with .Description }}<p class="dek"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}
-{{ partial "content-body.html" . }}{{- if $longForm }}{{ partial "post-footer.html" . }}{{- end }}{{- if and site.Params.giscus.repo $longForm (ne .Params.comments false) }}
-<section class="giscus-wrap" id="comments">
-  {{ partial "giscus.html" (dict "title" "评论") }}
+{{ partial "content-body.html" . }}{{- if $longForm }}{{ partial "post-footer.html" . }}{{- end }}{{- if and site.Params.twikoo.envId $longForm (ne .Params.comments false) }}
+<section class="comments-wrap" id="comments">
+  {{ partial "twikoo.html" (dict "title" "评论" "path" .RelPermalink) }}
 </section>
 {{- end }}
 

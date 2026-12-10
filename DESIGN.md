@@ -19,8 +19,8 @@ hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；�
 - 浅色背景为暖白 `#FCFBF9`（纸面感，与深色暖黑 `#111110` 成对），Safari 地址栏 `theme-color` 同步该值。
 - 浅色表面统一用 `--c-bg-tint`（`color-mix(in srgb, var(--c-text) 4%, var(--c-bg))`）：代码块、搜索面板、周刊卡片等。
 - `<mark>` 高亮底为半透明黄：浅色 38%、深色 20%（`--mark-bg`）。
-- 深色跟随系统 `prefers-color-scheme`；没有手动开关、没有 `data-theme`、不写 LocalStorage。
-- Giscus 使用 `preferred_color_scheme`。
+- 深色跟随系统 `prefers-color-scheme`；没有手动开关、没有 `data-theme`、站点自身不写 LocalStorage。
+- 评论组件 Twikoo 跟随系统深浅色；注入样式用 `currentColor`，固定色在 `main.css` 里覆盖为站点变量。
 
 ## 字体
 

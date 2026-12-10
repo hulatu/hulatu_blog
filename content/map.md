@@ -36,7 +36,7 @@ comments: false
 
 站点用 [Hugo](https://gohugo.io/) 生成，没有主题：模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`（单文件、系统字体、零网络字体请求）。深浅色跟随系统 `prefers-color-scheme`，没有手动开关。
 
-源文件放在 GitHub，构建和托管在 Cloudflare Pages，图片放在 Cloudflare R2。评论用 Giscus（GitHub Discussions），访问统计用 GoatCounter，并且走了同源代理，浏览器不会直接连到第三方统计域名。
+源文件放在 GitHub，构建和托管在 Cloudflare Pages，图片放在 Cloudflare R2。评论用 Twikoo（Cloudflare Workers + D1），访问统计用 GoatCounter，并且走了同源代理，浏览器不会直接连到第三方统计域名。
 
 没有 CDN 字体、没有前端框架、没有广告。页面用系统字体渲染，所以首屏不依赖任何外部资源。
 
@@ -50,7 +50,7 @@ comments: false
 
 ### 评论与隐私
 
-评论区基于 Giscus，需要 GitHub 账号；如果不想公开评论，或者评论区加载不出来，欢迎到 [关于](/about/) 找我。两种方式我都会看。
+评论区基于 Twikoo，不用注册账号，填个昵称就能评论；如果不想公开评论，或者评论区加载不出来，欢迎到 [关于](/about/) 找我。两种方式我都会看。
 
 这个站不收集账号、不埋第三方追踪脚本，也不用 Cookie 做画像。GoatCounter 只记录页面浏览量，用来知道哪些文章有人读。具体的隐私说明在 [隐私](/privacy/)。
 

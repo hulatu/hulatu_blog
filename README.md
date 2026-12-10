@@ -7,7 +7,7 @@
 - Hugo 0.171，静态构建，Cloudflare Pages 托管。
 - 没有主题：模板在 `layouts/`，样式在 `assets/css/main.css`，脚本在 `assets/js/`。
 - 图片托管在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
-- 评论 Giscus，统计 GoatCounter（同源代理），订阅 RSS。
+- 评论 Twikoo（Cloudflare Workers + D1），统计 GoatCounter（同源代理），订阅 RSS。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。
 
 ## 本地运行
@@ -79,7 +79,7 @@ archetypes/         新文章 / 周刊模板
 - 颜色：浅色暖白底 `#FCFBF9`、近黑 `#171512`、蓝色强调 `#1D4ED8`；深色 `#111110` / `#E8E4D9` / `#60A5FA`。
 - 深色跟随系统 `prefers-color-scheme`，没有手动开关。
 - 首页、归档、精选、周刊、文章页共用一套列表与排版规则。
-- 文章页有侧栏目录（宽屏）、图片放大、Giscus 评论和阅读数。
+- 文章页有侧栏目录（宽屏）、图片放大、Twikoo 评论和阅读数。
 - 页面切换使用 View Transitions、站内预取/预渲染。
 
 ## 许可
