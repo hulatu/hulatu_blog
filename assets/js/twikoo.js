@@ -180,11 +180,14 @@
     observer.observe(slot);
   }
 
-  openFromHash();
+  function start() {
+    openFromHash();
+    preload();
+  }
 
   if (document.prerendering) {
-    document.addEventListener('prerenderingchange', preload, { once: true });
+    document.addEventListener('prerenderingchange', start, { once: true });
   } else {
-    preload();
+    start();
   }
 })();
