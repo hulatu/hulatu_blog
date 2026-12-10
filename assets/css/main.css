@@ -1753,11 +1753,14 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
 .comments-body .twikoo .tk-submit .tk-avatar .tk-avatar-img { height: 34px; line-height: 34px; }
 .comments-body .twikoo .tk-extras { display: none; }
 .comments-body .twikoo .tk-comments-title {
+  display: flex;
+  align-items: baseline;
   font-family: var(--font-nav);
   font-size: var(--text-ui);
   font-weight: 500;
+  margin-top: var(--space-5);
   margin-bottom: var(--space-3);
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--c-border);
 }
 .comments-body .twikoo .tk-comments-title:has(.tk-comments-count.__hidden) { display: none; }
