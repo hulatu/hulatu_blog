@@ -6,6 +6,10 @@
         <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
       </summary>
       <div class="comments-body" id="comments-body">
+        <p class="comments-loading" id="comments-loading" hidden aria-live="polite">
+          <span class="comments-spinner" aria-hidden="true"></span>
+          <span class="comments-loading-text sr-only">正在加载评论…</span>
+        </p>
         <div id="comments-slot"
           data-src="{{ $twikooJS.RelPermalink }}"
           data-integrity="{{ $twikooJS.Data.Integrity }}"
@@ -13,11 +17,15 @@
           data-lang="{{ site.Params.twikoo.lang | default "zh-CN" }}"
           data-path="{{ $.path | default "" }}"></div>
       </div>
-    </details><div class="comments-hint">
+    </details><button class="comments-admin" id="comments-admin" type="button" title="评论设置" aria-label="评论设置" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button><div class="comments-hint">
       {{- with site.Params.Author.email }}
       <p class="comments-fallback">欢迎评论，如果不想公开评论或加载有问题，欢迎给我{{ partial "hello.html" (dict "text" "写信" "email" . "subject" "博客评论") }}！</p>
       {{- end }}
-      <p class="comments-loading" id="comments-loading" hidden aria-live="polite">正在加载评论…</p>
     </div>
   </div>
   {{- $commentsJS := resources.Get "js/twikoo.js" | minify | fingerprint -}}
