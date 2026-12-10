@@ -73,13 +73,14 @@
     }
   }
 
-  function init() {
-    if (initialized || starting || !box.classList.contains('is-open')) return;
+  function init(force) {
+    if (initialized || starting) return;
+    if (!force && !box.classList.contains('is-open')) return;
     starting = true;
 
     loadScript().then(function () {
       if (initialized) { starting = false; return; }
-      if (!box.classList.contains('is-open')) { starting = false; return; }
+      if (!force && !box.classList.contains('is-open')) { starting = false; return; }
       initialized = true;
       starting = false;
 
@@ -164,20 +165,19 @@
   window.addEventListener('resize', positionAdmin);
 
   function preload() {
-    if (!box.open) return;
     if (typeof IntersectionObserver === 'undefined') {
-      init();
+      init(true);
       return;
     }
     var observer = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
         if (!entries[i].isIntersecting) continue;
         observer.disconnect();
-        init();
+        init(true);
         return;
       }
     }, { rootMargin: '300px 0px' });
-    observer.observe(slot);
+    observer.observe(box);
   }
 
   function start() {
