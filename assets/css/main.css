@@ -1623,6 +1623,9 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
 }
 .comments-body .twikoo code { background-color: var(--c-bg-tint); }
 .comments-body .twikoo pre code { background: none; padding: 0; }
+.comments-body .twikoo .tk-comments-no,
+.comments-body .twikoo .tk-footer { display: none; }
+.comments-body .twikoo .tk-comments-container { min-height: 0; }
 
 .footnotes {
   margin-top: 2.4em;
