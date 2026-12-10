@@ -1613,16 +1613,67 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
   background: color-mix(in srgb, var(--c-accent) 16%, transparent);
   border-color: transparent;
 }
-.comments-body .twikoo .tk-action-link,
 .comments-body .twikoo .tk-action-icon,
 .comments-body .twikoo .tk-sort-item.__active,
 .comments-body .twikoo .tk-icon.__comments { color: var(--c-accent); }
+.comments-body .twikoo .tk-action-link { color: var(--c-muted); }
+.comments-body .twikoo .tk-action-link:hover,
+.comments-body .twikoo .tk-action-link.tk-liked { color: var(--c-accent); }
 .comments-body .twikoo .tk-pagination-pager.__current {
   color: var(--c-bg);
   background-color: var(--c-accent);
 }
 .comments-body .twikoo code { background-color: var(--c-bg-tint); }
 .comments-body .twikoo pre code { background: none; padding: 0; }
+
+/* 表单：整组浅底细边，内部不再重复描边 */
+.comments-body .twikoo .tk-meta-input .tk-input {
+  background: var(--c-bg-tint);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.comments-body .twikoo .tk-meta-input .tk-input:focus-within { border-color: var(--c-accent); }
+.comments-body .twikoo .tk-meta-input .tk-input__inner { border: 0; background: transparent; }
+.comments-body .twikoo .tk-meta-input .tk-input-group__prepend {
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  padding-right: 2px;
+}
+.comments-body .twikoo .tk-meta-input .tk-input__inner::placeholder { color: var(--c-muted); opacity: 0.65; }
+.comments-body .twikoo .tk-textarea .tk-input__inner {
+  background: var(--c-bg-tint);
+  border-color: var(--c-border);
+  border-radius: var(--radius-xs);
+}
+.comments-body .twikoo .tk-textarea .tk-input__inner:focus { border-color: var(--c-accent); }
+.comments-body .twikoo .tk-input__count { color: var(--c-muted); opacity: 0.65; }
+
+/* 头像、列表和标题：压低色彩与边框噪音 */
+.comments-body .twikoo .tk-avatar,
+.comments-body .twikoo .tk-avatar img,
+.comments-body .twikoo .tk-avatar-img { border-radius: 50%; }
+.comments-body .twikoo .tk-extras { display: none; }
+.comments-body .twikoo .tk-comments-title {
+  font-family: var(--font-nav);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--c-border);
+}
+.comments-body .twikoo .tk-comments-title:has(.tk-comments-count.__hidden) { display: none; }
+.comments-body .twikoo .tk-comments-count { color: var(--c-text); }
+.comments-body .twikoo .tk-sort-item { color: var(--c-muted); }
+.comments-body .twikoo .tk-comments-container > .tk-comment + .tk-comment {
+  border-top: 1px solid var(--c-border);
+  padding-top: var(--space-4);
+}
+.comments-body .twikoo .tk-nick { font-weight: 600; }
+.comments-body .twikoo .tk-time { color: var(--c-muted); }
+.comments-body .twikoo .tk-button { border-radius: var(--radius-xs); }
+
 .comments-body .twikoo .tk-comments-no,
 .comments-body .twikoo .tk-footer { display: none; }
 .comments-body .twikoo .tk-comments-container { min-height: 0; }
