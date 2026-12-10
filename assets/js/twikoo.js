@@ -3,6 +3,7 @@
   var slot = document.getElementById('comments-slot');
   var toggle = document.getElementById('comments-toggle');
   var loading = document.getElementById('comments-loading');
+  var adminButton = document.getElementById('comments-admin');
   if (!box || !slot || !toggle) return;
 
   var scriptPromise = null;
@@ -10,15 +11,31 @@
   var starting = false;
   var slowTimer = null;
   var errorObserver = null;
+  var adminObserver = null;
+  var adminGear = null;
 
   function setLoading(text) {
     box.classList.toggle('is-loading', !!text);
     if (!loading) return;
+    var textEl = loading.querySelector('.comments-loading-text');
+    var spinner = loading.querySelector('.comments-spinner');
     if (text) {
-      loading.textContent = text;
+      var isLoading = text === '正在加载评论…';
       loading.hidden = false;
+      loading.classList.toggle('is-error', !isLoading);
+      if (spinner) spinner.hidden = !isLoading;
+      if (textEl) {
+        textEl.textContent = text;
+        textEl.classList.toggle('sr-only', isLoading);
+      }
     } else {
       loading.hidden = true;
+      loading.classList.remove('is-error');
+      if (spinner) spinner.hidden = false;
+      if (textEl) {
+        textEl.textContent = '正在加载评论…';
+        textEl.classList.add('sr-only');
+      }
     }
   }
 
@@ -71,6 +88,35 @@
     errorObserver.observe(slot, { childList: true, subtree: true });
   }
 
+  function positionAdmin() {
+    if (!adminButton || adminButton.hidden) return;
+    adminButton.style.left = (toggle.offsetWidth + 2) + 'px';
+  }
+
+  function isAdminGear(el) {
+    var path = el.querySelector('svg path');
+    return !!path && (path.getAttribute('d') || '').indexOf('M195.1 9.5') === 0;
+  }
+
+  function syncAdminEntry() {
+    if (!adminButton) return;
+    var icons = slot.querySelectorAll('.tk-comments-actions .tk-icon.__comments');
+    var gear = null;
+    for (var i = 0; i < icons.length; i++) {
+      if (isAdminGear(icons[i])) { gear = icons[i]; break; }
+    }
+    if (gear === adminGear) return;
+    if (adminGear) adminGear.classList.remove('tk-admin-entry');
+    adminGear = gear;
+    if (gear) {
+      gear.classList.add('tk-admin-entry');
+      adminButton.hidden = false;
+      positionAdmin();
+    } else {
+      adminButton.hidden = true;
+    }
+  }
+
   function init() {
     if (initialized || starting || !box.classList.contains('is-open')) return;
     starting = true;
@@ -85,9 +131,6 @@
       }
       initialized = true;
       starting = false;
-      slowTimer = setTimeout(function () {
-        if (initialized) setLoading('加载有点慢，可以收起再展开重试');
-      }, 12000);
 
       try {
         var result = window.twikoo.init({
@@ -101,6 +144,11 @@
           }
         });
         watchError();
+        syncAdminEntry();
+        if (!adminObserver && typeof MutationObserver !== 'undefined') {
+          adminObserver = new MutationObserver(syncAdminEntry);
+          adminObserver.observe(slot, { childList: true, subtree: true });
+        }
         if (result && typeof result.catch === 'function') {
           result.catch(function () {
             clearSlowTimer();
@@ -159,6 +207,22 @@
     }
     keepPosition(beforeTop);
   });
+
+  if (adminButton) {
+    adminButton.addEventListener('click', function () {
+      if (!adminGear) return;
+      if (!box.classList.contains('is-open')) {
+        box.open = true;
+        open();
+        requestAnimationFrame(function () {
+          if (adminGear) adminGear.click();
+        });
+      } else {
+        adminGear.click();
+      }
+    });
+  }
+  window.addEventListener('resize', positionAdmin);
 
   function preload() {
     if (!box.open) return;

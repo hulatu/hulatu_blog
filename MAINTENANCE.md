@@ -156,6 +156,7 @@ archetypes/             新文章 / 周刊模板
 - 升级前后端要一起换：后端重新构建部署，前端替换 `assets/js/vendor/twikoo-<版本>.min.js` 并同步 `hugo.toml` 的 `version`。
 - 免费版 Workers 每次请求 10ms CPU，控制台出现 `exceededCpu` 时再考虑升级到 Paid，或把后端换到 Netlify。
 - 当前在 D1 的 `config` 里关闭了 `SHOW_IMAGE`（图片上传，未配图床）与 `SHOW_EMOTION`（表情面板，避免第三方表情 CDN）；要改回在管理面板的「配置」里操作。
+- 管理员入口：在昵称栏输入暗号「管理面板」并失焦，齿轮会出现在「评论」标题旁；点开后再输入管理员密码。暗号存在 `HIDE_ADMIN_CRYPT`，可在管理面板里改。
 
 ## 当前依赖
 
