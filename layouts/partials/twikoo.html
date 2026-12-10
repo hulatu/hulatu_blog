@@ -6,10 +6,6 @@
         <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
       </summary>
       <div class="comments-body" id="comments-body">
-        <p class="comments-loading" id="comments-loading" hidden aria-live="polite">
-          <span class="comments-spinner" aria-hidden="true"></span>
-          <span class="comments-loading-text sr-only">正在加载评论…</span>
-        </p>
         <div id="comments-slot"
           data-src="{{ $twikooJS.RelPermalink }}"
           data-integrity="{{ $twikooJS.Data.Integrity }}"
