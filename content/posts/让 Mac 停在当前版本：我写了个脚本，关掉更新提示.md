@@ -1,7 +1,7 @@
 ---
 title: 不让 Mac 更新：我写了个脚本，关掉更新提示
 date: 2026-11-16T08:50:00+08:00
-lastmod: 2026-11-16T08:50:00+08:00
+lastmod: 2026-12-10T11:35:12+08:00
 slug: pin-macos
 summary: 让 mac 发现不了更新，我做了一个脚本。
 description: "一个不到 300 行的开源脚本，从多方面屏蔽 macOS 的更新检测。"
@@ -111,7 +111,7 @@ sudo ./pin-macos.sh verify      # 实际扫一次，确认拿不到更新
 
 `verify` 会真的调一次 `softwareupdate --list`，等十几秒到一分钟。它有两种「成功」：一种是扫不到任何更新，另一种是扫描直接失败、服务器不可达——后者其实更彻底。
 
-### 还原
+**还原**
 
 ```bash
 sudo ./pin-macos.sh revert
