@@ -1,10 +1,14 @@
 {{ define "main" }}{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}{{- if $longForm }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
+{{- /* 周刊标题里的「#N 发条周刊 |」是固定前缀，在 44px 的 H1 里要吃掉一整行：
+       把它拆出来放进 byline，H1 只留真正的标题。非周刊或没有「|」的标题原样保留。 */ -}}
+{{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $parts := split $title "|" -}}{{- if eq (len $parts) 2 -}}{{- $brand = trim (index $parts 0) " " -}}{{- $title = trim (index $parts 1) " " -}}{{- end -}}{{- end -}}
 {{- $tocEnabled := default .Site.Params.toc .Params.toc -}}{{- partial "breadcrumbs.html" . -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
-<h1{{ if $longForm }} class="post-title"{{ end }}>{{ partial "orphan-safe.html" .Title }}</h1>
+<h1{{ if $longForm }} class="post-title"{{ end }}>{{ $title }}</h1>
 {{ else }}
-<h1 class="sr-only{{ if $longForm }} post-title{{ end }}">{{ partial "orphan-safe.html" .Title }}</h1>
+<h1 class="sr-only{{ if $longForm }} post-title{{ end }}">{{ .Title }}</h1>
 {{ end }}{{ if and .Date (not .Params.hideDate) }}<p class="byline">
+  {{- with $brand }}<span class="byline-item byline-brand"><a href="{{ "weekly/" | relURL }}">{{ . }}</a></span>{{- end }}
   {{- $cats := .GetTerms "categories" -}}
   {{- with index $cats 0 }}
   <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>

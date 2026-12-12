@@ -22,7 +22,7 @@
     </p>
     {{- end }}
     {{- if .Site.Params.showPostCount }}
-    <p class="list-count">共 {{ len .Pages }} 期<a class="btn-subscribe" href="{{ "weekly/index.xml" | relURL }}">订阅周刊</a></p>
+    <p class="list-count">共 {{ len .Pages }} 期{{ partial "subscribe-icon.html" (dict "href" "weekly/index.xml" "label" "订阅周刊" "class" "subscribe-icon--quiet") }}</p>
     {{- end }}
   </div>
   {{- else if and .Site.Params.showPostCount (not .Data.Singular) }}

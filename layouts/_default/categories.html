@@ -16,7 +16,7 @@
 <content>
   <h1>{{ .Title }}</h1>
   {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
-  <p class="category-summary">{{ len $items }} 个分类 · 共 {{ $total }} 篇</p>
+  <p class="category-summary">共 {{ $total }} 篇 · {{ len $items }} 个分类</p>
   <div class="category-index">
     {{- range $items }}
     <a class="category-row" href="{{ .url }}">
