@@ -4,7 +4,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 
 ## 技术栈
 
-- Hugo 0.171，静态构建，Cloudflare Pages 托管。
+- Hugo 0.172，静态构建，Cloudflare Pages 托管。CI 固定 0.172.1；Cloudflare 的 `HUGO_VERSION` 也要同步，`hugo.toml` 的 `min` 暂时保持 0.171.0 以兼容未更新的构建环境。
 - 没有主题：`themes/` 不存在；模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS。
@@ -91,7 +91,7 @@ archetypes/             新文章 / 周刊模板
 | 人看 | `/index.xml`、`/weekly/index.xml` | 顶栏、首页、页脚所有「订阅 / RSS」直接指向订阅源，文章末尾不放 |
 | 别名 | `/feed.xml`、`/rss.xml` | 301 到 `/index.xml` |
 
-不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`，中间件只剩 www 兜底。
+不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`；www 跳转由 Cloudflare 区域 Redirect Rule 处理，仓库内不再放中间件。
 
 ## 写作
 
@@ -99,6 +99,7 @@ archetypes/             新文章 / 周刊模板
 - frontmatter 填 `title`、`date`、`slug`、`summary`、`description`、`categories`。
 - 精选加 `featured: true`；关于页用 `toc: false`。
 - 周刊 `brief` 固定 `observe` / `idea` / `read` / `use`。
+- 周刊 slug 统一 `newsletter-N`（N 为期号）；旧地址在 `static/_redirects` 里 301 到新地址。
 - `lastmod` 由脚本维护，不手改。
 - 中文标题锚点由 `data/pinyin.json` 计算；不在 Markdown 里写 `{#anchor}`。
 - 图片使用 `img.hulatu.com` 地址；尺寸和主色由脚本同步。
@@ -163,7 +164,7 @@ archetypes/             新文章 / 周刊模板
 - Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管，只在长文页接近评论区时按需加载。
 - GoatCounter：统计与阅读数，走 `/stats/` 同源代理，尊重 DNT / GPC。
 - 图片：Cloudflare R2 + Image Resizing。
-- Functions：www 跳转兜底、统计代理（`/stats/*`）。订阅源不做内容协商。
+- Functions：统计代理（`/stats/*`）。www 跳转由 Cloudflare 区域规则处理。订阅源不做内容协商。
 - 没有前端框架、没有网络字体、没有 CDN CSS。
 
 ## 验收

@@ -5,7 +5,6 @@ hideDate: true
 bodyClass: "roll-page"
 toc: false
 date: 2026-10-10T00:00:00+08:00
-draft: false
 ---
 这里是我常读、常逛的地方，我的几个朋友和一些博客组织。
 
@@ -56,4 +55,3 @@ draft: false
 - 网站描述：一个普通研究生的个人博客，记录思考、分享工具、观察生活。
 - 联系邮箱：`hello@hulatu.com`
 {{< /roll-list >}}
-

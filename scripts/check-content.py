@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 ALLOWED_CATEGORIES = {"思考", "记录", "工具", "运动", "饮食", "健康", "学习", "科研"}
 SLUG_RE = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+WEEKLY_SLUG_RE = re.compile(r"^newsletter-\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 REQUIRED = ("title", "date", "slug", "summary", "description")
 
@@ -71,6 +72,11 @@ def main() -> int:
         if is_weekly:
             if re.search(r"^categories:", fm, re.M):
                 errors.append(f"{rel}: 周刊不允许 categories")
+            slug_value = field(fm, "slug")
+            if slug_value and not WEEKLY_SLUG_RE.fullmatch(slug_value):
+                errors.append(f"{rel}: 周刊 slug 必须是 newsletter-N，实际「{slug_value}」")
+            if '<div class="weekly-outro">' in text:
+                errors.append(f"{rel}: 周刊正文不要再手写 weekly-outro 区块")
         else:
             cats = categories(fm)
             if len(cats) != 1:
@@ -91,6 +97,11 @@ def main() -> int:
         date = field(fm, "date")
         if date and not DATE_RE.match(date):
             errors.append(f"{rel}: date 格式不是 YYYY-MM-DD")
+
+        # style.md 是专门展示 Markdown 元素的样本页，允许出现 H4 示例。
+        body = text.split("---", 2)[2] if text.startswith("---") else text
+        if path.name != "style.md" and re.search(r"^#{4,}\s", body, re.M):
+            errors.append(f"{rel}: 正文标题最多三级，请把 #### 及更深的标题改成加粗段落")
 
     if errors:
         print(f"front matter 检查失败：{len(errors)} 条", file=sys.stderr)

@@ -6,8 +6,6 @@ slug: "engineering-students-use-macbook"
 summary: "为了最想要的那个理想物品，总得付出点什么。"
 description: "我是一名超级喜欢 Mac 的工科研究生，结合我自己读研的经验，告诉大家如何好好使用 Mac，完成自己读研过程中的数据分析处理、绘图要求等等，其实我们工科生，也能用 Mac。"
 categories: ["工具"]
-comments: true
-draft: false
 ---
 
 关于 Mac 和 Windows 之争，貌似一直就没有休止过。好像每一边都有另一边「不可替代」的护城河，最后得出的结论，都会回到：「大家根据自己的需求和关注点，选择合适的产品」这样熟悉、统一又无感的话术里。

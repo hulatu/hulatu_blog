@@ -144,4 +144,5 @@ disableKinds = ["taxonomy"]
 
 [module]
   [module.hugoVersion]
+    # 过渡期兼容：CI 已固定 0.172.1，Cloudflare 的 HUGO_VERSION 同步后改成 0.172.1
     min = "0.171.0"

@@ -6,7 +6,6 @@ slug: ""
 summary: ""
 description: ""
 categories: [""]
-comments: true
 featured: false
 draft: true
 ---
