@@ -190,19 +190,6 @@ img {
   margin-right: auto;
   content-visibility: auto;
 }
-img[src*="#minipic"] {
-  max-width: 50%;
-  margin-left: 0;
-  margin-right: auto;
-}
-@media (max-width: 800px) {
-  img[src*="#minipic"] {
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
 time {
   font-size: var(--text-ui);
   font-variant-numeric: tabular-nums;

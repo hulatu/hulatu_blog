@@ -35,6 +35,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。
 - 中文标题锚点由 `data/pinyin.json` 计算；缺字跑 `python3 scripts/sync-pinyin.py`。
 - 周刊 frontmatter 固定 `brief` 的 `observe` / `idea` / `read` / `use` 四个 key。
+- 周刊 slug 统一 `newsletter-N`（N 为期号）；旧地址在 `static/_redirects` 里 301 到新地址。
 - 精选文章在 frontmatter 写 `featured: true`。
 - 关于页用 `toc: false`，不需要目录。
 - 图片托管在 `img.hulatu.com`；尺寸和主色由脚本写入 `data/image-*.json`。
@@ -47,7 +48,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - `assets/css/main.css` 唯一 CSS；`assets/js/` 只有搜索、目录、图片放大、脚注、代码复制、阅读数。
 - `data/`：`tools.yaml`、`runs.json`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。
-- `functions/` Cloudflare Functions：`www` 跳转、GoatCounter/阅读数代理。
+- `functions/` Cloudflare Functions：GoatCounter/阅读数代理；`www` 跳转由 Cloudflare 区域规则处理。
 - `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验与 Garmin 同步。
 
 ## 边界与坑
@@ -56,7 +57,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 首页由 `layouts/index.html` 自绘：不渲染页头页脚，只输出 `content/_index.md` 的正文 + 菜单 + 订阅按钮。
 - 构建前先停 `hugo server`，并清掉 `static/.DS_Store`；用 `hugo --minify --cleanDestinationDir`。
 - 不要手改 `public/`、`data/image-*.json`、`data/pinyin.json`、`data/runs.json`、`static/images/og/`。
-- Hugo 版本固定 `0.171.0`，`hugo.toml` 的 `[module.hugoVersion]` 与 CI/Cloudflare 一起改。
+- Hugo 版本固定 `0.172.1`（CI）；`hugo.toml` 的 `min` 暂留 `0.171.0` 兼容过渡期，Cloudflare 的 `HUGO_VERSION` 同步后一起改。
 - `_headers` 每个路径块只能写一个路径。
 - 搜索索引走 `/index.json?v=<构建版本>`，发布后换 key；Cloudflare 的边缘 TTL 已设 300 秒。
 - 不引入前端框架、网络字体、CDN 样式；评论 Twikoo（Workers + D1）、统计 GoatCounter 按现有方式保留。

@@ -95,7 +95,11 @@ def to_item(activity: dict, allowed_types: set[str]) -> dict | None:
 
 def fingerprint(item: dict) -> tuple:
 
-    return tuple(sorted((k, str(v)) for k, v in item.items() if k != "id"))
+    # pace_s / pace 是 add_pace() 事后算出来的派生字段：旧记录里有，新抓到的
+    # 原始活动没有。若把它们算进指纹，同一活动换了 Garmin ID 后就会漏判、
+    # 重复入库（2025-07-27 的半马就是这样多出来一条）。判重只看原始字段。
+    ignore = {"id", "pace_s", "pace"}
+    return tuple(sorted((k, str(v)) for k, v in item.items() if k not in ignore))
 
 def _pace_seconds(item: dict) -> int | None:
     distance_km = float(item.get("distance_km") or 0)

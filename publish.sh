@@ -92,6 +92,13 @@ else
   [ -z "$COMMIT_MSG" ] && COMMIT_MSG="$_default"
   unset _default
 fi
+JUNK=$(git status --porcelain --untracked-files=all | grep -E '^\?\?' | grep -E '(^|/)\.workbuddy-ai/|(^|/).*-review\.html$|(^|/)\.claude/skills/|(^|/)\.DS_Store$' || true)
+if [ -n "$JUNK" ]; then
+  echo "!! 检测到不该进仓库的临时文件，已停止提交：" >&2
+  printf '%s\n' "$JUNK" >&2
+  echo "   先跑 bash scripts/cleanup-junk.sh --yes，或把它们移到仓库外。" >&2
+  exit 1
+fi
 if ! git add -A; then
   echo "!! git add 失败，已停止（否则未提交的改动会被当成「没有改动」）。" >&2
   exit 1

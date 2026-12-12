@@ -97,6 +97,12 @@ section "3. Hugo 构建缓存 .hugo_cache/"
 BATCH+=(".hugo_cache")
 done_section
 
+section "3b. 本地工具缓存 .wrangler / .workbuddy-ai"
+for p in .wrangler .workbuddy-ai; do
+  if [ -e "$p" ]; then BATCH+=("$p"); else echo "  （没有 ${p}）"; fi
+done
+done_section
+
 section "4. 空的 resources/"
 if [ -d resources ] && [ -z "$(ls -A resources 2>/dev/null)" ]; then
   BATCH+=("resources")
@@ -109,7 +115,7 @@ section "5. .hugo_build.lock（空文件，构建时自动重建）"
 [ -e .hugo_build.lock ] && BATCH+=(".hugo_build.lock") || echo "  （没有）"
 done_section
 
-section "6. 根目录评审 / 报告页（全站无引用，但 publish.sh 的 git add . 会把它们推上公开仓库）"
+section "6. 根目录评审 / 报告页（全站无引用，但 publish.sh 的 git add -A 会把它们推上公开仓库）"
 REVIEW_EXIST=""
 while IFS= read -r f; do
   [ -n "$f" ] || continue

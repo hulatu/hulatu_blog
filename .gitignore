@@ -24,3 +24,10 @@ content/**/douyin/
 drafts/
 
 .stfolder/
+
+# 本地工具与临时产物，不进公开仓库
+.workbuddy-ai/
+*-review.html
+.claude/skills/
+.claude/settings.json
+docs/reviews/

@@ -5,10 +5,8 @@ date: 2026-01-18T22:08:48+08:00
 lastmod: 2026-01-18T22:08:48+08:00
 slug: "image-hosting-service-blog"
 
-draft: false
 summary: "一个格式，解决图片上传图床失败问题。"
 description: "重装电脑后，Typora 和 uPic 的图床验证一直失败，问题并不在图床。记录最后用一个格式改动解决的经过，给遇到同样问题的朋友。"
-comments: true
 ---
 
 我经常用的写作工具是 Typora，我喜欢他的白背板、即时渲染。搭配上 uPic 图床工具，插进来的图片可以直接自动上传到 GitHub 图床，很丝滑。

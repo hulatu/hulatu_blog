@@ -292,16 +292,6 @@
       "pace": "6:29"
     },
     {
-      "id": "638022971",
-      "date": "2025-07-27",
-      "distance_km": 21.83,
-      "duration_s": 8490,
-      "avg_hr": 161,
-      "calories": 1588,
-      "pace_s": 389,
-      "pace": "6:29"
-    },
-    {
       "id": "509267109",
       "date": "2025-08-17",
       "distance_km": 8.08,
@@ -1074,10 +1064,10 @@
   ],
   "stats": {
     "totals": {
-      "count": 107,
-      "distance_km": 816.21,
-      "duration_s": 299945,
-      "calories": 57622,
+      "count": 106,
+      "distance_km": 794.38,
+      "duration_s": 291455,
+      "calories": 56034,
       "avg_hr": 155,
       "pace_s": 367,
       "pace": "6:07",
@@ -1157,13 +1147,13 @@
         "year": "2026"
       },
       {
-        "count": 47,
-        "distance_km": 407.03,
-        "duration_s": 148876,
-        "calories": 28879,
+        "count": 46,
+        "distance_km": 385.2,
+        "duration_s": 140386,
+        "calories": 27291,
         "avg_hr": 155,
-        "pace_s": 366,
-        "pace": "6:06",
+        "pace_s": 364,
+        "pace": "6:04",
         "year": "2025"
       }
     ],
@@ -1189,13 +1179,13 @@
         "month": "2025-06"
       },
       {
-        "count": 7,
-        "distance_km": 91.93,
-        "duration_s": 35060,
-        "calories": 6660,
-        "avg_hr": 157,
-        "pace_s": 381,
-        "pace": "6:21",
+        "count": 6,
+        "distance_km": 70.1,
+        "duration_s": 26570,
+        "calories": 5072,
+        "avg_hr": 156,
+        "pace_s": 379,
+        "pace": "6:19",
         "month": "2025-07"
       },
       {
@@ -1948,13 +1938,13 @@
       {
         "year": "2025",
         "summary": {
-          "count": 47,
-          "distance_km": 407.03,
-          "duration_s": 148876,
-          "calories": 28879,
+          "count": 46,
+          "distance_km": 385.2,
+          "duration_s": 140386,
+          "calories": 27291,
           "avg_hr": 155,
-          "pace_s": 366,
-          "pace": "6:06",
+          "pace_s": 364,
+          "pace": "6:04",
           "year": "2025"
         },
         "activities": [
@@ -2127,16 +2117,6 @@
             "pace": "6:43",
             "avg_hr": 159,
             "calories": 603
-          },
-          {
-            "id": "638022971",
-            "date": "2025-07-27",
-            "distance_km": 21.83,
-            "duration_s": 8490,
-            "pace_s": 389,
-            "pace": "6:29",
-            "avg_hr": 161,
-            "calories": 1588
           },
           {
             "id": "502257744",
