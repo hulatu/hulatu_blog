@@ -22,7 +22,7 @@
       <a href="{{ $c.url }}" data-cat="{{ $c.name }}" aria-pressed="false">{{ $c.name }}</a>
       {{- end }}
     </nav>
-    {{- if .Site.Params.showPostCount }}<p class="list-count">共 <span id="archive-count">{{ len $posts }}</span> 篇，<a class="hl-random-inline" id="archive-random" href="{{ "archive/" | relURL }}" title="从全部文章里随机挑一篇">随机阅读一篇</a>。</p>{{ end }}
+    {{- if .Site.Params.showPostCount }}<p class="list-count">共 <span id="archive-count">{{ len $posts }}</span> 篇<a class="subscribe-icon subscribe-icon--quiet" id="archive-random" href="{{ "archive/" | relURL }}" aria-label="随机阅读一篇" title="从全部文章里随机挑一篇">{{ partial "page-mark.html" "shuffle" }}</a></p>{{ end }}
   </div>
 
   {{ partial "post-list.html" (dict "pages" $posts "id" "archive-list" "withCats" true) }}

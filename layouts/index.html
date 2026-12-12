@@ -2,13 +2,15 @@
 {{ define "main" }}
 <h1 class="sr-only">{{ .Site.Title }}</h1>
 <section class="home-hero">
-  <p class="home-mark" aria-hidden="true">胡拉图说</p>
   <div class="home-intro">{{ .Content }}</div>
   <div class="home-row">
     <nav class="home-links" aria-label="站点导航">
       {{- partial "nav.html" . -}}
     </nav>
-    {{- partial "subscribe-btn.html" . -}}
+    <div class="home-aside">
+      <p class="home-mark" aria-hidden="true">胡拉图说</p>
+      {{- partial "subscribe-icon.html" (dict "href" "index.xml" "label" "订阅 RSS") -}}
+    </div>
   </div>
 </section>
 <script>

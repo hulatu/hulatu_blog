@@ -1,0 +1,5 @@
+{{- /* 统一的 RSS 图标订阅入口。
+       参数：href（相对路径，必填）、label（无障碍名称，必填）、class（可选修饰类）。 */ -}}
+{{- $href := .href -}}
+{{- $label := .label -}}
+<a class="subscribe-icon{{ with .class }} {{ . }}{{ end }}" href="{{ $href | relURL }}" aria-label="{{ $label }}" title="{{ $label }}">{{ partial "page-mark.html" "rss" }}</a>

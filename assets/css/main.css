@@ -8,6 +8,11 @@
 
   --c-bg-tint: color-mix(in srgb, var(--c-text) 4%, var(--c-bg));
 
+  /* 日期等元信息专用灰：比 --c-muted 再淡 20%（muted 80% 混入背景）。
+     列表日期、byline、相关文章日期、分类页篇数行共用这一个值——
+     同一类信息此前落成两个灰度。对比度 3.56:1，满足 WCAG AA 对次要文字的要求。 */
+  --c-meta-faded: color-mix(in srgb, var(--c-muted) 80%, transparent);
+
   --c-accent-soft: color-mix(in srgb, var(--c-accent) 7%, transparent);
 
   --space-1:  4px;
@@ -27,15 +32,17 @@
   --radius-pill: 999px;
   --radius-round: 50%;
 
-  /* 语义字号：8 档 */
+  /* 语义字号。h1（页面大标题）25px > 正文 h2 22px > h3 20px > 正文 18px——
+     正文标题用固定 px 不走变量。--text-hero（首页自述）与 --text-stat（数字墙）
+     是展示型字号，不参与标题层级，所以可以比 h1 大。 */
   --text-caption: 12px;
   --text-small:   13px;
   --text-meta:    14px;
   --text-ui:      16px;
   --text-body:    18px;
-  --text-h3:      21px;
-  --text-h2:      26px;
-  --text-h1:      34px;
+  --text-h1:      25px;
+  --text-hero:    26px;
+  --text-stat:    26px;
 
   --font-primary: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC",
     "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia,
@@ -286,7 +293,6 @@ header {
 }
 .nav-links a,
 .nav-search,
-.btn-subscribe,
 .home-links a {
   font-family: var(--font-nav);
   font-size: var(--text-ui);
@@ -315,31 +321,65 @@ header {
   align-items: center;
   gap: 5px;
 }
-.btn-subscribe {
-  display: inline-block;
-  padding: 11px var(--space-4);
+/* 订阅入口统一为 RSS 图标方块：顶栏、首页 hero、周刊页共用，26px 见方。
+   尺寸取「略高于 16px 导航文字、低于 24px 链接行高」之间，一行里不抢视线。
+   注意 .page-mark 默认写死 color: var(--c-accent)，必须继承，否则蓝底蓝图标。 */
+.subscribe-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
   color: var(--c-bg);
   background: var(--c-accent);
   border-radius: var(--radius-xs);
-  transition: background-color var(--t-fast) ease, scale var(--t-fast) var(--ease-out);
+  transition: background-color var(--t-fast) ease, scale var(--t-fast) ease, box-shadow var(--t-fast) ease;
 }
-.btn-subscribe:hover {
-  color: var(--c-bg);
+.subscribe-icon .page-mark {
+  color: inherit;
+  width: 14px;
+  height: 14px;
+}
+.subscribe-icon:hover {
   background: color-mix(in srgb, var(--c-accent) 85%, var(--c-text));
 }
-.btn-subscribe:active { scale: 0.97; }
+.subscribe-icon:active { scale: 0.97; }
 @media (prefers-reduced-motion: reduce) {
-  .btn-subscribe { transition: background-color var(--t-fast) ease; }
+  .subscribe-icon { transition: background-color var(--t-fast) ease; }
 }
+/* 页内二级订阅（周刊列表的「订阅周刊」）：同尺寸同图标，改成描边款。
+   一屏只留顶栏一个实心 CTA，页内入口不跟它抢。 */
+.subscribe-icon--quiet {
+  color: var(--c-accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 32%, transparent);
+}
+.subscribe-icon--quiet:hover {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+/* 移动端页头压成单行：7 个链接 + 搜索 + 订阅必须在一行内装下。
+   实测 390px 宽需 333px，容器 350px；375px 起进入 13px 档才能保住单行。 */
 @media (max-width: 560px) {
   header { padding: var(--space-6) 0 var(--space-7); }
-  .nav-links, .nav-actions { gap: 6px var(--space-4); }
+  .site-nav { gap: 14px 20px; }
+  .nav-links, .nav-actions { gap: 6px var(--space-2); }
   .nav-actions { margin-left: auto; }
+  .nav-links a, .nav-search { font-size: var(--text-meta); }
 }
 @media (max-width: 400px) {
-  .site-nav { gap: var(--space-3) var(--space-4); }
-  .nav-links, .nav-actions { gap: 6px 10px; }
-  .nav-links a, .nav-search, .btn-subscribe { letter-spacing: 0.02em; }
+  .site-nav { gap: 10px var(--space-3); }
+  .nav-links, .nav-actions { gap: 6px 6px; }
+  .nav-links a, .nav-search {
+    font-size: var(--text-small);
+    letter-spacing: 0.02em;
+  }
+}
+/* ≤340px 一行确实放不下，退回两行时让按钮组靠左，避免右侧出现大片空档 */
+@media (max-width: 340px) {
+  .nav-actions { margin-left: 0; }
 }
 .hl-kbd {
   font-family: var(--font-secondary);
@@ -397,11 +437,49 @@ main     { text-autospace: normal; }
 main :is(pre, code, kbd, samp, math, .mermaid-box, input, textarea) {
   text-autospace: no-autospace;
 }
-main h1, content h2, content h3 { text-wrap: balance; }
+content h2, content h3 { text-wrap: balance; }
 content p, content li { text-wrap: pretty; }
 
-content h2 { font-size: var(--text-h2); font-weight: 600; line-height: 1.4; margin: 1.4em 0 0.4em; }
-content h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.4;  margin: 1.3em 0 0.4em; }
+/* 正文 h2：左侧强调色竖条做章节标记（与周刊「本期内容」卡片同语言）。
+   竖条用 ::before 独立规则（不能写进选择器列表中间），圆角端头，随字号 em 缩放。 */
+content h2 {
+  position: relative;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 1.4em 0 0.4em;
+  padding-left: 14px;
+}
+content h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.14em;
+  bottom: 0.14em;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+/* h3 同样用竖条 + 字号双重区分，但竖条比 h2 细（2px vs 4px）、颜色淡（45% 强调色）——
+   同一语言、低一级的音量。 */
+content h3 {
+  position: relative;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 1.3em 0 0.4em;
+  padding-left: 12px;
+}
+content h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.14em;
+  bottom: 0.14em;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
 content h4 { font-size: var(--text-body); font-weight: 600; line-height: 1.4;  margin: var(--space-6) 0 var(--space-2); }
 content h5 { font-size: var(--text-ui); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
 content h6 { font-size: var(--text-ui); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
@@ -486,13 +564,10 @@ main h1 {
   margin-bottom: var(--space-2);
 }
 main h1.post-title {
-  font-size: clamp(34px, 4.4vw, 44px);
+  font-size: clamp(22px, 3vw, 25px);
 }
 
 @media (max-width: 480px) {
-  main h1  { font-size: 30px; }
-  main h1.post-title { font-size: clamp(30px, 8vw, 34px); }
-  content h2 { font-size: 23px; margin-top: 1.4em; margin-bottom: 0.4em; }
   content h4 { margin-top: var(--space-6); margin-bottom: var(--space-2); }
   content > p { margin-bottom: var(--space-5); }
   content > ul, content > ol, content > blockquote, content > .image-caption {
@@ -826,9 +901,9 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   column-gap: var(--space-4);
   row-gap: 0.1rem;
   font-family: var(--font-nav);
-  font-size: var(--text-ui);
-  color: var(--c-muted);
-  margin: var(--space-4) 0 var(--space-7);
+  font-size: var(--text-meta);
+  color: var(--c-meta-faded);
+  margin: var(--space-3) 0 var(--space-6);
   font-variant-numeric: tabular-nums;
 }
 .byline-views[hidden] { display: none; }
@@ -894,14 +969,17 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   }
 }
 
-.byline-cat { white-space: nowrap; }
+.byline-cat,
+.byline-brand { white-space: nowrap; }
 
-.byline-cat a {
+.byline-cat a,
+.byline-brand a {
   color: inherit;
   transition: color var(--t-fast) var(--ease-out);
 }
 
-.byline-cat a:hover {
+.byline-cat a:hover,
+.byline-brand a:hover {
   color: var(--c-accent);
 }
 
@@ -941,7 +1019,6 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   letter-spacing: 0.02em;
   color: var(--c-muted);
 }
-.list-count .btn-subscribe { margin-left: var(--space-3); }
 
 .post-list {
   list-style: none;
@@ -973,7 +1050,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   font-family: var(--font-nav);
   font-size: var(--text-caption);
   letter-spacing: 0.02em;
-  color: var(--c-muted);
+  color: var(--c-meta-faded);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -987,8 +1064,39 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .wk-brand { white-space: nowrap; }
 .wk-sep { margin: 0 0.45em; color: var(--c-muted); }
 
+/* 移动端：列表收成单列纯标题。
+   日期只留给读屏（视觉隐藏而非 display:none，信息不丢）；
+   周刊去掉「发条周刊 |」品牌前缀，保留 #33 —— wk-no 的 min-width 撑出悬挂缩进，标题仍然对齐。 */
+@media (max-width: 480px) {
+  .post-item {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .post-item-date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .post-item-title { text-wrap: pretty; }
+  .post-item-title .wk-brand,
+  .post-item-title .wk-sep { display: none; }
+}
+
+/* 文末区块（支持作者 / 相关文章 / 上一篇下一篇 / 评论）共用一个上边界：
+   原来 40 / 40 / 40 / 48 各不相同，间隔全落在 20–92px 之间。 */
+content + .post-actions,
+content + .post-related,
+content + .post-nav,
+content + .comments-wrap { margin-top: var(--space-8); }
 .post-related {
-  margin-top: var(--space-7);
+  margin-top: var(--space-8);
 }
 .post-related-head { margin: 0 0 var(--space-2); font-size: var(--text-meta); color: var(--c-muted); }
 .post-related-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
@@ -999,14 +1107,14 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 .post-related-date {
   flex: 0 0 auto; margin-left: auto;
-  color: var(--c-muted); font-size: var(--text-small); font-variant-numeric: tabular-nums;
+  color: var(--c-meta-faded); font-size: var(--text-small); font-variant-numeric: tabular-nums;
 }
 
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2) var(--space-5);
-  margin-top: var(--space-7);
+  margin-top: var(--space-8);
 }
 .post-nav-item { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .post-nav-next  { text-align: right; }
@@ -1019,11 +1127,15 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 
 .archive-head { flex-wrap: wrap; }
+/* 归档页这一行与周刊页标语行同一套排版：衬线、18px、行高 1.75、字距 0。
+   分类是筛选器，保留「次要色 → 强调色」的交互色，不跟着标语变深。 */
 .archive-head .list-count {
   flex: 0 0 auto;
   margin: 0 0 0 auto;
-  font-size: var(--text-ui);
-  line-height: 1;
+  color: var(--c-text);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -1032,11 +1144,27 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   .archive-cats { margin-bottom: var(--space-2); }
   .archive-head .list-count { display: block; margin: 0 0 0 auto; text-align: right; }
 }
+/* 与周刊头同步：≤480px 保持同一行。分类吃掉剩余宽度（多的折到第二行左对齐），
+   篇数 flex:0 0 auto 贴右——分类换行时它落到第二行末尾，不再独占一整行。 */
 @media (max-width: 480px) {
-  .archive-head { gap: 2px 4px; }
-  .archive-head .list-count { font-size: var(--text-small); }
+  .archive-head { display: flex; align-items: baseline; gap: 2px var(--space-3); }
+  .archive-cats { flex: 1 1 auto; min-width: 0; }
+  .archive-head .list-count { display: block; flex: 0 0 auto; margin: 0 0 0 auto; text-align: right; font-size: var(--text-ui); }
 }
-.category-summary { margin: 0.5rem 0 0; font-size: var(--text-small); color: var(--c-muted); font-variant-numeric: tabular-nums; }
+/* 2026-12-12 修订：此前 ≤480px 把篇数行改回左对齐，是假定「日期列消失后右侧没有对齐轴」。
+   实测日期列本来就不参与篇数行的对齐（篇数是 .page-bar 的右端），左对齐只换来篇数独占一行、
+   分类与列表之间多出 71px 空档。现恢复「同一行 + 贴右」，与周刊头一致。 */
+.category-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--page-gap);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  color: var(--c-meta-faded);
+  font-variant-numeric: tabular-nums;
+}
 .category-index   { margin-top: var(--page-gap); }
 .category-row {
   display: block;
@@ -1060,15 +1188,24 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 .home-hero { width: 100%; }
 .home-mark {
-  margin: 0 0 var(--space-5);
+  margin: 0;
   font-family: var(--font-nav);
   font-size: var(--text-small);
   letter-spacing: 0.32em;
-  color: var(--c-muted);
+  /* 半透明压低存在感：只做装饰（aria-hidden），不承担信息。
+     用带 alpha 的 color 而不是 opacity——入场动画 home-rise 结束时
+     fill-mode: both 会把 opacity 钉在 1，写在 opacity 上会被覆盖。 */
+  color: color-mix(in srgb, var(--c-muted) 50%, transparent);
+}
+/* 站名标识与订阅图标并排，贴在菜单行右端 */
+.home-aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 .home-intro > p {
   margin: 0;
-  font-size: var(--text-h2);
+  font-size: var(--text-hero);
   line-height: 1.6;
   letter-spacing: -0.01em;
   color: var(--c-text);
@@ -1107,7 +1244,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   .home-intro > p { font-size: 23px; }
   .home-links { gap: var(--space-2) var(--space-4); }
   .home-row { gap: var(--space-4) 20px; margin-top: var(--space-7); }
-  .home-row .btn-subscribe { margin-left: auto; }
+  .home-row .home-aside { margin-left: auto; }
 }
 
 .weekly-head {
@@ -1130,18 +1267,16 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   letter-spacing: 0;
   white-space: nowrap;
 }
-.weekly-head .list-count .btn-subscribe {
-  margin-left: var(--space-2);
-  vertical-align: baseline;
-  font-family: var(--font-primary);
-  font-size: var(--text-body);
-  font-weight: 400;
-  letter-spacing: 0;
+/* 列表页头部的图标按钮（周刊「订阅周刊」、归档「随机阅读一篇」）：
+   都是 26px 描边方块，与前面的文字保持 12px 间距。
+   weekly 是 flex 容器（vertical-align 无效），archive 是行内排版（靠 vertical-align 居中）。 */
+.list-count .subscribe-icon {
+  margin-left: var(--space-3);
+  vertical-align: middle;
 }
-@media (max-width: 480px) {
-  .weekly-head .list-count .btn-subscribe { font-size: var(--text-ui); }
-}
-@media (max-width: 720px) {
+/* 700px 是归档头（.archive-head）的同一个数字：容器 720px 减 24px padding 正好 672px，
+   取 720 时两侧贴边、标语与期数互相挤；取 700 留出 20px 余量。 */
+@media (max-width: 700px) {
   .weekly-head { display: block; }
   .weekly-head .page-slogan { margin-bottom: var(--space-2); }
   .weekly-head .list-count { display: block; margin: 0 0 0 auto; text-align: right; }
@@ -2059,8 +2194,9 @@ button, summary, .back-top, .heading-anchor, .hl-cmd-item { touch-action: manipu
 .oa-desc   { margin: 0.15rem 0 0; font-size: var(--text-small); color: var(--c-muted); line-height: 1.4; }
 
 .tool-list { display: flex; flex-direction: column; }
-.tool { display: flex; gap: var(--space-4); padding: var(--space-3) 0; }
-.tool-icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.3rem; color: var(--c-muted); transition: color var(--t-fast) var(--ease-out); }
+.tool { display: flex; gap: var(--space-4); padding: var(--space-5) 0; }
+.tool:first-child { padding-top: 0; }
+.tool-icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.56rem; color: var(--c-muted); transition: color var(--t-fast) var(--ease-out); }
 .tool-icon svg { display: block; width: 100%; height: 100%; }
 .tool:hover .tool-icon { color: var(--c-accent); }
 .tool-body { flex: 1; min-width: 0; }
@@ -2068,8 +2204,8 @@ button, summary, .back-top, .heading-anchor, .hl-cmd-item { touch-action: manipu
 .tool-name { margin: 0; font-size: var(--text-body); line-height: 1.45; letter-spacing: normal; font-weight: 400; }
 .tool-name a { color: var(--c-text); }
 .tool-name a:hover, .tool-name a:focus-visible { color: var(--c-accent); }
-.tool-kind { color: var(--c-muted); font-family: var(--font-nav); font-size: var(--text-caption); letter-spacing: 0.02em; }
-.tool-repo { flex-shrink: 0; margin-left: auto; min-height: 24px; color: var(--c-muted); font-family: var(--font-nav); font-size: var(--text-caption); letter-spacing: 0.02em; }
+.tool-kind { color: var(--c-muted); font-family: var(--font-nav); font-size: var(--text-meta); letter-spacing: 0.02em; }
+.tool-repo { flex-shrink: 0; margin-left: auto; min-height: 24px; color: var(--c-muted); font-family: var(--font-nav); font-size: var(--text-meta); letter-spacing: 0.02em; }
 .tool-repo:hover, .tool-repo:focus-visible { color: var(--c-accent); }
 .tool-tagline { margin: 6px 0 0; }
 
@@ -2113,7 +2249,7 @@ button, summary, .back-top, .heading-anchor, .hl-cmd-item { touch-action: manipu
 .stats-grid .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.4rem; padding: 0 var(--space-3); min-width: 0; }
 .stats-grid .stat + .stat:not(:nth-child(4n+1)) { border-left: 1px solid var(--c-border); }
 .stats-grid .stat-label { font-size: var(--text-caption); line-height: 1.3; letter-spacing: 0.08em; color: var(--c-muted); }
-.stats-grid .stat-value { font-size: var(--text-h2); font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; color: var(--c-text); font-variant-numeric: tabular-nums; }
+.stats-grid .stat-value { font-size: var(--text-stat); font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; color: var(--c-text); font-variant-numeric: tabular-nums; }
 .stats-grid .stat-unit  { margin-left: 0.22rem; font-size: var(--text-caption); font-weight: 500; letter-spacing: 0; color: var(--c-muted); }
 .stats-grid .stat-sub { color: var(--c-muted); font-size: var(--text-caption); }
 .heatmap-block { margin-top: var(--space-5); }
@@ -2141,7 +2277,7 @@ button, summary, .back-top, .heading-anchor, .hl-cmd-item { touch-action: manipu
   .stats-grid .stat { padding: 0 var(--space-3); }
   .stats-grid .stat:nth-child(odd)  { border-left: none; }
   .stats-grid .stat:nth-child(even) { border-left: 1px solid var(--c-border); }
-  .stats-grid .stat-value { font-size: var(--text-h2); }
+  .stats-grid .stat-value { font-size: var(--text-stat); }
   .writing-stats { --heat-cell: 8px; --heat-gap: 2px; }
 }
 
@@ -2204,7 +2340,6 @@ content .hello:hover .hello-card, content .hello:focus-within .hello-card, conte
 .comments-hint .hello-card { left: auto; right: 0; transform: translate(0, 5px) scale(0.98); transform-origin: 100% 100%; text-align: left; }
 .comments-hint .hello:hover .hello-card, .comments-hint .hello:focus-within .hello-card, .comments-hint .hello.is-open .hello-card { transform: translate(0, 0) scale(1); }
 
-.hl-random-inline { white-space: nowrap; }
 
 .mermaid-box { margin: 0 0 var(--space-6); overflow-x: auto; text-align: center; }
 .mermaid-dark { display: none; }
@@ -2325,38 +2460,39 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
 .post-actions {
   display: flex;
   justify-content: center;
-  margin: 40px 0 20px;
+  margin: 0 0 var(--space-5);
 }
 
+/* 「支持作者」：与全站控件同一语言的描边胶囊（RSS / 骰子同款描边、悬停填浅底）。
+   1px 描边 + 强调色图标文字，不用 emoji——emoji 与描边图标语言不一致。 */
 .post-action-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 136px;
-  padding: 0 18px;
-  height: 40px;
+  gap: 8px;
+  padding: 0 16px;
+  height: 34px;
   box-sizing: border-box;
   font-family: var(--font-nav);
   font-size: var(--text-meta);
+  font-weight: 600;
   line-height: 1;
-  text-align: center;
-  background: var(--c-text);
-  color: var(--c-bg);
-  border: 2px solid var(--c-text);
+  color: var(--c-accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 32%, transparent);
   border-radius: var(--radius-pill);
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
 }
 
-.post-action-btn:hover {
-  background: var(--c-bg);
-  color: var(--c-text);
+.post-action-btn:hover,
+.post-action-btn:focus-visible {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
 }
 
-.post-action-heart {
-  margin-right: 6px;
-  font-size: 0.9em;
+.post-action-btn .page-mark {
+  color: inherit;
+  flex: 0 0 auto;
 }
 
 .archive-cats {
@@ -2364,7 +2500,7 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
   flex: 1 1 auto;
   flex-wrap: wrap;
   min-width: 0;
-  gap: 0 14px;
+  gap: 0 10px;
   margin-top: 0;
 }
 
@@ -2373,8 +2509,10 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
   align-items: center;
   height: 32px;
   color: var(--c-muted);
-  font-family: var(--font-nav);
-  font-size: var(--text-ui);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  letter-spacing: 0;
   transition: color var(--t-fast) var(--ease-out);
 }
 
@@ -2385,8 +2523,8 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
 }
 
 @media (max-width: 480px) {
-  .archive-cats { gap: 0 12px; }
-  .archive-cats a { font-size: var(--text-small); }
+  .archive-cats { gap: 0 8px; }
+  .archive-cats a { font-size: var(--text-ui); }
 }
 
 
@@ -2465,10 +2603,9 @@ content > .photo-grid:first-child { margin-top: var(--page-gap); }
   }
 
   @media (min-width: 621px) and (hover: hover) and (pointer: fine) {
-    html.home-enter .home-mark { animation: home-rise 0.52s cubic-bezier(0.22, 0.65, 0.28, 1) both; }
     html.home-enter .home-intro { animation: home-rise 0.52s cubic-bezier(0.22, 0.65, 0.28, 1) 0.08s both; }
     html.home-enter .home-links { animation: home-rise-sm 0.36s cubic-bezier(0.22, 0.65, 0.28, 1) 0.28s both; }
-    html.home-enter .home-row .btn-subscribe { animation: home-rise-sm 0.36s cubic-bezier(0.22, 0.65, 0.28, 1) 0.34s both; }
+    html.home-enter .home-aside { animation: home-rise-sm 0.36s cubic-bezier(0.22, 0.65, 0.28, 1) 0.34s both; }
   }
   @keyframes home-rise {
     from { opacity: 0; transform: translateY(10px); }
