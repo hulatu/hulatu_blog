@@ -1,0 +1,10 @@
+{{- /* 页面说明行的统一写法：图标（可选）+ 文案。
+       调用：partial "page-slogan.html" (dict "text" $text "mark" "star")
+       text 里如果已经带 HTML（周刊标语、邻居页首段），传 safe=true。 */ -}}
+{{- $text := .text -}}
+{{- $mark := .mark | default "" -}}
+{{- $safe := .safe | default false -}}
+<p class="page-slogan">
+  {{- with $mark }}<span class="page-slogan-mark" aria-hidden="true">{{ partial "page-mark.html" . }}</span>{{ end -}}
+  <span class="page-slogan-text">{{ if $safe }}{{ $text | safeHTML }}{{ else }}{{ $text }}{{ end }}</span>
+</p>

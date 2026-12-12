@@ -1,7 +1,7 @@
 {{ define "main" }}
 <content>
   <h1>{{ .Title }}</h1>
-  {{- with .Description }}<div class="list-intro"><p class="page-slogan"><span class="page-slogan-mark" aria-hidden="true">{{ partial "page-mark.html" "star" }}</span><span class="page-slogan-text">{{ . }}</span></p></div>{{ else }}{{ with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}{{ end }}
+  {{- with .Description }}<div class="list-intro">{{ partial "page-slogan.html" (dict "text" . "mark" "star") }}</div>{{ else }}{{ with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}{{ end }}
   {{- $pages := where site.RegularPages "Params.featured" true -}}
   {{ partial "post-list.html" (dict "pages" $pages.ByDate.Reverse "empty" "还没有精选文章。") }}
 </content>

@@ -2,17 +2,7 @@
 <content>
   <h1>{{ .Title }}</h1>
 
-  {{- $cats := slice -}}
-  {{- range $name, $tax := site.Taxonomies.categories -}}
-    {{- $cp := sort (where $tax "Type" "posts") "Date" "desc" -}}
-    {{- if gt (len $cp) 0 -}}
-      {{- $weight := 9999 -}}
-      {{- $url := "" -}}
-      {{- with $tax.Page }}{{ $weight = .Weight }}{{ $url = .RelPermalink }}{{ end -}}
-      {{- $cats = $cats | append (dict "name" $name "weight" $weight "url" $url) -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $cats = sort $cats "weight" "asc" -}}
+  {{- $cats := partial "category-terms.html" . -}}
 
   {{- if $cats }}
   <div class="archive-head page-bar">

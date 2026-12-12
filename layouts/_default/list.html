@@ -7,7 +7,7 @@
   <h1>{{ .Title }}</h1>
   <div class="term-head page-bar">
     <a href="{{ "archive/" | relURL }}">全部文章</a>
-    {{- if .Site.Params.showPostCount }}<p class="list-count">共 {{ len .Pages }} 篇。</p>{{ end }}
+    {{- if .Site.Params.showPostCount }}<p class="list-count">共 {{ len .Pages }} 篇</p>{{ end }}
   </div>
   {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
   {{ end }}
@@ -16,17 +16,14 @@
   {{- if $isWeekly }}
   <div class="weekly-head page-bar">
     {{- with site.Params.weeklySlogan }}
-    <p class="page-slogan">
-      <span class="page-slogan-mark" aria-hidden="true">{{ partial "page-mark.html" "clock" }}</span>
-      <span class="page-slogan-text">{{ partial "weekly-slogan.html" . }}</span>
-    </p>
+    {{ partial "page-slogan.html" (dict "text" (partial "weekly-slogan.html" .) "mark" "clock" "safe" true) }}
     {{- end }}
     {{- if .Site.Params.showPostCount }}
     <p class="list-count">共 {{ len .Pages }} 期{{ partial "subscribe-icon.html" (dict "href" "weekly/index.xml" "label" "订阅周刊" "class" "subscribe-icon--quiet") }}</p>
     {{- end }}
   </div>
   {{- else if and .Site.Params.showPostCount (not .Data.Singular) }}
-  <p class="list-count">共 {{ len .Pages }} 篇。</p>
+  <p class="list-count">共 {{ len .Pages }} 篇</p>
   {{- end }}{{ partial "post-list.html" (dict "pages" .Pages "empty" "还没有内容。") }}
 </content>
 {{ end }}

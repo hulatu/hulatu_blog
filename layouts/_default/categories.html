@@ -1,18 +1,7 @@
 {{ define "main" }}
-{{- $terms := .Site.Taxonomies.categories -}}
-{{- $items := slice -}}
+{{- $items := partial "category-terms.html" . -}}
 {{- $total := 0 -}}
-{{- range $name, $pages := $terms -}}
-  {{- $page := $pages.Page -}}
-  {{- $items = $items | append (dict
-      "name" $page.Title
-      "url" $page.RelPermalink
-      "count" (len $pages)
-      "desc" $page.Description
-      "weight" ($page.Weight | default 9999)) -}}
-  {{- $total = add $total (len $pages) -}}
-{{- end -}}
-{{- $items = sort $items "weight" "asc" -}}
+{{- range $items }}{{ $total = add $total .count }}{{ end -}}
 <content>
   <h1>{{ .Title }}</h1>
   {{- with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}

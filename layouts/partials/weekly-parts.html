@@ -1,0 +1,15 @@
+{{- /* 拆周刊标题：matched=true 时返回 no / brand / hook；
+       otherwise 还会给 single.html 提供「按第一个 | 拆分」的 brand / hook 兜底。
+       标题不在这里做 HTML 输出，调用方决定用 spans 还是纯文本。 */ -}}
+{{- $title := .title -}}
+{{- $brand := site.Params.weeklyName | default "发条周刊" -}}
+{{- $m := findRESubmatch (printf `^#([0-9]+)\s+%s\s+\|\s+(.+)$` $brand) $title 1 -}}
+{{- if $m -}}
+  {{- $p := index $m 0 -}}
+  {{- return (dict "matched" true "no" (printf "#%s" (index $p 1)) "brand" $brand "hook" (index $p 2)) -}}
+{{- end -}}
+{{- $parts := split $title "|" -}}
+{{- if eq (len $parts) 2 -}}
+  {{- return (dict "matched" false "no" "" "brand" (trim (index $parts 0) " ") "hook" (trim (index $parts 1) " ")) -}}
+{{- end -}}
+{{- return (dict "matched" false "no" "" "brand" "" "hook" $title) -}}

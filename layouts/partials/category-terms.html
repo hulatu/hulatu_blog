@@ -1,0 +1,25 @@
+{{- /* 返回按 weight 排序的分类列表：name / url / count / desc / weight。
+       归档页用它渲染筛选条，分类总览用它渲染目录，避免两处各写一套取数逻辑。 */ -}}
+{{- $items := slice -}}
+{{- range $name, $pages := site.Taxonomies.categories -}}
+  {{- if gt (len $pages) 0 -}}
+    {{- $page := $pages.Page -}}
+    {{- $title := $name -}}
+    {{- $desc := "" -}}
+    {{- $weight := 9999 -}}
+    {{- $url := "" -}}
+    {{- with $page -}}
+      {{- $title = .Title -}}
+      {{- $desc = .Description -}}
+      {{- $weight = .Weight | default 9999 -}}
+      {{- $url = .RelPermalink -}}
+    {{- end -}}
+    {{- $items = $items | append (dict
+        "name" $title
+        "url" $url
+        "count" (len $pages)
+        "desc" $desc
+        "weight" $weight) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (sort $items "weight" "asc") -}}
