@@ -1,7 +1,7 @@
 {{ define "main" }}{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}{{- if $longForm }}<div class="reading-progress" aria-hidden="true"></div>{{ end }}
 {{- /* 周刊标题里的「#N 发条周刊 |」是固定前缀，在 44px 的 H1 里要吃掉一整行：
        把它拆出来放进 byline，H1 只留真正的标题。非周刊或没有「|」的标题原样保留。 */ -}}
-{{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $parts := split $title "|" -}}{{- if eq (len $parts) 2 -}}{{- $brand = trim (index $parts 0) " " -}}{{- $title = trim (index $parts 1) " " -}}{{- end -}}{{- end -}}
+{{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $wp := partial "weekly-parts.html" (dict "title" $title) -}}{{- with $wp.brand }}{{ $brand = . }}{{ $title = $wp.hook }}{{ end -}}{{- end -}}
 {{- $tocEnabled := default .Site.Params.toc .Params.toc -}}{{- partial "breadcrumbs.html" . -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
 <h1{{ if $longForm }} class="post-title"{{ end }}>{{ $title }}</h1>

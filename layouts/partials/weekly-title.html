@@ -1,11 +1,7 @@
 {{- $t := . -}}
-{{- $brand := site.Params.weeklyName | default "发条周刊" -}}
-{{- $m := findRESubmatch (printf `^#([0-9]+)\s+%s\s+\|\s+(.+)$` $brand) $t 1 -}}
-{{- if $m -}}
-  {{- $parts := index $m 0 -}}
-  {{- $no := printf "#%s" (index $parts 1) -}}
-  {{- $hook := index $parts 2 -}}
-  <span class="wk-no">{{ $no }}</span><span class="wk-brand">{{ $brand }}</span><span class="wk-sep">|</span><span class="wk-hook">{{ partial "orphan-safe.html" $hook }}</span>
+{{- $p := partial "weekly-parts.html" (dict "title" $t) -}}
+{{- if $p.matched -}}
+  <span class="wk-no">{{ $p.no }}</span><span class="wk-brand">{{ $p.brand }}</span><span class="wk-sep">|</span><span class="wk-hook">{{ partial "orphan-safe.html" $p.hook }}</span>
 {{- else -}}
   {{- partial "orphan-safe.html" $t -}}
 {{- end -}}
