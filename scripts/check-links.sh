@@ -4,8 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if ! command -v lychee >/dev/null 2>&1; then
-  echo "跳过链接检查：未安装 lychee（macOS: brew install lychee）" >&2
-  exit 0
+  echo "链接检查未验证：没有安装 lychee（macOS: brew install lychee）。" >&2
+  echo "「未验证」不等于「通过」——装好后再跑，别把它当成验收第 2 条已过。" >&2
+  exit 2
 fi
 
 build_dir="${1:-}"

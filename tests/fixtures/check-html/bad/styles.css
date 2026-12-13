@@ -1,0 +1,5 @@
+/* 对比度故意不合格：浅灰字落在白底上。 */
+:root {
+  --c-bg: #ffffff;
+  --c-text: #dddddd;
+}

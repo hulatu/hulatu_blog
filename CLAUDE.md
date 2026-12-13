@@ -19,7 +19,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 ## 发布链路
 
-`publish.sh` 依次执行：`sync-pinyin` → `sync-lastmod` → `sync-image-dims` → `sync-image-colors` → `gen-og`，然后提交并推送。Cloudflare Pages 的 Git 集成负责构建，本机不手动上传。
+`publish.sh` 依次执行：`sync-pinyin` → `sync-lastmod` → `sync-image-dims` → `sync-image-colors` → `gen-og`，然后跑 `scripts/preflight.sh`（临时构建 + 内容 / 链接 / HTML / 拼音检查）——**失败就不提交、不推送**。提交只走白名单路径，白名单外的改动只提示。最后提交并推送；Cloudflare Pages 的 Git 集成负责构建，本机不手动上传。
 
 派生数据由脚本生成、随仓库提交：`data/pinyin.json`、`data/image-dims.json`、`data/image-colors.json`、`static/images/og/`。不要手改这些文件。
 

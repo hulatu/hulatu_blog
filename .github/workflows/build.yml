@@ -60,6 +60,9 @@ jobs:
       - name: 检查 HTML 结构（重复 id / 同名 landmark / img 缺 alt / 标题跳级）
         run: bash scripts/check-html.sh public
 
+      - name: 检查脚本自测（已知坏样本必须被抓出来）
+        run: bash scripts/test-checkers.sh
+
       - name: 检查中文标题锚点
         run: |
           python3 scripts/sync-pinyin.py --check
