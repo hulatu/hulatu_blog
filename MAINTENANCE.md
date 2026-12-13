@@ -21,6 +21,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 | 干净构建 | `hugo --minify --cleanDestinationDir` |
 | 发布 | `bash ./publish.sh "提交信息"` |
 | 构建 + 链接检查 | `bash ./deploy.sh` |
+| 发布前校验（构建 + 内容 + 链接 + HTML + 拼音） | `bash scripts/preflight.sh` |
 | 站内链接检查 | `bash scripts/check-links.sh [public]` |
 | HTML 结构检查 | `bash scripts/check-html.sh public` |
 | front matter 约定检查 | `python3 scripts/check-content.py` |
@@ -36,8 +37,9 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 3. `sync-image-dims.py`：写 `data/image-dims.json`。
 4. `sync-image-colors.py`：写 `data/image-colors.json`。
 5. `gen-og.js`：生成每篇文章的分享卡。
+6. `preflight.sh`：临时目录构建 + `check-content.py` + `check-links.sh` + `check-html.sh` + `sync-pinyin.py --check`。**任何一项失败都不提交、不推送。**
 
-然后提交、推送到 GitHub；Cloudflare Pages 的 Git 集成自动构建。本机没有 wrangler，不手动上传。
+提交只走白名单路径：`content/ data/ static/ layouts/ assets/ scripts/ archetypes/ tests/ functions/ .github/`，加上根目录的 `hugo.toml`、`.gitignore`、`README.md`、`CLAUDE.md`、`DESIGN.md`、`MAINTENANCE.md`、`deploy.sh`、`publish.sh`。白名单之外的改动只提示、不提交；已在暂存区里的越界文件会直接拦住（仓库是公开的，这条是防误传私人文件）。然后推送到 GitHub；Cloudflare Pages 的 Git 集成自动构建。本机没有 wrangler，不手动上传。
 
 派生数据随仓库提交，不手改：
 
@@ -63,6 +65,7 @@ data/                   tools.yaml、runs.json、photo-grid.yaml、pinyin.json�
 static/                 _headers、_redirects、图标、分享图
 functions/              Cloudflare Functions
 scripts/                发布与检查脚本
+tests/                  检查脚本的已知好/坏样本（scripts/test-checkers.sh 用）
 archetypes/             新文章 / 周刊模板
 .github/workflows/      构建校验、Garmin 同步
 ```
@@ -173,3 +176,4 @@ archetypes/             新文章 / 周刊模板
 2. `bash scripts/check-links.sh` 无站内 404 / 锚点失效。
 3. `bash scripts/check-html.sh public` 无结构、alt、对比度问题。
 4. `git status` 里派生数据已提交。
+5. `bash scripts/test-checkers.sh` 通过（检查脚本自身的已知坏样本自测）。

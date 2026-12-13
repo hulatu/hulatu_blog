@@ -33,7 +33,7 @@ bash ./publish.sh "提交信息"             # 同步派生数据、提交并推
 bash ./deploy.sh                         # 干净构建 + 链接检查
 ```
 
-`publish.sh` 会依次同步拼音锚点、lastmod、图片尺寸、图片主色和分享卡，然后提交并推送；Cloudflare Pages 自动构建。
+`publish.sh` 会依次同步拼音锚点、lastmod、图片尺寸、图片主色和分享卡，然后跑发布前校验（构建 + 内容 / 链接 / HTML / 拼音）；校验不过就不提交。通过后只提交白名单路径并推送，Cloudflare Pages 自动构建。
 
 完整的目录说明、发布链路、模板地图、已知的坑和验收清单都在 [MAINTENANCE.md](MAINTENANCE.md)；视觉规范在 [DESIGN.md](DESIGN.md)。本文件只保留「怎么跑起来」。
 
