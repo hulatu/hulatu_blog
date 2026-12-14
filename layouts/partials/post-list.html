@@ -3,12 +3,13 @@
 {{- $dateFmt := default "2006-01-02" site.Params.dateFormat -}}
 {{- $id := .id -}}
 {{- $withCats := .withCats -}}
+{{- $hookOnly := .hookOnly -}}
 
 <ul class="post-list"{{ with $id }} id="{{ . }}"{{ end }}>
   {{- range $pages }}
   <li class="post-item"{{ if $withCats }} data-cats="{{ delimit .Params.categories " " }}"{{ end }}>
     <div class="post-item-main">
-      <a class="post-item-title" href="{{ .RelPermalink }}">{{ partial "weekly-title.html" .Title }}</a>
+      <a class="post-item-title" href="{{ .RelPermalink }}">{{ if $hookOnly }}{{ partial "weekly-hook.html" .Title }}{{ else }}{{ partial "weekly-title.html" .Title }}{{ end }}</a>
     </div>
     <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
   </li>

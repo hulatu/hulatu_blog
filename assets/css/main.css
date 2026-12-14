@@ -1711,6 +1711,18 @@ html.hl-cmd-open, html.hl-cmd-open body { overflow: hidden; }
   padding-top: var(--space-4);
 }
 .comments-fallback { margin: 0; font-size: var(--text-small); line-height: 1.4; color: var(--c-muted); }
+.comments-avatar-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-nav);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.comments-avatar-hint svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 0.15em; opacity: 0.9; }
+.comments-avatar-hint span { min-width: 0; }
 .comments-head  { position: relative; }
 .comments-hint  {
   position: absolute; top: 0; right: 0;
