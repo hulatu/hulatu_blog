@@ -1,0 +1,8 @@
+{{- /* 只输出标题的「钩子」：命中「#N 品牌 | 钩子」时去掉前缀，其余标题原样输出。
+       用于精选等需要短标题的列表。 */ -}}
+{{- $p := partial "weekly-parts.html" (dict "title" .) -}}
+{{- if $p.matched -}}
+  {{- partial "orphan-safe.html" $p.hook -}}
+{{- else -}}
+  {{- partial "orphan-safe.html" . -}}
+{{- end -}}
