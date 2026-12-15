@@ -49,6 +49,19 @@
     adminButton.style.left = (toggle.offsetWidth + 2) + 'px';
   }
 
+  /* 头像说明放进邮箱输入框：Twikoo 的占位符只有「必填」，这里改写为更短的提示，
+     完整说明挂在 title；Vue 重建输入框后由 MutationObserver 重新写入。
+     桌面端三个输入框并排，单个内宽只有 87px（16px 字号），「必填 · 头像」约 76px 才放得下。 */
+  var MAIL_PLACEHOLDER = '必填 · 头像';
+  var MAIL_TITLE = '填 QQ 邮箱显示 QQ 头像，其他邮箱取 Gravatar 头像，不填则显示默认占位图';
+
+  function applyMailHint() {
+    var mail = slot.querySelector('input[name="mail"]');
+    if (!mail) return;
+    if (mail.placeholder !== MAIL_PLACEHOLDER) mail.placeholder = MAIL_PLACEHOLDER;
+    if (mail.title !== MAIL_TITLE) mail.title = MAIL_TITLE;
+  }
+
   function isAdminGear(el) {
     var path = el.querySelector('svg path');
     return !!path && (path.getAttribute('d') || '').indexOf('M195.1 9.5') === 0;
@@ -92,8 +105,12 @@
           path: slot.dataset.path || location.pathname
         });
         syncAdminEntry();
+        applyMailHint();
         if (!adminObserver && typeof MutationObserver !== 'undefined') {
-          adminObserver = new MutationObserver(syncAdminEntry);
+          adminObserver = new MutationObserver(function () {
+            syncAdminEntry();
+            applyMailHint();
+          });
           adminObserver.observe(slot, { childList: true, subtree: true });
         }
         if (result && typeof result.catch === 'function') {

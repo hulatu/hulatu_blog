@@ -42,6 +42,17 @@
 
   window.hlAnnounce = showToast;
 
+  /* 返回顶部：支持 scroll-driven animation 且未开启减少动效时由 CSS 时间线控制；
+     其余浏览器退回到滚动监听，超过 480px 才显示，避免在页首常驻一个浮动按钮。 */
+  var backTop = document.querySelector('.back-top');
+  if (backTop && (reduce || !(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')))) {
+    var syncBackTop = function () {
+      backTop.classList.toggle('is-visible', (window.scrollY || document.documentElement.scrollTop) > 480);
+    };
+    window.addEventListener('scroll', syncBackTop, { passive: true });
+    syncBackTop();
+  }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
