@@ -20,18 +20,24 @@ hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；�
 - 浅色背景为暖白 `#FCFBF9`（纸面感，与深色暖黑 `#111110` 成对），Safari 地址栏 `theme-color` 同步该值。
 - 浅色表面统一用 `--c-bg-tint`（`color-mix(in srgb, var(--c-text) 4%, var(--c-bg))`）：代码块、搜索面板、周刊卡片等。
 - `<mark>` 高亮底为半透明黄：浅色 38%、深色 20%（`--mark-bg`）。
-- 日期等元信息统一用 `--c-meta-faded`（`color-mix(in srgb, var(--c-muted) 80%, transparent)`，浅色落成 #88857E）：
+- 日期等元信息统一用 `--c-meta-faded`（`color-mix(in srgb, var(--c-muted) 94%, transparent)`）：
   列表日期、文章 byline、相关文章日期、分类页篇数行共用。**一处定义，四处引用**——
-  这四类信息此前分别写着 `--c-muted`，同一页上出现两个灰度。对比度：浅色 3.56:1、深色 4.47:1，
-  都满足 WCAG AA 对次要文字（3:1）的要求；再淡就掉到 3 以下。
+  这四类信息此前分别写着 `--c-muted`，同一页上出现两个灰度。对比度：浅色 4.78:1、深色 5.71:1，
+  满足 WCAG AA 对正文级文本（4.5:1）的要求。12px 日期不属于大字号文本，不能按 3:1 放宽；再淡就掉到 4.5 以下。
 - 深色跟随系统 `prefers-color-scheme`；没有手动开关、没有 `data-theme`、站点自身不写 LocalStorage。
 - 评论组件 Twikoo 跟随系统深浅色；注入样式用 `currentColor`，固定色在 `main.css` 里覆盖为站点变量。
-- 评论表单上方一行「头像由邮箱决定」的说明（`.comments-avatar-hint`，13px `--c-muted` + 描边 info 图标），
-  放在 `#comments-slot` 之前：Twikoo 的 Vue 会重绘表单，静态节点只能挂在组件外面，不能插进 `.tk-submit`。
+- 评论表单上方不再放「头像由邮箱决定」的说明行：这条规则收进邮箱输入框本身——
+  占位符 `必填 · 头像`（placeholder 色 `--c-muted` 65%），完整说明挂在 `title`
+  （「填 QQ 邮箱显示 QQ 头像，其他邮箱取 Gravatar 头像，不填则显示默认占位图」）。
+  由 `assets/js/twikoo.js` 的 `applyMailHint()` 写入，MutationObserver 在 Vue 重绘输入框后重新写回。
+  占位符只能这么短：桌面端三输入并排时单个内宽 87px（16px 字号），「必填 · 头像」约 78px，
+  再长（如「必填 · 决定头像」110px）会被裁掉。
 
 ## 字体
 
-- 正文：`"Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif`。
+- 正文：`"Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", Georgia, "Times New Roman", "Microsoft YaHei", serif`。
+  `Noto Serif SC` / `Microsoft YaHei` 放在末尾兜底 Windows（没有宋体-简时不让 18px 正文落到发虚的 SimSun）。
+- 日期等 `<time>` 只继承所在组件的字号（byline 14px / 列表 12px），不单独设全局字号。
 - 导航 / 元信息：`ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif`。
 - 代码：`ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, ...`。
 - 不加载网络字体。
@@ -52,7 +58,7 @@ hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；�
 | 列表标题 | 18px（`--text-body`）；日期 12px |
 | 页面宽度 | 720px（含左右 24px padding），阅读列 672px |
 | 间距阶梯 | 4 / 8 / 12 / 16 / 24 / 32 / 40 / 48px（`--space-1`–`--space-8`） |
-| 分页断点 | 400 / 480 / 560 / 600 / 700 / 800 / 1200px；局部补丁：340（导航回退）、601（Twikoo 表单）、621（首页入场动画） |
+| 分页断点 | 400 / 480 / 560 / 600 / 700 / 720 / 800 / 1200px；局部补丁：340（导航回退）、720（Twikoo 表单行内布局）、621（首页入场动画） |
 
 字号统一使用 `--text-*` 角色 token；结构间距使用 `--space-*`，小于 12px 的光学微调可以保留原值。
 语义字号：caption 12 / small 13 / meta 14 / ui 16 / body 18 / h1 25，另有两个展示型字号
@@ -76,7 +82,10 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
 
 1. 一段自述（`content/_index.md`）。
 2. 一行菜单链接（左）。
-3. 同一行右端：小站名标识 + RSS 图标按钮（`.home-aside`，`align-items: center`、间距 12px），图标指向 `/index.xml`。
+3. 同一行右端：小站名标识 + 搜索图标按钮 + RSS 图标按钮（`.home-aside`，`align-items: center`、间距 12px），
+   搜索按钮是 26px 描边方块（`#hlOpenCmdBtn`，复用 `.subscribe-icon.subscribe-icon--quiet` + `page-mark` 的 `search` 变体），
+   与内页顶栏搜索同源，点按或 `/`、`⌘K` 打开同一个命令面板；首页也输出命令面板与 `palette.js` 的 meta。
+   图标指向 `/index.xml`。
    站名 13px、字距 0.32em、`aria-hidden`；颜色是 `--c-muted` 再打 50% 透明度，只做装饰、不抢视线。
    透明用带 alpha 的 `color` 而不是 `opacity`——入场动画 `home-rise` 结束时 `fill-mode: both` 会把 `opacity` 钉在 1。
    ≤600px 一行放不下时，`.home-aside` 整组折到第二行右对齐（`margin-left: auto`），不与菜单挤在一行。
@@ -95,13 +104,16 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
 
 - 内页才显示；首页没有页头。
 - 左侧「主页 + 6 个菜单项」：关于 / 归档 / 精选 / 周刊 / 工具 / 邻居。
-- 右侧「搜索」（文字 + `/` 键帽）和「订阅」（**只有 RSS 图标**，`26×26` 方块、图标 14px，指向 `/index.xml`）。
-  订阅不用文字：文字版 38px 高、比 24px 的导航链接高出一截，一行里显得突兀；换成图标后与链接同一节奏，还省下约 34px 宽度。
-  26px 是「略高于 16px 导航文字、低于 24px 链接行高」之间的折中——30px 仍偏重，24px 又压不住搜索键帽。
+- 右侧「搜索」和「订阅」都是 `26×26` 图标方块、图标 14px，与首页 hero 的按钮组完全一致：
+  搜索是**描边款**（`.subscribe-icon.subscribe-icon--quiet` + `page-mark` 的 `search` 变体，`id="hlOpenCmdBtn"`，
+  `aria-label` / `title` 写明「站内搜索（/）」），订阅是**实心款**（RSS 图标，指向 `/index.xml`）。
+  不用文字：文字版比 24px 的导航链接高出一截，一行里显得突兀；换成图标后与链接同一节奏，还省下宽度。
+  26px 是「略高于 16px 导航文字、低于 24px 链接行高」之间的折中——30px 仍偏重，24px 又压不住图标。
+  `/` 与 `⌘K` 快捷键仍然可用，提示放在 `title` 与命令面板底部，不再在顶栏画键帽。
 - 当前页和悬停只用强调色，不使用下划线。
-- 窄屏保持**单行**：7 个菜单项 + 搜索 + RSS 图标必须在一行内装下（390px 下实测占 280px，容器 350px）。
+- 窄屏保持**单行**：7 个菜单项 + 两个 26px 图标按钮必须在一行内装下（390px 下链接约 237px + 按钮组 60px，容器 350px）。
   ≤560px 导航 14px、链接间距 8px；≤400px 再收到 13px、间距 6px，图标方块固定 `26px`（不随字号缩，触控目标不能再小）。
-  这样 320px 以上仍是一行。极窄屏确实放不下时退回两行，按钮组靠左（`margin-left: 0`），不留右侧空档。
+  极窄屏确实放不下时退回两行，按钮组靠左（`margin-left: 0`），不留右侧空档。
 
 ### 列表
 
@@ -136,7 +148,10 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
 - 文末：「支持作者」**描边胶囊**（`.post-action-btn`，34px 高、1px 32% 强调色描边、heart 描边图标 + 文字，
   悬停填 `--c-accent-soft`；不再用 emoji——与描边图标语言不一致）、相关文章、上一篇/下一篇、评论。文章末尾不放订阅入口。
 - 分类强制同一行、垂直居中；超出宽度横向滚动。
-- 目录：宽于 1200px 为右侧固定 200px 侧栏；否则为正文顶部 `<details>`。侧栏按层级缩进：H2 为空心圆点，H3 为缩进一级、改用小实心点，当前项用强调色。
+- 目录：宽于 1200px 为右侧固定 200px 侧栏；≤1200px 为正文顶部（摘要 / 本期内容之后、正文之前）的 `<details class="toc-mobile">`，
+  收起态是 44px 高的「目录」条，展开后 H2 16px / H3 14px、每项 36px 高；两侧共用同一份带拼音锚点的链接，
+  由 `toc.js` 同步当前小节高亮。侧栏按层级缩进：H2 为空心圆点，H3 为缩进一级、改用小实心点，当前项用强调色。
+  两个目录的 `aria-label` 必须不同（「目录」/「文章目录」），否则重复 landmark 检查不通过；打印时都隐藏。
 
 ### 周刊
 
@@ -206,8 +221,12 @@ RSS / 关于 / 写信 / 隐私 / 地图 / 开往 + 版权行。首页不显示�
 - 索引字段：标题、分类、摘要、日期、栏目。
 - 排序：标题(5) > 摘要(4) > 分类(3.5)。
 - 命中分类/摘要时右侧胶囊显示原因，否则显示日期。
-- `palette.js` 不在首屏加载：首次按 `/`、`⌘K`、悬停或点按搜索按钮时才注入；之后空闲预取索引，索引 URL 带构建版本 `?v=`。
+- `palette.js` 不在首屏加载：首次按 `/`、`⌘K`、悬停或点按搜索按钮时才注入；之后空闲预取索引，
+  索引 URL 带构建版本 `?v=`（取全部文章 / 周刊里最新的 `lastmod` 的 Unix 时间，写在 `meta[name=index-version]`）。
+  首页与内页都输出命令面板和这份 meta，首页的搜索图标按钮与内页共用 `#hlOpenCmdBtn`。
 - 输入框 16px，结果最多 10 条，支持方向键、Enter、Esc。
+- 结果项：标题 `flex: 1 1 auto` 可换行，右侧元信息（日期 / 命中原因）`flex: 0 0 auto` 不收缩——窄屏下日期保持完整，不再被截成 `2026-1…`。
+- 触屏（`hover: none` + `pointer: coarse`）隐藏输入框左侧的 `/` 提示与 `ESC` 键帽，只留关闭按钮。
 
 ### 评论
 
@@ -220,7 +239,10 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 - **操作**：`.tk-action` 用 8px `gap`（不是 `.tk-actions`，那是排序图标区），图标默认跟随 `--c-muted`，只有点赞后变强调色；按钮 `padding: 4px 2px` 撑触控热区。
 - **站长标签**：Twikoo 默认绿色实心，改成 `--c-accent-soft` 浅底 + 强调色文字、12px、2px 圆角。
 - **表单**：输入框与 textarea 16px（防 iOS 聚焦放大）、6px 圆角；textarea 最小高 96px、内边距 10/12；聚焦加 `--ring-soft`。发送按钮 34px 高、`--radius-pill` 胶囊、14px/600，与文末「支持作者」同一语言。
-- **表单断点**：行内布局（头像 + 三输入 + 发送一行、textarea 换行）从 **601px** 起。Twikoo 自己在 768px 以下就竖排，但 601–767px 宽度放得下，不必留一大块空白。
+- **表单断点**：行内布局（头像 + 三输入 + 发送一行、textarea 换行）从 **720px** 起（`@media (min-width: 720px)`），
+  并清掉 Twikoo ≤767px 规则给后两个输入框加的 `margin-top: .5rem`（否则邮箱/网址比昵称低 4px）。
+  Twikoo 自己在 768px 以下就竖排，但 720–767px 宽度放得下；再窄（601–719px）单个输入框内宽不足 84px，
+  「必填 · 头像」占位符会被裁掉，所以 ≤719px 直接沿用 Twikoo 的竖排。
 
 ### 图片
 
@@ -245,13 +267,19 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 - 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），悬停或按下时触发；不整页预渲染，避免提前执行脚本。
 - 首页首次访问有站名、自述、链接、按钮依次入场；仅桌面端（悬停 + 指针设备）、外部来源访客播放，刷新 / 站内跳转 / 移动端不播。
 - 所有动效尊重 `prefers-reduced-motion`。
+- 返回顶部：支持 `animation-timeline: scroll()` 且未开启减少动效时由 CSS 滚动时间线控制显隐（400–600px 渐显）；
+  其余情况（含减少动效）默认隐藏，由 `motion.js` 在滚动超过 480px 后加 `.is-visible`，不会在页首常驻一个浮动按钮。
+- 滚动条：只隐藏装饰性横向滚动区（跑步图表；目录、照片墙、代码块、表格各有作用域内规则），
+  页面本身的滚动条保留——全局 `* { scrollbar-width: none }` 会让 Windows / Linux 桌面失去阅读位置指示。
 
 ## 无障碍
 
 - skip link、`main` 可聚焦、当前导航 `aria-current`。
 - 图标按钮都有 `aria-label`；装饰性图标 `aria-hidden`。
 - 搜索面板使用 combobox/listbox + `role=status`。
-- 分类、导航、页脚链接至少 24px 高；正文对比度满足 WCAG AA。
+- 分类、导航、页脚链接至少 24px 高；首页导航链接、页脚「写信」与版权链接、byline 里的分类链接、代码复制按钮同样撑到 24px；
+  正文对比度满足 WCAG AA（4.5:1），日期等元信息 `--c-meta-faded` 实测浅色 4.78:1 / 深色 5.71:1。
+- 归档页的分类筛选是链接，选中态用 `aria-current="true"`（`aria-pressed` 只属于按钮角色）。
 - 打印样式隐藏页头、页脚、目录、评论、返回顶部等交互元素。
 
 ## 不要做

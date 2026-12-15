@@ -11,11 +11,16 @@
 {{- /* 样式 */ -}}
 {{- $css := resources.Get "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-{{- /* 运行时配置（head.js 读取） */ -}}
-{{- if not .IsHome }}
+{{- /* 运行时配置（head.js 读取）。首页现在也有搜索按钮，所以全站输出。 */ -}}
 {{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint }}
 <meta name="palette-js" content="{{ $paletteJS.RelPermalink }}" data-integrity="{{ $paletteJS.Data.Integrity }}">
-{{- end }}
+{{- /* 搜索索引的构建版本：取全部文章/周刊里最新的 lastmod，内容一改 URL 就变，
+       避免 CDN / 浏览器在发布后仍吃到旧索引。 */ -}}
+{{- $indexVer := 0 -}}
+{{- with (where site.RegularPages "Type" "in" (slice "posts" "weekly")).ByLastmod.Reverse -}}
+  {{- with index . 0 -}}{{- $indexVer = .Lastmod.Unix -}}{{- end -}}
+{{- end -}}
+<meta name="index-version" content="{{ $indexVer }}">
 {{- with site.Params.analytics }}{{ with .goatcounter }}
 <meta name="goatcounter" content="{{ . }}">
 {{- end }}{{ end }}
@@ -30,5 +35,5 @@
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint }}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
-<noscript><style>.nav-search{display:none}</style></noscript>
+<noscript><style>#hlOpenCmdBtn{display:none}</style></noscript>
 <script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}]}</script>

@@ -6,14 +6,6 @@
         <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
       </summary>
       <div class="comments-body" id="comments-body">
-        <p class="comments-avatar-hint">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 11v5"></path>
-            <path d="M12 7.6v.2"></path>
-          </svg>
-          <span>头像由邮箱决定：填 QQ 邮箱显示 QQ 头像，其他邮箱取 Gravatar 头像，不填则显示默认占位图。</span>
-        </p>
         <div id="comments-slot"
           data-src="{{ $twikooJS.RelPermalink }}"
           data-integrity="{{ $twikooJS.Data.Integrity }}"

@@ -5,12 +5,17 @@
 
   var indexPromise = null;
   var indexFailed = false;
+  /* 索引 URL 带构建版本（模板里的 meta[name=index-version]），内容一改就换 key，
+     避免发布后 5 分钟内搜索仍命中旧索引。 */
+  var indexVerMeta = document.querySelector('meta[name="index-version"]');
+  var indexUrl = '/index.json' + (indexVerMeta && indexVerMeta.getAttribute('content')
+    ? '?v=' + encodeURIComponent(indexVerMeta.getAttribute('content')) : '');
 
   function loadIndex() {
     if (indexCache) return Promise.resolve(indexCache);
     if (indexPromise) return indexPromise;
     indexFailed = false;
-    indexPromise = fetch('/index.json')
+    indexPromise = fetch(indexUrl)
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();

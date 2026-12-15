@@ -2,7 +2,18 @@
 {{- /* 周刊标题里的「#N 发条周刊 |」是固定前缀，在 44px 的 H1 里要吃掉一整行：
        把它拆出来放进 byline，H1 只留真正的标题。非周刊或没有「|」的标题原样保留。 */ -}}
 {{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $wp := partial "weekly-parts.html" (dict "title" $title) -}}{{- with $wp.brand }}{{ $brand = . }}{{ $title = $wp.hook }}{{ end -}}{{- end -}}
-{{- $tocEnabled := default .Site.Params.toc .Params.toc -}}{{- partial "breadcrumbs.html" . -}}
+{{- $tocEnabled := default .Site.Params.toc .Params.toc -}}
+{{- /* 目录只算一次：≤1200px 用正文顶部的 <details>，>1200px 用右侧固定侧栏。
+       两边共用同一份带拼音锚点的链接，toc.js 同步高亮。 */ -}}
+{{- $tocInner := "" -}}{{- $tocHTML := "" -}}
+{{- if $tocEnabled -}}
+  {{- $rawToc := .TableOfContents -}}
+  {{- if and $rawToc (ne $rawToc "<nav id=\"TableOfContents\"></nav>") -}}
+    {{- $tocInner = partial "toc-anchors.html" (dict "html" $rawToc "page" .) -}}
+    {{- $tocHTML = printf `<aside class="toc-nav">%s</aside>` $tocInner -}}
+  {{- end -}}
+{{- end -}}
+{{- partial "breadcrumbs.html" . -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
 <h1{{ if $longForm }} class="post-title"{{ end }}>{{ $title }}</h1>
 {{ else }}
@@ -24,18 +35,20 @@
 {{ end }}{{ if $longForm }}{{ with .Description }}<p class="dek"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}
+{{- with $tocInner }}
+<details class="toc-mobile">
+  <summary class="toc-mobile-toggle">目录</summary>
+  <div class="toc-mobile-body">{{ replace (replace . `<nav id="TableOfContents"` `<nav class="toc-mobile-nav"`) `aria-label="目录"` `aria-label="文章目录"` | safeHTML }}</div>
+</details>
+{{- end -}}
 {{ partial "content-body.html" . }}{{- if $longForm }}{{ partial "post-footer.html" . }}{{- end }}{{- if and site.Params.twikoo.envId $longForm (ne .Params.comments false) }}
 <section class="comments-wrap" id="comments">
   {{ partial "twikoo.html" (dict "title" "评论" "path" .RelPermalink) }}
 </section>
 {{- end }}
 
-{{ if $tocEnabled }}
-{{- $tocHTML := .TableOfContents -}}
-{{- if and $tocHTML (ne $tocHTML "<nav id=\"TableOfContents\"></nav>") -}}
-{{- $tocHTML = printf `<aside class="toc-nav" role="navigation" aria-label="目录">%s</aside>` $tocHTML -}}
+{{- with $tocHTML }}
+<div class="toc">{{ . | safeHTML }}</div>
 {{- end }}
-<div class="toc">{{- partial "toc-anchors.html" (dict "html" $tocHTML "page" .) | safeHTML -}}
-</div>{{ end }}
 
 {{ end }}

@@ -7,9 +7,9 @@
   {{- if $cats }}
   <div class="archive-head page-bar">
     <nav class="archive-cats" aria-label="按分类筛选">
-      <a href="#archive-list" data-cat="" aria-pressed="true">全部</a>
+      <a href="#archive-list" data-cat="" aria-current="true">全部</a>
       {{- range $c := $cats }}
-      <a href="{{ $c.url }}" data-cat="{{ $c.name }}" aria-pressed="false">{{ $c.name }}</a>
+      <a href="{{ $c.url }}" data-cat="{{ $c.name }}">{{ $c.name }}</a>
       {{- end }}
     </nav>
     {{- if .Site.Params.showPostCount }}<p class="list-count">共 <span id="archive-count">{{ len $posts }}</span> 篇<a class="subscribe-icon subscribe-icon--quiet" id="archive-random" href="{{ "archive/" | relURL }}" aria-label="随机阅读一篇" title="从全部文章里随机挑一篇">{{ partial "page-mark.html" "shuffle" }}</a></p>{{ end }}

@@ -9,7 +9,8 @@
 
   function apply(cat) {
     links.forEach(function (a) {
-      a.setAttribute('aria-pressed', String((a.getAttribute('data-cat') || '') === cat));
+      if ((a.getAttribute('data-cat') || '') === cat) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
     });
     var shown = 0;
     items.forEach(function (li) {
