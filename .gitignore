@@ -19,8 +19,6 @@ __pycache__/
 
 *.log
 
-content/**/douyin/
-
 drafts/
 
 .stfolder/

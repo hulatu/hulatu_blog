@@ -59,7 +59,8 @@ layouts/
   shortcodes/           写作统计、照片墙、Mermaid 预渲染图、邮箱链接
 assets/
   css/main.css          唯一 CSS
-  js/                   搜索、目录、图片放大、脚注、代码复制、阅读数
+  js/                   head（转场 / 搜索加载 / 统计）、motion、hello、toc、palette（搜索）、views（阅读数）、
+                        twikoo（评论）、archive-filter、code-copy、footnote；vendor/ 放第三方脚本
   images/mermaid/       Mermaid 预渲染 SVG
 data/                   tools.yaml、runs.json、photo-grid.yaml、pinyin.json、image-*.json
 static/                 _headers、_redirects、图标、分享图
@@ -139,7 +140,7 @@ archetypes/             新文章 / 周刊模板
 - 索引：`layouts/index.json`，字段 `t/u/c/d/dt/s`（标题 / 路径 / 分类 / 摘要 / 日期 / 栏目）。
 - 排序：标题 > 分类 > 摘要。
 - 结果胶囊：命中分类显示「分类 · X」，命中摘要显示「摘要」，否则显示日期。
-- 索引 URL 带构建版本 `?v=<now.Unix>`，每次发布换 key。
+- 索引 URL 带构建版本 `?v=`：`layouts/partials/custom_head.html` 取全部文章 / 周刊里最新的 `lastmod` 的 Unix 时间写进 `meta[name=index-version]`，`palette.js` 读取后拼成 `/index.json?v=…`；内容一改 URL 就变。
 - Cloudflare 的 `/index.json` Edge TTL 已设为 300 秒；可用 `bash scripts/check-cache.sh` 检查。
 
 ## 缓存与响应头

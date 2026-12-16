@@ -25,6 +25,7 @@ date: 2026-10-10T00:00:00+08:00
 - [有个站](https://www.ygz.ink/)：每一本书都是一座思想的花园。
 - [笔墨迹](https://bimoji.cn/)：链接博客，也保留博客本来的样子。
 - [博客集](https://bloginc.cn/)：为优秀的博客提供一个展示的窗口，同时也为喜爱阅读的朋友们搭一座发现的桥梁。
+- [博友圈](https://www.boyouquan.com/home)：博友圈是博客人的专属朋友圈！
 - [若梦博客](https://www.rmbk.cc/)：一个博客聚合站。
 - [个站商店](https://storeweb.cn/)：一个精致的，带社交元素的个人网站发布平台，博客收录网站
 - [iblogroll](https://iblogroll.com/blog/125)：一个简约、排版美观的博客聚合站。

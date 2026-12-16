@@ -45,7 +45,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 - `content/posts/` 文章、`content/weekly/` 周刊；其余是单页。
 - `layouts/` 模板：`_default/` 页面模板、`partials/` 局部、`shortcodes/` 短代码。
-- `assets/css/main.css` 唯一 CSS；`assets/js/` 只有搜索、目录、图片放大、脚注、代码复制、阅读数。
+- `assets/css/main.css` 唯一 CSS；`assets/js/` 为 `head`（转场 / 搜索加载 / 统计）、`motion`、`hello`、`toc`、`palette`（搜索）、`views`（阅读数）、`twikoo`（评论）、`archive-filter`、`code-copy`、`footnote`，第三方脚本在 `vendor/`。
 - `data/`：`tools.yaml`、`runs.json`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。
 - `functions/` Cloudflare Functions：GoatCounter/阅读数代理；`www` 跳转由 Cloudflare 区域规则处理。
