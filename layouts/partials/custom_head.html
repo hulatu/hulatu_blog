@@ -1,3 +1,7 @@
+{{- /* 博客聚合网站首页归属验证，仅首页输出 */ -}}
+{{- if .IsHome }}
+<meta name="bimoji-site-verification" content="bimoji-claim-1025b69f518ff911d4dc078dda71103114b484090fdd5bb0">
+{{- end }}
 {{- /* 图片域名预连接：只有正文真的引用了图床时才发 */ -}}
 {{- with .Content -}}
   {{- if and (strings.Contains . "img.hulatu.com") (strings.Contains . "<img") }}
