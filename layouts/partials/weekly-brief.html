@@ -5,8 +5,8 @@
 {{- with $brief.read }}{{ $items = $items | append (dict "emoji" "🔗" "label" "本周看到" "text" .) }}{{ end -}}
 {{- with $brief.use }}{{ $items = $items | append (dict "emoji" "🔍" "label" "本周发现" "text" .) }}{{ end -}}
 {{- if $items }}
-<div class="weekly-brief">
-  <p class="weekly-brief-title">本期内容</p>
+<details class="weekly-brief" open>
+  <summary class="weekly-brief-title">本期内容<span class="weekly-brief-count"> · {{ len $items }} 条</span></summary>
   <ul class="weekly-brief-list">
   {{- range $items }}
     <li>
@@ -15,5 +15,11 @@
     </li>
   {{- end }}
   </ul>
-</div>
+</details>
+<script>
+(function () {
+  var d = document.currentScript && document.currentScript.previousElementSibling;
+  if (d && d.classList.contains('weekly-brief') && window.matchMedia('(max-width: 600px)').matches) d.removeAttribute('open');
+})();
+</script>
 {{- end }}

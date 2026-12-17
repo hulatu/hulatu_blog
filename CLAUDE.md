@@ -54,6 +54,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 ## 边界与坑
 
 - 样式只改 `assets/css/main.css`；深色模式是 `prefers-color-scheme` 纯 CSS，没有手动开关、LocalStorage 或 `data-theme`。
+- 周刊单页文末的「邮件订阅」按钮与「支持作者」同一行（`post-footer.html` 的 `.post-actions`），点击展开 `layouts/partials/weekly-subscribe.html` 面板；用户名在 `hugo.toml` 的 `params.buttondown.username`，留空即隐藏；只用原生表单 POST，不引入 Buttondown 脚本或样式。
 - 首页由 `layouts/index.html` 自绘：不渲染页头页脚，只输出 `content/_index.md` 的正文 + 菜单 + 订阅按钮。
 - 构建前先停 `hugo server`，并清掉 `static/.DS_Store`；用 `hugo --minify --cleanDestinationDir`。
 - 不要手改 `public/`、`data/image-*.json`、`data/pinyin.json`、`data/runs.json`、`static/images/og/`。

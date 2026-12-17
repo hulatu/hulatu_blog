@@ -29,6 +29,7 @@ comments: false
 
 - [全部文章](/index.xml) — 文章和周刊
 - [周刊专线](/weekly/index.xml) — 只含周刊
+- 邮件订阅 — 在每期周刊文末留下邮箱，每周日收到下一期（由 Buttondown 发送）
 
 ## 这个站
 

@@ -1,0 +1,45 @@
+{{- /* 周刊单页文末的 Buttondown 邮件订阅面板。
+       按钮在 post-footer.html 的 .post-actions 里，点击后展开本面板。
+       用户名在 hugo.toml 的 params.buttondown.username；留空则整块不输出。
+       原生表单 POST，不加载 Buttondown 的脚本或样式。 */ -}}
+{{- $username := "" -}}
+{{- with site.Params.buttondown -}}
+  {{- with .username -}}{{- $username = . -}}{{- end -}}
+{{- end -}}
+{{- with $username -}}
+{{- $action := printf "https://buttondown.com/api/emails/embed-subscribe/%s" . -}}
+<div class="weekly-subscribe-panel" id="weekly-subscribe-panel" hidden>
+  <p class="weekly-subscribe-desc">发条周刊 | 每周日更新，分享一周的生活、思考与读到的好内容、发现的好工具。</p>
+  <form class="weekly-subscribe-form" action="{{ $action }}" method="post" target="_blank" rel="noopener">
+    <label class="sr-only" for="weekly-subscribe-email">邮箱地址</label>
+    <input class="weekly-subscribe-input" id="weekly-subscribe-email" type="email" name="email" placeholder="你的邮箱地址" autocomplete="email" inputmode="email" aria-describedby="weekly-subscribe-note" required>
+    <input type="hidden" name="embed" value="1">
+    <input type="hidden" name="tag" value="weekly">
+    <button class="weekly-subscribe-btn" type="submit">订阅周刊</button>
+  </form>
+  <p class="weekly-subscribe-note" id="weekly-subscribe-note">邮件由 Buttondown 发送，随时可以退订。</p>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById('weekly-subscribe-toggle');
+    var panel = document.getElementById('weekly-subscribe-panel');
+    if (!btn || !panel) return;
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      panel.hidden = open;
+      if (!open) {
+        var input = panel.querySelector('input[type="email"]');
+        if (input) input.focus();
+      }
+    });
+    panel.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        btn.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        btn.focus();
+      }
+    });
+  })();
+</script>
+{{- end -}}

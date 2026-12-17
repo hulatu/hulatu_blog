@@ -21,6 +21,14 @@
     });
   }
 
+  /* 内联代码里的长路径（无空格）在 / 后插入 <wbr>，让窄屏断行落在路径边界而不是词中间。 */
+  each(document.querySelectorAll('content :not(pre) > code'), function (code) {
+    if (code.children.length) return;
+    var t = code.textContent;
+    if (t.indexOf('/') === -1 || /\s/.test(t)) return;
+    code.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\//g, '/<wbr>');
+  });
+
   var toast = null;
   var toastTimer = null;
 

@@ -7,7 +7,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 - Hugo 0.172，静态构建，Cloudflare Pages 托管。CI 固定 0.172.1；Cloudflare 的 `HUGO_VERSION` 也要同步，`hugo.toml` 的 `min` 暂时保持 0.171.0 以兼容未更新的构建环境。
 - 没有主题：`themes/` 不存在；模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
-- 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS。
+- 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS 与 Buttondown 邮件订阅（仅周刊单页文末，原生表单 POST）。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。
 - 深色跟随系统 `prefers-color-scheme`，没有手动开关。
 
@@ -92,7 +92,8 @@ archetypes/             新文章 / 周刊模板
 | 入口 | 地址 | 规则 |
 |---|---|---|
 | 机器（聚合站 / 阅读器） | `/index.xml`、`/weekly/index.xml` | 永远纯 XML；聚合站提交这两个，改名会断订阅 |
-| 人看 | `/index.xml`、`/weekly/index.xml` | 顶栏、首页、页脚所有「订阅 / RSS」直接指向订阅源，文章末尾不放 |
+| 人看 | `/index.xml`、`/weekly/index.xml` | 顶栏、首页、页脚所有「订阅 / RSS」直接指向订阅源；普通文章末尾不放 |
+| 周刊邮件 | `https://buttondown.com/api/emails/embed-subscribe/<username>` | 只在周刊单页文末渲染（`partials/weekly-subscribe.html`）；用户名在 `hugo.toml` 的 `params.buttondown.username`，留空则整块不显示；纯表单 POST，不加载 Buttondown 脚本 / 样式 |
 | 别名 | `/feed.xml`、`/rss.xml` | 301 到 `/index.xml` |
 
 不做内容协商（2026-12-06 起）：Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML。`static/_routes.json` 只保留 `/stats/*`；www 跳转由 Cloudflare 区域 Redirect Rule 处理，仓库内不再放中间件。
@@ -121,7 +122,8 @@ archetypes/             新文章 / 周刊模板
 | 正文排版 | `assets/css/main.css` 的正文与标题段落 |
 | 列表 | `layouts/partials/post-list.html` + `.post-list` 样式 |
 | 文章页 | `layouts/_default/single.html` + `.post-list` / `.byline` / `.toc` 等样式 |
-| 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief` |
+| 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief`（`<details>`；≤600px 由内联脚本去掉 `open` 折叠成一行） |
+| 周刊文末邮件订阅 | `layouts/partials/post-footer.html` 的 `.post-actions` 按钮 + `partials/weekly-subscribe.html` 面板 + `.weekly-subscribe-*`；Buttondown 用户名在 `hugo.toml` 的 `params.buttondown.username` |
 | 文末支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`（赞赏 URL 在 `hugo.toml` 的 `params.actions.donate`；文章末尾不放订阅按钮） |
 | 文章头部元信息行 | `single.html` 的 `.byline`；分类显示在行末 `.byline-cat` |
 | 页脚 | `layouts/partials/footer.html`；邮箱浮层用 `partials/hello.html` + `assets/js/hello.js` |

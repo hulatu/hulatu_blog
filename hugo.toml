@@ -38,6 +38,10 @@ disableKinds = ["taxonomy"]
   [params.actions]
     donate = "/donate/"
 
+  # Buttondown 邮件订阅（周刊单页文末）：填 Buttondown 用户名；留空则不显示。
+  [params.buttondown]
+    username = "flyhulatu"
+
   [params.author]
     name = "胡拉图"
     email = "hello@hulatu.com"
