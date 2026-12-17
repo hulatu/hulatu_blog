@@ -160,6 +160,8 @@
       try { id = decodeURIComponent(raw); } catch (err) { id = raw; }
       lock = id;
       activate(id);
+      var box = a.closest('.toc-mobile');
+      if (box && box.open) box.open = false;
     });
   });
 

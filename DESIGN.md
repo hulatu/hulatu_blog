@@ -88,7 +88,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
    图标指向 `/index.xml`。
    站名 13px、字距 0.32em、`aria-hidden`；颜色是 `--c-muted` 再打 50% 透明度，只做装饰、不抢视线。
    透明用带 alpha 的 `color` 而不是 `opacity`——入场动画 `home-rise` 结束时 `fill-mode: both` 会把 `opacity` 钉在 1。
-   ≤600px 一行放不下时，`.home-aside` 整组折到第二行右对齐（`margin-left: auto`），不与菜单挤在一行。
+   ≤600px 隐藏站名标识（纯装饰，`aria-hidden`），菜单 6 项与两个图标收紧间距后压回同一行（≤380px 链接降 13px、间距 8px）。
 
 桌面垂直居中（光学居中：上下 `5vh / 11vh`，视觉重心略高于几何中心），最小高度 `100svh`；移动端取消整屏高度，`12vh / 8vh`。自述 26px / 行高 1.6。
 
@@ -112,8 +112,8 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   `/` 与 `⌘K` 快捷键仍然可用，提示放在 `title` 与命令面板底部，不再在顶栏画键帽。
 - 当前页和悬停只用强调色，不使用下划线。
 - 窄屏保持**单行**：7 个菜单项 + 两个 26px 图标按钮必须在一行内装下（390px 下链接约 237px + 按钮组 60px，容器 350px）。
-  ≤560px 导航 14px、链接间距 8px；≤400px 再收到 13px、间距 6px，图标方块固定 `26px`（不随字号缩，触控目标不能再小）。
-  极窄屏确实放不下时退回两行，按钮组靠左（`margin-left: 0`），不留右侧空档。
+  ≤560px 导航 14px、链接间距 8px；≤400px 再收到 13px、间距 6px；≤340px（320 窄屏）链接 12px、间距 4px、组间距 8px，
+  图标方块固定 `26px`（不随字号缩，触控目标不能再小）。320px 实测仍为一行；确实放不下时退回两行，按钮组靠左（`margin-left: 0`）。
 
 ### 列表
 
@@ -146,10 +146,13 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
 - 文末四个区块共用上边界 `--space-8`（48px）：`content + .post-actions / .post-related / .post-nav / .comments-wrap`。
   原来是 40 / 40 / 40 / 48 各不相同，间隔落在 20–92px 之间；现在正文到「支持作者」48px、按钮到相关文章 24px、其余统一 48px。
 - 文末：「支持作者」**描边胶囊**（`.post-action-btn`，34px 高、1px 32% 强调色描边、heart 描边图标 + 文字，
-  悬停填 `--c-accent-soft`；不再用 emoji——与描边图标语言不一致）、相关文章、上一篇/下一篇、评论。文章末尾不放订阅入口。
+  悬停填 `--c-accent-soft`；不再用 emoji——与描边图标语言不一致）、相关文章、上一篇/下一篇、评论。
+  普通文章末尾不放订阅入口；周刊单页在「支持作者」同一行并排放「邮件订阅」按钮（同款描边胶囊 + mail 图标），
+  点击在下方展开邮箱表单面板（见「周刊」）。
 - 分类强制同一行、垂直居中；超出宽度横向滚动。
 - 目录：宽于 1200px 为右侧固定 200px 侧栏；≤1200px 为正文顶部（摘要 / 本期内容之后、正文之前）的 `<details class="toc-mobile">`，
-  收起态是 44px 高的「目录」条，展开后 H2 16px / H3 14px、每项 36px 高；两侧共用同一份带拼音锚点的链接，
+  收起态是 44px 高的「目录」条，展开后 H2 16px / H3 14px、每项 44px 高，展开区 `max-height: 60vh` 内部滚动；
+  点选锚点后自动收起（`toc.js`）。两侧共用同一份带拼音锚点的链接，
   由 `toc.js` 同步当前小节高亮。侧栏按层级缩进：H2 为空心圆点，H3 为缩进一级、改用小实心点，当前项用强调色。
   两个目录的 `aria-label` 必须不同（「目录」/「文章目录」），否则重复 landmark 检查不通过；打印时都隐藏。
 
@@ -160,8 +163,21 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   只把实心底换成 1px 32% 强调色描边 + 强调色图标，悬停才填 `--c-accent-soft`。
   实心强调色全站只留顶栏一个，页内二级入口不跟它抢。`.weekly-head .list-count` 用 `align-items: center`，
   实测图标中心与 31.5px 文字行盒中心相差 0.6px 以内，不会撑高行高。
-- 单篇「本期内容」是一张浅底卡片：1px 边框、左侧 3px 强调色竖条、6px 圆角；每条为「emoji + 栏目 + 文字」。
+- 单篇「本期内容」是一张浅底卡片（`<details class="weekly-brief" open>`）：1px 边框、左侧 3px 强调色竖条、6px 圆角；每条为「emoji + 栏目 + 文字」。
+- 桌面端默认展开；**≤600px 折叠成 44px 一行「本期内容 · N 条」**（右侧箭头，点开展开），
+  由模板内联脚本在绘制前移除 `open`，无 JS 时仍是展开。目的：让首段进入 844px 首屏（实测 922 → 575px）。
 - 移动端栏目一行、内容一行。
+- **手机端减法（≤600px）**：周刊列表页的标语（纯装饰，2 行）隐藏，头部只留「共 N 期 + 订阅」一行贴右；
+  周刊单篇的摘要 `.dek-weekly` 隐藏（与「本期内容」重复），首段从 y=922 提前到 406，标题 → byline → 本期内容折叠条 → 目录 → 正文。
+- 单篇文末的「邮件订阅」与「支持作者」同一行（`.post-actions`，居中、间距 12px、可换行），
+  复用 `.post-action-btn` 的 34px 描边胶囊 + mail 描边图标 + 文字；按钮是 `<button>`，
+  `aria-expanded` / `aria-controls` 控制下方的 **Buttondown 订阅面板**（`.weekly-subscribe-panel`，`partials/weekly-subscribe.html`），
+  默认 `hidden`，点击展开并聚焦邮箱输入框，Esc 收起；展开态保持强调色浅底 + 强调色描边。
+  面板与顶部「本期内容」同一张纸（浅底、1px 边框、3px 强调色竖条、6px 圆角）：16px 说明 +
+  原生表单（42px 输入框 + 描边胶囊「订阅周刊」）+ 12px 注释；≤480px 内边距收到 16px。
+  表单直接 POST 到 `https://buttondown.com/api/emails/embed-subscribe/<username>`（`target="_blank"`，
+  带 `embed=1` 与 `tag=weekly`），不加载 Buttondown 的脚本或样式。用户名在 `hugo.toml` 的
+  `params.buttondown.username`，留空则按钮与面板都不渲染；打印时隐藏。
 
 ### 归档（`/archive/`）
 
@@ -176,14 +192,9 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   aria-label / title 兜底含义。句子里没有逗号和句号——按钮是控件，不属于句子。
   实测按钮 26×26px，与 31.5px 文字行盒中心差 1.8px。
   实测 18px 衬线下分类 427.9px + 篇数组 218.5px = 646px，容器 672px，仍是一行（分类间距从 14px 收到 10px 才够）。
-- **移动端（≤480px）与周刊头同步，篇数贴右、不独占一行**：`.archive-head` 保持 flex、`align-items: baseline`，
-  分类 `flex: 1 1 auto` 吃掉剩余宽度（超出部分折到第二行左对齐），篇数 `flex: 0 0 auto` + `margin-left: auto` 贴右，
-  行高 29px，距列表仍 18px。
-  ⚠️ 2026-12-12 之前这里写着「日期列消失后篇数贴右会留空档，改左对齐」——那个判断两处都错了：
-  ① 篇数在 `.page-bar` 里本来就是独立右端元素，日期列在不在都不影响它贴右；
-  ② 左对齐后篇数独占一整行，分类与列表之间的空档从 18px 涨到 71px。
-  CSS 层叠坑：≤700px 里的 `.archive-head{display:block}` 与 ≤480px 里「只改 align-items、不写 display」叠加，
-  **flex 的 auto 外边距在 block 布局里不生效**，篇数会被推回左边缘。≤480px 必须显式写回 `display: flex`。
+- **手机端减法（≤600px）**：9 个分类在 390px 已占满 350px，`.archive-head .list-count`（「共 N 篇」+ 随机按钮）隐藏，
+  头部只剩分类筛选一行；不再出现第二行只有右对齐篇数的情况。
+  （2026-12-12 曾把篇数收到第二行右侧，2026-12-17 改为手机端直接隐藏。）
 - 单列按日期倒序；点分类在原页筛选，右上角篇数跟着变。
 
 ### 分类索引（`/categories/`）
@@ -208,9 +219,11 @@ RSS / 关于 / 写信 / 隐私 / 地图 / 开往 + 版权行。首页不显示�
 ### 订阅
 
 - 机器入口：`/index.xml`（全站）、`/weekly/index.xml`（周刊），永远输出纯 XML，**不做内容协商**（Pages 边缘缓存按 URL 存、不认 Accept，同一地址会随机吐 XML 或 HTML）。
-- 人看入口：顶栏图标、首页 hero 图标、页脚「RSS」都指向 `/index.xml`，周刊列表的图标指向 `/weekly/index.xml`；文章末尾不放订阅入口。
-- 全站只有一种订阅控件：`partials/subscribe-icon.html`（传 `href` / `label` / 可选 `class`），图标来自 `partials/page-mark.html` 的 `rss` 变体
+- 人看入口：顶栏图标、首页 hero 图标、页脚「RSS」都指向 `/index.xml`，周刊列表的图标指向 `/weekly/index.xml`；
+  普通文章末尾不放订阅入口，周刊单页文末是「邮件订阅」按钮 + 可展开的 Buttondown 表单（见「周刊」）。
+- 全站只有一种图标订阅控件：`partials/subscribe-icon.html`（传 `href` / `label` / 可选 `class`），图标来自 `partials/page-mark.html` 的 `rss` 变体
   （16 视框、描边 2.2、左下实心圆点 + 两道同心圆弧）。文字版按钮已删除，不要再加回来——它比导航链接高出一截，会破坏单行节奏。
+  邮件订阅是周刊单页文末的原生表单，不属于图标控件。
 - 旧 `/feed/`、`/feed/weekly/` 说明页已下线，301 到对应订阅源。
 - 别名：`/feed.xml`、`/rss.xml` 301 到 `/index.xml`，兜住别人猜地址。
 - 聚合站提交的地址是 `/index.xml`，不随按钮变化。
@@ -253,7 +266,8 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 
 ### 代码 / 引用
 
-- 代码块使用 Chroma 配色，支持横向滚动和复制按钮。
+- 代码块使用 Chroma 配色，支持横向滚动和复制按钮；`pre code` 保持 `white-space: pre` 不折行，
+  窄屏横向滚动，而不是把 URL / 路径拦腰折断。内联代码里的无空格长路径由 `motion.js` 在 `/` 后插入 `<wbr>`，断行落在路径边界。
 - 代码块、宽表格（`.table-wrap`）这两个真实会横向溢出的区域保留 6px 细滚动条（边框色），其余滚动条依旧全局隐藏。
 - 普通引用为细灰竖线 + 次要文字色。
 - `> [!NOTE]` / TIP / IMPORTANT / WARNING / CAUTION 输出带颜色的提示框。
@@ -267,6 +281,8 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 - 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），悬停或按下时触发；不整页预渲染，避免提前执行脚本。
 - 首页首次访问有站名、自述、链接、按钮依次入场；仅桌面端（悬停 + 指针设备）、外部来源访客播放，刷新 / 站内跳转 / 移动端不播。
 - 所有动效尊重 `prefers-reduced-motion`。
+- 悬停效果全部收在 `@media (hover: hover)` 内：触摸端点过的列表标题、照片不再保持悬停态；
+  与 `:focus-visible` / `.is-open` 合写的规则拆开，键盘与点按状态不受影响。
 - 返回顶部：支持 `animation-timeline: scroll()` 且未开启减少动效时由 CSS 滚动时间线控制显隐（400–600px 渐显）；
   其余情况（含减少动效）默认隐藏，由 `motion.js` 在滚动超过 480px 后加 `.is-visible`，不会在页首常驻一个浮动按钮。
 - 滚动条：只隐藏装饰性横向滚动区（跑步图表；目录、照片墙、代码块、表格各有作用域内规则），
@@ -278,6 +294,8 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 - 图标按钮都有 `aria-label`；装饰性图标 `aria-hidden`。
 - 搜索面板使用 combobox/listbox + `role=status`。
 - 分类、导航、页脚链接至少 24px 高；首页导航链接、页脚「写信」与版权链接、byline 里的分类链接、代码复制按钮同样撑到 24px；
+- 移动端（`pointer: coarse`）常驻控件的触控热区扩到约 44px、不改视觉：顶栏链接 / 归档分类 / 文末胶囊用透明 `::after`，
+  顶栏图标 38px（相邻间距 12px 的上限），返回顶部 44px，移动目录项与相关文章行 44px，搜索结果行内边距 10px；
   正文对比度满足 WCAG AA（4.5:1），日期等元信息 `--c-meta-faded` 实测浅色 4.78:1 / 深色 5.71:1。
 - 归档页的分类筛选是链接，选中态用 `aria-current="true"`（`aria-pressed` 只属于按钮角色）。
 - 打印样式隐藏页头、页脚、目录、评论、返回顶部等交互元素。
