@@ -23,8 +23,9 @@
 {{- if $hasCode }}{{ $cssFiles = $cssFiles | append "css/code.css" }}{{ $cssKey = $cssKey | append "code" }}{{ end -}}
 {{- $cssRes := slice -}}
 {{- range $cssFiles }}{{ $cssRes = $cssRes | append (resources.Get .) }}{{ end -}}
-{{- $css := $cssRes | resources.Concat (printf "css/%s.css" (delimit $cssKey "-")) | minify | fingerprint }}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+{{- /* 合并后直接内联：全站 CSS 只有约 10 KB gzip，省掉唯一的 render-blocking 请求和一次往返。 */ -}}
+{{- $css := $cssRes | resources.Concat (printf "css/%s.css" (delimit $cssKey "-")) | minify }}
+<style>{{ $css.Content | safeCSS }}</style>
 {{- /* 运行时配置（head.js 读取）。搜索面板样式与脚本首次交互时一起注入；首页也有搜索按钮，所以全站输出。 */ -}}
 {{- $paletteCSS := resources.Get "css/palette.css" | minify | fingerprint }}
 <meta name="palette-css" content="{{ $paletteCSS.RelPermalink }}" data-integrity="{{ $paletteCSS.Data.Integrity }}">

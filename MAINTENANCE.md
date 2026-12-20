@@ -5,7 +5,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 ## 技术栈
 
 - Hugo 0.172，静态构建，Cloudflare Pages 托管。CI 固定 0.172.1；Cloudflare 的 `HUGO_VERSION` 也要同步，`hugo.toml` 的 `min` 暂时保持 0.171.0 以兼容未更新的构建环境。
-- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式以 `assets/css/main.css` 为核心，页面专属样式拆在同目录可选文件里（`custom_head.html` 按页合并成一个 CSS 文件）。
+- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式以 `assets/css/main.css` 为核心，页面专属样式拆在同目录可选文件里（`custom_head.html` 按页合并后内联进 `<style>`）。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS 与 Buttondown 邮件订阅（仅周刊单页文末，原生表单 POST）。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。

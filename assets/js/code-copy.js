@@ -105,9 +105,18 @@
     });
   }
 
+  /* 等首屏渲染完再插入复制按钮，不和首次布局抢主线程；timeout 兜底，最迟约 2 秒内初始化。 */
+  function schedule() {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(init, { timeout: 2000 });
+    } else {
+      setTimeout(init, 200);
+    }
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', schedule);
   } else {
-    init();
+    schedule();
   }
 })();

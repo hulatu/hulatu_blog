@@ -45,7 +45,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 - `content/posts/` 文章、`content/weekly/` 周刊；其余是单页。
 - `layouts/` 模板：`_default/` 页面模板、`partials/` 局部、`shortcodes/` 短代码。
-- 样式：`assets/css/main.css` 全局基础；`weekly.css`（周刊）、`pages.css`（关于 / 跑步 / 工具 / 邻居 / 打赏 / 联系方式 / 404）、`code.css`（代码高亮与复制）由 `custom_head.html` 按页追加后合并成一个 CSS 文件；`palette.css` 随搜索脚本按需注入，`comments.css`（Twikoo 覆盖）随 Twikoo 按需注入。
+- 样式：`assets/css/main.css` 全局基础；`weekly.css`（周刊）、`pages.css`（关于 / 跑步 / 工具 / 邻居 / 打赏 / 联系方式 / 404）、`code.css`（代码高亮与复制）由 `custom_head.html` 按页追加、合并后内联进 `<style>`（省掉 render-blocking 请求，别再改回外链）；`palette.css` 随搜索脚本按需注入，`comments.css`（Twikoo 覆盖）随 Twikoo 按需注入。
 - `assets/js/` 为 `head`（搜索加载 / 统计 / 轻提示）、`motion`（锚点复制 / 返回顶部）、`hello`、`toc`、`palette`（搜索）、`views`（阅读数）、`twikoo`（评论）、`archive-filter`、`code-copy`、`footnote`，第三方脚本在 `vendor/`。脚本按页面需要单独加载，不再合并成 `site.js`。
 - `data/`：`tools.yaml`、`runs.json`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。

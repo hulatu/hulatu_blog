@@ -26,6 +26,8 @@ ANCHOR_TAG = re.compile(r'<a\b[^>]*>')
 CSS_LINK = re.compile(
     r'<link\b[^>]*\brel=(?:"stylesheet"|\'stylesheet\'|stylesheet)[^>]*\bhref=' + VAL
 )
+# 样式现在内联在 <style> 里，模板也可能改回外链；两种都要读。
+INLINE_STYLE = re.compile(r'<style\b[^>]*>(.*?)</style>', re.S | re.I)
 
 # 本站的颜色令牌是 --c-*；旧名保留兼容。任何一个都解析不到时，
 # 「对比度」必须自己说出来，而不是安静地报 0。
@@ -151,16 +153,21 @@ def check(root: pathlib.Path) -> tuple[dict[str, list[str]], int]:
                 problems["产物污染(livereload/localhost)"].append(f"{name}: 指向 localhost:1313")
 
     css_hrefs = set()
+    inline_css = set()
     for path in files:
         text = path.read_text(encoding="utf-8", errors="replace")
         for m in CSS_LINK.finditer(text):
             href = unquote(m.group(1))
             css_hrefs.add(href.split("?")[0].split("#")[0])
+        for m in INLINE_STYLE.finditer(text):
+            inline_css.add(m.group(1))
     css_text = ""
     for href in css_hrefs:
         p = root / href.lstrip("/")
         if p.exists() and p.suffix == ".css":
             css_text += p.read_text(encoding="utf-8", errors="replace") + "\n"
+    if inline_css:
+        css_text += "\n".join(sorted(inline_css)) + "\n"
 
     print_blocks = media_blocks(css_text, "print")
     print_css = "\n".join(print_blocks)
