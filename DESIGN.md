@@ -1,6 +1,6 @@
 # 设计规范
 
-hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；本文件只记录现行规则，不记录历史版本。
+hulatu.com 的当前视觉与版式。全局实现是 `assets/css/main.css`；周刊、页面专属、代码高亮分别在 `weekly.css` / `pages.css` / `code.css`，由模板按页合并；搜索面板与 Twikoo 覆盖分别在 `palette.css` / `comments.css`，按需加载。本文件只记录现行规则，不记录历史版本。
 
 ## 方向
 
@@ -58,14 +58,14 @@ hulatu.com 的当前视觉与版式。唯一实现是 `assets/css/main.css`；�
 | 列表标题 | 18px（`--text-body`）；日期 12px |
 | 页面宽度 | 720px（含左右 24px padding），阅读列 672px |
 | 间距阶梯 | 4 / 8 / 12 / 16 / 24 / 32 / 40 / 48px（`--space-1`–`--space-8`） |
-| 分页断点 | 400 / 480 / 560 / 600 / 700 / 720 / 800 / 1200px；局部补丁：340（导航回退）、720（Twikoo 表单行内布局）、621（首页入场动画） |
+| 分页断点 | 400 / 480 / 560 / 600 / 700 / 720 / 800 / 1200px；局部补丁：340（导航回退）、720（Twikoo 表单行内布局） |
 
 字号统一使用 `--text-*` 角色 token；结构间距使用 `--space-*`，小于 12px 的光学微调可以保留原值。
 语义字号：caption 12 / small 13 / meta 14 / ui 16 / body 18 / h1 25，另有两个展示型字号
 hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层级，所以可以比 h1 大。
 正文 h2 22 / h3 20 用固定 px 写在 `content h2/h3` 里，不走变量（标题层级单独管控）。
 
-圆角固定 4 档：`--radius-xs` 2px / `--radius-md` 6px / `--radius-pill` 999px / `--radius-round` 50%。阴影分 `--shadow-sm / md / lg` 三层，深色模式只覆盖这三层；焦点环用 `--ring-soft / strong / border / accent`，不混进阴影。动效时长 `--t-fast` .15s / `--t-base` .2s / `--t-slow` .25s，入场和图片淡入的 0.3s 以上时长单独保留。
+圆角固定 4 档：`--radius-xs` 2px / `--radius-md` 6px / `--radius-pill` 999px / `--radius-round` 50%。阴影分 `--shadow-sm / md / lg` 三层，深色模式只覆盖这三层；焦点环用 `--ring-soft / strong / border / accent`，不混进阴影。动效时长 `--t-fast` .15s / `--t-base` .2s / `--t-slow` .25s，只用于悬停、聚焦与浮层显隐过渡；没有入场动画、滚动动画或跨页转场。
 
 ## 页面骨架
 
@@ -87,7 +87,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
    与内页顶栏搜索同源，点按或 `/`、`⌘K` 打开同一个命令面板；首页也输出命令面板与 `palette.js` 的 meta。
    图标指向 `/index.xml`。
    站名 13px、字距 0.32em、`aria-hidden`；颜色是 `--c-muted` 再打 50% 透明度，只做装饰、不抢视线。
-   透明用带 alpha 的 `color` 而不是 `opacity`——入场动画 `home-rise` 结束时 `fill-mode: both` 会把 `opacity` 钉在 1。
+   透明用带 alpha 的 `color` 而不是 `opacity`。
    ≤600px 隐藏站名标识（纯装饰，`aria-hidden`），菜单 6 项与两个图标收紧间距后压回同一行（≤380px 链接降 13px、间距 8px）。
 
 桌面垂直居中（光学居中：上下 `5vh / 11vh`，视觉重心略高于几何中心），最小高度 `100svh`；移动端取消整屏高度，`12vh / 8vh`。自述 26px / 行高 1.6。
@@ -234,7 +234,7 @@ RSS / 关于 / 写信 / 隐私 / 地图 / 开往 + 版权行。首页不显示�
 - 索引字段：标题、分类、摘要、日期、栏目。
 - 排序：标题(5) > 摘要(4) > 分类(3.5)。
 - 命中分类/摘要时右侧胶囊显示原因，否则显示日期。
-- `palette.js` 不在首屏加载：首次按 `/`、`⌘K`、悬停或点按搜索按钮时才注入；之后空闲预取索引，
+- `palette.js` 与 `palette.css` 不在首屏加载：首次按 `/`、`⌘K`、悬停或点按搜索按钮时才注入；之后空闲预取索引，
   索引 URL 带构建版本 `?v=`（取全部文章 / 周刊里最新的 `lastmod` 的 Unix 时间，写在 `meta[name=index-version]`）。
   首页与内页都输出命令面板和这份 meta，首页的搜索图标按钮与内页共用 `#hlOpenCmdBtn`。
 - 输入框 16px，结果最多 10 条，支持方向键、Enter、Esc。
@@ -243,7 +243,7 @@ RSS / 关于 / 写信 / 隐私 / 地图 / 开往 + 版权行。首页不显示�
 
 ### 评论
 
-Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆盖；组件自己的 CSS 是运行时注入的，所以覆盖靠选择器权重（4 个类），不靠加载顺序。
+Twikoo 的样式覆盖在 `comments.css`，由 `twikoo.js` 在接近评论区加载 Twikoo 时一并注入；组件自己的 CSS 是运行时注入的，所以覆盖靠选择器权重（4 个类），不靠加载顺序。
 
 - **分条**：一级评论之间 24px 留白 + 1px `--c-border` 细线，`≤600px` 收到 16px。Twikoo 默认给每条 `.tk-comment` 加 16px 上边距，和条目内行距太接近，已用 `margin-top: 0` 收掉，间距统一由 `+ .tk-comment` 规则控制。
 - **头像**：一级 36px、嵌套 28px、`≤600px` 32/24、`≤400px` 22px。描边用 `outline` + 负 `outline-offset`（不占盒模型），浅色 `rgba(0,0,0,.08)`、深色 `rgba(255,255,255,.14)`，与图片说明边框同一套值。
@@ -261,7 +261,7 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 
 - 首图 `fetchpriority="high"`，其余 `loading="lazy" decoding="async"`。
 - 图床图片生成 400 / 720 / 1080 的 `srcset`，带 `sizes` 和真实宽高。
-- 主色占位，解码后淡入；点击用原生 Popover 放大。
+- 点击用原生 Popover 放大，不加淡入或共享元素过渡。
 - 图片说明边框：浅色 `rgba(0,0,0,0.08)`，深色 `rgba(255,255,255,0.14)`（深色下白底图片需要可见的边界，避免发光感）。
 
 ### 代码 / 引用
@@ -274,17 +274,12 @@ Twikoo 的样式全部在 `main.css` 里按 `.comments-body .twikoo .tk-*` 覆�
 
 ### 交互
 
-- 跨页：旧页 110ms 淡出，新页 190ms 上浮淡入，总 300ms，`cubic-bezier(.22,.65,.28,1)`。
-- 页头有 `view-transition-name: site-header`，切换时保持稳定。
-- 列表 → 文章有标题共享元素过渡。
-- 支持 View Transitions 的浏览器走 CSS 转场；不支持的走 300ms JS 入场。
-- 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），悬停或按下时触发；不整页预渲染，避免提前执行脚本。
-- 首页首次访问有站名、自述、链接、按钮依次入场；仅桌面端（悬停 + 指针设备）、外部来源访客播放，刷新 / 站内跳转 / 移动端不播。
+- 页面切换与首屏不做入场动画；没有 View Transitions、滚动时间线、骨架闪烁或图片淡入。
+- 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），只在按下指针时触发（`conservative`）；不整页预渲染，避免提前执行脚本。
 - 所有动效尊重 `prefers-reduced-motion`。
 - 悬停效果全部收在 `@media (hover: hover)` 内：触摸端点过的列表标题、照片不再保持悬停态；
   与 `:focus-visible` / `.is-open` 合写的规则拆开，键盘与点按状态不受影响。
-- 返回顶部：支持 `animation-timeline: scroll()` 且未开启减少动效时由 CSS 滚动时间线控制显隐（400–600px 渐显）；
-  其余情况（含减少动效）默认隐藏，由 `motion.js` 在滚动超过 480px 后加 `.is-visible`，不会在页首常驻一个浮动按钮。
+- 返回顶部：默认隐藏，由 `motion.js` 在滚动超过 480px 后切换 `.is-visible`，不做渐显或滚动时间线，不会在页首常驻一个浮动按钮。
 - 滚动条：只隐藏装饰性横向滚动区（跑步图表；目录、照片墙、代码块、表格各有作用域内规则），
   页面本身的滚动条保留——全局 `* { scrollbar-width: none }` 会让 Windows / Linux 桌面失去阅读位置指示。
 

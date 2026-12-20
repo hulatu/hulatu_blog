@@ -20,26 +20,51 @@
     });
   }
 
-  function loadScript() {
-    if (window.twikoo) return Promise.resolve();
-    if (scriptPromise) return scriptPromise;
-    scriptPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      script.src = slot.dataset.src;
-      script.async = true;
-      if (slot.dataset.integrity) {
-        script.integrity = slot.dataset.integrity;
-        script.crossOrigin = 'anonymous';
+  var cssPromise = null;
+
+  function loadCss() {
+    if (!slot.dataset.css) return Promise.resolve();
+    if (cssPromise) return cssPromise;
+    cssPromise = new Promise(function (resolve) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = slot.dataset.css;
+      if (slot.dataset.cssIntegrity) {
+        link.integrity = slot.dataset.cssIntegrity;
+        link.crossOrigin = 'anonymous';
       }
-      script.onload = function () {
-        if (window.twikoo) resolve();
-        else reject(new Error('twikoo missing'));
-      };
-      script.onerror = function () {
-        scriptPromise = null;
-        reject(new Error('twikoo load failed'));
-      };
-      document.head.appendChild(script);
+      link.onload = resolve;
+      link.onerror = resolve;
+      document.head.appendChild(link);
+    });
+    return cssPromise;
+  }
+
+  function loadScript() {
+    if (window.twikoo) return loadCss();
+    if (scriptPromise) return scriptPromise;
+    scriptPromise = Promise.all([
+      loadCss(),
+      new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = slot.dataset.src;
+        script.async = true;
+        if (slot.dataset.integrity) {
+          script.integrity = slot.dataset.integrity;
+          script.crossOrigin = 'anonymous';
+        }
+        script.onload = function () {
+          if (window.twikoo) resolve();
+          else reject(new Error('twikoo missing'));
+        };
+        script.onerror = function () {
+          reject(new Error('twikoo load failed'));
+        };
+        document.head.appendChild(script);
+      })
+    ]).catch(function (error) {
+      scriptPromise = null;
+      throw error;
     });
     return scriptPromise;
   }

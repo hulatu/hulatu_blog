@@ -12,10 +12,22 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
 <link rel="ard" href="/.well-known/ard.json">
-{{- /* 样式 */ -}}
-{{- $css := resources.Get "css/main.css" | minify | fingerprint }}
+{{- /* 样式：main.css 全站加载；周刊、单页专属、代码高亮按页面追加后合并成一个文件 */ -}}
+{{- $isWeekly := or (eq .Type "weekly") (strings.HasPrefix .RelPermalink "/weekly/") -}}
+{{- $isPages := or (eq .RelPermalink "/404.html") (in (slice "/about/" "/run/" "/tools/" "/roll/" "/donate/" "/wechat/" "/contact/qq/" "/contact/wechat/") .RelPermalink) -}}
+{{- $hasCode := and .IsPage (strings.Contains .Content "class=\"highlight\"") -}}
+{{- $cssFiles := slice "css/main.css" -}}
+{{- $cssKey := slice "main" -}}
+{{- if $isWeekly }}{{ $cssFiles = $cssFiles | append "css/weekly.css" }}{{ $cssKey = $cssKey | append "weekly" }}{{ end -}}
+{{- if $isPages }}{{ $cssFiles = $cssFiles | append "css/pages.css" }}{{ $cssKey = $cssKey | append "pages" }}{{ end -}}
+{{- if $hasCode }}{{ $cssFiles = $cssFiles | append "css/code.css" }}{{ $cssKey = $cssKey | append "code" }}{{ end -}}
+{{- $cssRes := slice -}}
+{{- range $cssFiles }}{{ $cssRes = $cssRes | append (resources.Get .) }}{{ end -}}
+{{- $css := $cssRes | resources.Concat (printf "css/%s.css" (delimit $cssKey "-")) | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
-{{- /* 运行时配置（head.js 读取）。首页现在也有搜索按钮，所以全站输出。 */ -}}
+{{- /* 运行时配置（head.js 读取）。搜索面板样式与脚本首次交互时一起注入；首页也有搜索按钮，所以全站输出。 */ -}}
+{{- $paletteCSS := resources.Get "css/palette.css" | minify | fingerprint }}
+<meta name="palette-css" content="{{ $paletteCSS.RelPermalink }}" data-integrity="{{ $paletteCSS.Data.Integrity }}">
 {{- $paletteJS := resources.Get "js/palette.js" | minify | fingerprint }}
 <meta name="palette-js" content="{{ $paletteJS.RelPermalink }}" data-integrity="{{ $paletteJS.Data.Integrity }}">
 {{- /* 搜索索引的构建版本：取全部文章/周刊里最新的 lastmod，内容一改 URL 就变，
@@ -28,16 +40,30 @@
 {{- with site.Params.analytics }}{{ with .goatcounter }}
 <meta name="goatcounter" content="{{ . }}">
 {{- end }}{{ end }}
-{{- /* 脚本：head.js 全站加载；site.js 仅内页 */ -}}
+{{- /* 脚本：head.js 全站加载；其余脚本只在页面实际用到时加载 */ -}}
 {{- $headJS := resources.Get "js/head.js" | minify | fingerprint }}
 <script src="{{ $headJS.RelPermalink }}" integrity="{{ $headJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
-{{- if not .IsHome }}
-{{- $siteJS := slice (resources.Get "js/hello.js") (resources.Get "js/toc.js") (resources.Get "js/motion.js") | resources.Concat "js/site.js" | minify | fingerprint }}
-<script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- if and (not .Params.hideChrome) (not .IsHome) }}
+{{- $helloJS := resources.Get "js/hello.js" | minify | fingerprint }}
+<script src="{{ $helloJS.RelPermalink }}" integrity="{{ $helloJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}
+{{- if .IsPage }}
+{{- $tocEnabled := default .Site.Params.toc .Params.toc }}
+{{- $rawToc := .TableOfContents }}
+{{- if and $tocEnabled $rawToc (ne $rawToc "<nav id=\"TableOfContents\"></nav>") }}
+{{- $tocJS := resources.Get "js/toc.js" | minify | fingerprint }}
+<script src="{{ $tocJS.RelPermalink }}" integrity="{{ $tocJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}
+{{- end }}
+{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) }}
+{{- $longList := in (slice "/archive/" "/weekly/") .RelPermalink }}
+{{- if or $longForm $longList (eq .RelPermalink "/run/") }}
+{{- $motionJS := resources.Get "js/motion.js" | minify | fingerprint }}
+<script src="{{ $motionJS.RelPermalink }}" integrity="{{ $motionJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 {{- if and .IsPage (in (slice "posts" "weekly") .Type) }}
 {{- $viewsJS := resources.Get "js/views.js" | minify | fingerprint }}
 <script src="{{ $viewsJS.RelPermalink }}" integrity="{{ $viewsJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 <noscript><style>#hlOpenCmdBtn{display:none}</style></noscript>
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"conservative"}]}</script>

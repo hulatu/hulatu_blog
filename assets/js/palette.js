@@ -322,6 +322,7 @@
   }
 
   function openCmd() {
+    overlay.hidden = false;
     overlay.classList.add('open');
     lockPageScroll();
     if (hasModal && !overlay.open) overlay.showModal();

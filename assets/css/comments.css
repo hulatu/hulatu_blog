@@ -1,0 +1,328 @@
+.comments-body .twikoo .tk-comments-actions .tk-admin-entry { display: none; }
+.comments-body .twikoo {
+  font-family: var(--font-nav);
+  font-size: var(--text-ui);
+  line-height: 1.6;
+  color: var(--c-text);
+}
+.comments-body .twikoo img {
+  display: inline-block;
+  margin: 0;
+  content-visibility: visible;
+}
+.comments-body .twikoo .tk-content {
+  font-family: var(--font-primary);
+  font-size: var(--text-ui);
+  line-height: 1.7;
+}
+.comments-body .twikoo .tk-input__inner:focus { border-color: var(--c-accent); }
+.comments-body .twikoo .tk-button--primary {
+  color: var(--c-bg);
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.comments-body .twikoo .tk-button--primary:not(.is-disabled):focus {
+  color: var(--c-bg);
+  background: color-mix(in srgb, var(--c-accent) 86%, var(--c-text));
+  border-color: color-mix(in srgb, var(--c-accent) 86%, var(--c-text));
+}
+@media (hover: hover) {
+.comments-body .twikoo .tk-button--primary:not(.is-disabled):hover {
+    color: var(--c-bg);
+    background: color-mix(in srgb, var(--c-accent) 86%, var(--c-text));
+    border-color: color-mix(in srgb, var(--c-accent) 86%, var(--c-text));
+  }
+}
+.comments-body .twikoo .tk-button--primary.is-disabled {
+  color: var(--c-muted);
+  background: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  border-color: transparent;
+}
+.comments-body .twikoo .tk-action-icon,
+.comments-body .twikoo .tk-sort-item.__active,
+.comments-body .twikoo .tk-icon.__comments { color: var(--c-accent); }
+.comments-body .twikoo .tk-action-link { color: var(--c-muted); }
+.comments-body .twikoo .tk-action-link.tk-liked { color: var(--c-accent); }
+@media (hover: hover) {
+.comments-body .twikoo .tk-action-link:hover { color: var(--c-accent); }
+}
+.comments-body .twikoo .tk-pagination-pager.__current {
+  color: var(--c-bg);
+  background-color: var(--c-accent);
+}
+.comments-body .twikoo code { background-color: var(--c-bg-tint); }
+.comments-body .twikoo pre code { background: none; padding: 0; }
+.comments-body .twikoo .tk-meta-input .tk-input {
+  background: var(--c-bg-tint);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.comments-body .twikoo .tk-meta-input .tk-input:focus-within { border-color: var(--c-accent); }
+.comments-body .twikoo .tk-meta-input .tk-input__inner { border: 0; background: transparent; }
+.comments-body .twikoo .tk-meta-input .tk-input-group__prepend {
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  padding-right: 2px;
+}
+.comments-body .twikoo .tk-meta-input .tk-input__inner::placeholder { color: var(--c-muted); opacity: 0.65; }
+.comments-body .twikoo .tk-textarea .tk-input__inner {
+  background: var(--c-bg-tint);
+  border-color: var(--c-border);
+  border-radius: var(--radius-xs);
+}
+.comments-body .twikoo .tk-textarea .tk-input__inner:focus { border-color: var(--c-accent); }
+.comments-body .twikoo .tk-input__count { color: var(--c-muted); opacity: 0.65; }
+.comments-body .twikoo .tk-preview,
+.comments-body .twikoo .tk-submit-action-icon.__markdown { display: none; }
+.comments-body .twikoo .tk-comments-container.tk-loading-parent--relative { position: static; }
+.comments-body .twikoo .tk-loading-mask {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.comments-body .twikoo .tk-loading-spinner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  transform: translateY(18px);
+}
+.comments-body .twikoo .tk-loading-spinner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--c-border);
+  border-radius: 50%;
+}
+.comments-body .twikoo .tk-loading-spinner .circular {
+  width: 24px;
+  height: 24px;
+  animation-duration: 0.9s;
+}
+.comments-body .twikoo .tk-loading-spinner .path {
+  stroke: var(--c-accent);
+  stroke-width: 3;
+}
+.comments-body .twikoo .tk-submit .tk-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* 表单行内布局从 720px 起：Twikoo 自己在 768px 以下把三个输入框竖排，
+   但 720–767px 的宽度放得下「头像 + 三输入 + 发送」一行。再窄（601–719px）时
+   单个输入框内宽不足 84px，连「必填 · 头像」占位符都会被裁掉，所以直接沿用 Twikoo 的竖排。 */
+@media (min-width: 720px) {
+.comments-body .twikoo .tk-submit {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+.comments-body .twikoo .tk-submit > .tk-row,
+.comments-body .twikoo .tk-submit > .tk-row > .tk-col,
+.comments-body .twikoo .tk-submit .tk-meta-input { display: contents; }
+.comments-body .twikoo .tk-submit .tk-row-actions-start { display: none; }
+.comments-body .twikoo .tk-submit .tk-avatar {
+    order: 1;
+    flex: 0 0 auto;
+    margin-right: 0;
+  }
+.comments-body .twikoo .tk-submit .tk-meta-input__item {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+/* Twikoo 的 ≤767px 规则给后两个输入框加了 margin-top: .5rem，行内布局下要一并清掉 */
+.comments-body .twikoo .tk-submit .tk-meta-input .tk-input + .tk-input { margin-left: 0; margin-top: 0; }
+.comments-body .twikoo .tk-submit .tk-send {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+.comments-body .twikoo .tk-submit .tk-textarea {
+    order: 4;
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 0;
+  }
+}
+.comments-body .twikoo .tk-avatar,
+.comments-body .twikoo .tk-avatar img,
+.comments-body .twikoo .tk-avatar-img { border-radius: 50%; }
+.comments-body .twikoo .tk-submit .tk-avatar { width: 34px; height: 34px; }
+.comments-body .twikoo .tk-submit .tk-avatar .tk-avatar-img { height: 34px; line-height: 34px; }
+.comments-body .twikoo .tk-extras { display: none; }
+.comments-body .twikoo .tk-comments-title {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-nav);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--c-border);
+}
+.comments-body .twikoo .tk-comments-title:has(.tk-comments-count.__hidden) { display: none; }
+.comments-body .twikoo .tk-comments-count { color: var(--c-text); }
+.comments-body .twikoo .tk-sort-item { color: var(--c-muted); }
+.comments-body .twikoo .tk-comments-container > .tk-comment + .tk-comment {
+  border-top: 1px solid var(--c-border);
+  padding-top: var(--space-4);
+}
+.comments-body .twikoo .tk-nick { font-weight: 600; }
+.comments-body .twikoo .tk-time { color: var(--c-muted); }
+.comments-body .twikoo .tk-button { border-radius: var(--radius-xs); }
+.comments-body .twikoo .tk-comments-no,
+.comments-body .twikoo .tk-footer { display: none; }
+.comments-body .twikoo .tk-comments-container { min-height: 0; }
+/* 评论条目：一级之间 24px 留白 + 一条细线分条。
+   Twikoo 默认给每条 .tk-comment 加 16px 上边距，与条目内行距太接近，
+   长评论区会糊成一片，所以把默认外边距收掉、改由这里统一控制。 */
+.comments-body .twikoo .tk-comments-container > .tk-comment { margin-top: 0; }
+.comments-body .twikoo .tk-comments-container > .tk-comment + .tk-comment {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--c-border);
+}
+/* 头像 36px：默认 40px 在 15px 昵称旁偏重；outline 代替边框，
+   不占盒模型，浅色头像在暖白底上仍有边界。 */
+.comments-body .twikoo .tk-comment > .tk-avatar {
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  margin-right: var(--space-3);
+}
+.comments-body .twikoo .tk-comment > .tk-avatar .tk-avatar-img {
+  width: 100%;
+  height: 100%;
+  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline-offset: -1px;
+}
+@media (prefers-color-scheme: dark) {
+.comments-body .twikoo .tk-comment > .tk-avatar .tk-avatar-img {
+    outline-color: rgba(255, 255, 255, 0.14);
+  }
+}
+/* 正文与元信息：评论低于正文一档（16px vs 18px），行高按中文长段落放宽 */
+.comments-body .twikoo .tk-content {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.comments-body .twikoo .tk-content p { margin: 0.6em 0; }
+.comments-body .twikoo .tk-content p:first-child { margin-top: 0; }
+.comments-body .twikoo .tk-content p:last-child { margin-bottom: 0; }
+.comments-body .twikoo .tk-nick { font-size: 15px; }
+.comments-body .twikoo .tk-time,
+.comments-body .twikoo .tk-time time {
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+/* 站长标签：默认绿色实心，与站点「蓝色只做交互」冲突，改成强调色浅底 */
+.comments-body .twikoo .tk-tag {
+  font-family: var(--font-nav);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+/* 操作按钮：图标跟随文字灰度，点赞后才亮强调色；padding 撑出触控热区 */
+.comments-body .twikoo .tk-comment .tk-action {
+  align-items: center;
+  gap: var(--space-2);
+}
+.comments-body .twikoo .tk-comment .tk-action-link {
+  margin-left: 0;
+  padding: 4px 2px;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.comments-body .twikoo .tk-comment .tk-action-link .tk-action-icon { color: inherit; }
+.comments-body .twikoo .tk-comment .tk-action-link.tk-liked { color: var(--c-accent); }
+/* 嵌套回复：一档缩进 + 一条竖线。Twikoo 默认只缩到父评论正文左缘、
+   不加任何线，回复和一级评论看起来是同级。 */
+.comments-body .twikoo .tk-replies {
+  margin-top: var(--space-4);
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--c-border);
+}
+.comments-body .twikoo .tk-replies > .tk-comment { margin-top: 0; }
+.comments-body .twikoo .tk-replies > .tk-comment + .tk-comment { margin-top: var(--space-4); }
+.comments-body .twikoo .tk-replies .tk-comment > .tk-avatar {
+  width: 28px;
+  height: 28px;
+}
+.comments-body .twikoo .tk-replies .tk-nick { font-size: var(--text-meta); }
+.comments-body .twikoo .tk-replies .tk-content { font-size: 15px; line-height: 1.7; }
+/* 回复的回复：缩进不再累加，避免深层回复被挤到很窄 */
+.comments-body .twikoo .tk-replies .tk-replies {
+  padding-left: var(--space-4);
+  border-left-color: color-mix(in srgb, var(--c-border) 60%, transparent);
+}
+/* 表单：输入框 16px（iOS 聚焦不会放大页面），圆角与站点浮层一致 */
+.comments-body .twikoo .tk-meta-input .tk-input { border-radius: var(--radius-md); }
+.comments-body .twikoo .tk-meta-input .tk-input__inner { font-size: var(--text-ui); }
+.comments-body .twikoo .tk-textarea .tk-input__inner {
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-ui);
+  line-height: 1.7;
+}
+.comments-body .twikoo .tk-textarea .tk-input__inner:focus,
+.comments-body .twikoo .tk-meta-input .tk-input:focus-within {
+  border-color: var(--c-accent);
+  box-shadow: var(--ring-soft);
+}
+.comments-body .twikoo .tk-submit .tk-send {
+  height: 34px;
+  padding: 0 16px;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+}
+.comments-body .twikoo .tk-input__count {
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+.comments-body .twikoo .tk-comments-count { font-variant-numeric: tabular-nums; }
+.comments-body .twikoo .tk-sort-item { font-size: var(--text-small); }
+@media (max-width: 600px) {
+.comments-body .twikoo .tk-comments-container > .tk-comment + .tk-comment {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+  }
+.comments-body .twikoo .tk-comment > .tk-avatar {
+    width: 32px;
+    height: 32px;
+    margin-right: var(--space-2);
+  }
+.comments-body .twikoo .tk-replies { padding-left: var(--space-4); }
+.comments-body .twikoo .tk-replies .tk-comment > .tk-avatar {
+    width: 24px;
+    height: 24px;
+  }
+.comments-body .twikoo .tk-replies .tk-replies { padding-left: var(--space-3); }
+}
+/* ≤400px：缩进只留 8px、嵌套头像 22px。320px 下按 16px 缩进会把嵌套正文
+   压到 191px（约 12 字/行），收到 8px 后回到 206px。 */
+@media (max-width: 400px) {
+.comments-body .twikoo .tk-replies { padding-left: var(--space-2); }
+.comments-body .twikoo .tk-replies .tk-comment > .tk-avatar {
+    width: 22px;
+    height: 22px;
+    margin-right: var(--space-1);
+  }
+.comments-body .twikoo .tk-replies .tk-replies { padding-left: var(--space-2); }
+}

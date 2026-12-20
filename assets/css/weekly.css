@@ -1,0 +1,239 @@
+/* 周刊单篇的摘要与「本期内容」重复，手机上省略，首段直接进首屏 */
+@media (max-width: 600px) {
+.dek-weekly { display: none; }
+}
+.weekly-brief {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-tint);
+}
+.weekly-brief-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 var(--space-2);
+  color: var(--c-text);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+.weekly-brief-title::-webkit-details-marker { display: none; }
+.weekly-brief-count { display: none; }
+.weekly-brief-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.weekly-brief-list li {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+  color: var(--c-text);
+  font-size: var(--text-ui);
+  line-height: 1.7;
+}
+.weekly-brief-label {
+  flex: 0 0 auto;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.weekly-brief-text {
+  color: var(--c-text);
+}
+/* ≤600px：折叠成 44px 一行「本期内容 · N 条」，首段提前进首屏；桌面端保持展开。
+   open 由 weekly-brief.html 的内联脚本在绘制前移除（无 JS 时仍是展开）。 */
+@media (max-width: 600px) {
+.weekly-brief { padding: 0 var(--space-4); }
+.weekly-brief-title {
+    min-height: 44px;
+    margin: 0;
+    gap: 0.5rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+.weekly-brief-count { display: inline; font-weight: 400; color: var(--c-muted); }
+.weekly-brief-title::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    margin-top: -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--t-base) var(--ease-out);
+  }
+.weekly-brief[open] .weekly-brief-title::after { margin-top: 3px; transform: rotate(-135deg); }
+.weekly-brief[open] .weekly-brief-title { margin-bottom: var(--space-2); }
+.weekly-brief-list { padding-bottom: var(--space-3); }
+}
+@media (max-width: 480px) {
+.weekly-brief-list li {
+    display: block;
+    padding: 0.35rem 0;
+  }
+.weekly-brief-label {
+    display: block;
+    margin-bottom: 0.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+.weekly-brief-title::after { transition: none; }
+}
+/* 周刊单页文末的邮件订阅面板：点「邮件订阅」按钮后展开，与顶部「本期内容」同一张纸
+   （浅底 + 1px 边框 + 3px 强调色竖条）。表单是原生 POST 到 Buttondown，不加载第三方脚本或样式。 */
+.weekly-subscribe-panel {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-tint);
+}
+.weekly-subscribe-panel[hidden] { display: none; }
+.weekly-subscribe-desc {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-ui);
+  line-height: 1.65;
+  color: var(--c-muted);
+}
+.weekly-subscribe-form {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+}
+.weekly-subscribe-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-nav);
+  font-size: var(--text-ui);
+  line-height: 1;
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.weekly-subscribe-input::placeholder {
+  color: var(--c-muted);
+  opacity: 1;
+}
+.weekly-subscribe-input:focus {
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: var(--ring-soft);
+}
+.weekly-subscribe-btn {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 32%, transparent);
+  color: var(--c-accent);
+  font-family: var(--font-nav);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+@media (hover: hover) {
+.weekly-subscribe-btn:hover {
+    background: var(--c-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--c-accent);
+  }
+}
+.weekly-subscribe-btn:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+.weekly-subscribe-btn:active { scale: 0.98; }
+.weekly-subscribe-note {
+  margin: 10px 0 0;
+  font-family: var(--font-nav);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+.weekly-subscribe-input,
+.weekly-subscribe-btn { transition: none; }
+.weekly-subscribe-btn:active { scale: none; }
+}
+@media (max-width: 480px) {
+.weekly-subscribe-panel { padding: var(--space-4); }
+.weekly-subscribe-btn { padding: 0 14px; }
+}
+.weekly-head {
+  align-items: center;
+}
+.weekly-head .page-slogan {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.weekly-head .list-count {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+/* 700px 是归档头（.archive-head）的同一个数字：容器 720px 减 24px padding 正好 672px，
+   取 720 时两侧贴边、标语与期数互相挤；取 700 留出 20px 余量。 */
+@media (max-width: 700px) {
+.weekly-head { display: block; }
+.weekly-head .page-slogan { margin-bottom: var(--space-2); }
+.weekly-head .list-count { display: block; margin: 0 0 0 auto; text-align: right; }
+}
+/* ≤600px：标语是纯装饰、占两行，手机上省略，只留「共 N 期 + 订阅」一行 */
+@media (max-width: 600px) {
+.weekly-head .page-slogan { display: none; }
+.weekly-head .list-count { display: flex; justify-content: flex-end; align-items: center; margin: 0; text-align: right; }
+}
+.weekly-head .list-count {
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+@media (max-width: 480px) {
+.weekly-head .list-count {
+    font-size: var(--text-ui);
+    line-height: 1.6;
+  }
+}
+@media (max-width: 480px) {
+.weekly-head { gap: 2px 4px; }
+}
+/* 「邮件订阅」是 <button>：与「支持作者」共用 .post-action-btn 的描边胶囊样式，
+   展开时保持悬停态，明确当前已打开。 */
+.weekly-subscribe-toggle {
+  border: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.weekly-subscribe-toggle[aria-expanded="true"] {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+@media print {
+.weekly-subscribe-panel,
+.weekly-subscribe-toggle { display: none; }
+}

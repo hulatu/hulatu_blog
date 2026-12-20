@@ -1,25 +1,5 @@
 (function () {
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var root = document.documentElement;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
-
-  var lazyImgs = document.querySelectorAll('.image-zoom-label > img[loading="lazy"]');
-  if (lazyImgs.length) {
-    root.classList.add('img-fade');
-    each(lazyImgs, function (img) {
-      if (img.complete) return;
-      img.classList.add('img-wait');
-      var show = function () { img.classList.remove('img-wait'); };
-
-      var done = function () {
-        if (typeof img.decode !== 'function') return show();
-        setTimeout(show, 800);
-        img.decode().then(show, show);
-      };
-      img.addEventListener('load', done, { once: true });
-      img.addEventListener('error', show, { once: true });
-    });
-  }
 
   /* 内联代码里的长路径（无空格）在 / 后插入 <wbr>，让窄屏断行落在路径边界而不是词中间。 */
   each(document.querySelectorAll('content :not(pre) > code'), function (code) {
@@ -29,31 +9,9 @@
     code.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\//g, '/<wbr>');
   });
 
-  var toast = null;
-  var toastTimer = null;
-
-  function showToast(text) {
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.className = 'hl-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toast);
-    }
-    requestAnimationFrame(function () {
-      toast.textContent = text;
-      toast.classList.add('is-on');
-    });
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 1600);
-  }
-
-  window.hlAnnounce = showToast;
-
-  /* 返回顶部：支持 scroll-driven animation 且未开启减少动效时由 CSS 时间线控制；
-     其余浏览器退回到滚动监听，超过 480px 才显示，避免在页首常驻一个浮动按钮。 */
+  /* 返回顶部：滚动超过 480px 才显示，避免在页首常驻一个浮动按钮。 */
   var backTop = document.querySelector('.back-top');
-  if (backTop && (reduce || !(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')))) {
+  if (backTop) {
     var syncBackTop = function () {
       backTop.classList.toggle('is-visible', (window.scrollY || document.documentElement.scrollTop) > 480);
     };
@@ -87,94 +45,11 @@
     var a = e.target && e.target.closest && e.target.closest('a.heading-anchor');
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var url = location.origin + location.pathname + a.getAttribute('href');
-    copyText(url).then(function () { showToast('已复制本节链接'); }, function () {});
+    copyText(url).then(function () {
+      if (typeof window.hlAnnounce === 'function') window.hlAnnounce('已复制本节链接');
+    }, function () {});
   });
 
   var runChart = document.querySelector('.chart');
   if (runChart && runChart.scrollWidth > runChart.clientWidth) runChart.tabIndex = 0;
-
-  var charts = document.querySelectorAll('.chart, .heatmap-block');
-  if (charts.length && !reduce && 'IntersectionObserver' in window) {
-    root.classList.add('chart-anim');
-    var bars = document.querySelectorAll('.chart .month-bar');
-    each(bars, function (bar, i) {
-      bar.style.transitionDelay = Math.min((bars.length - 1 - i) * 25, 400) + 'ms';
-    });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('is-in');
-        io.unobserve(en.target);
-      });
-    }, { threshold: 0.25 });
-    each(charts, function (el) { io.observe(el); });
-  }
-
-  var POST = /^\/posts\/\d{4}\//;
-  var LISTPAGE = /^\/(?:archive\/|weekly\/|posts\/|categories\/[^/]+\/)?$/;
-  var LISTLINKS = '.post-list a';
-
-  window.addEventListener('pageswap', function (e) {
-    var act = e.activation;
-    if (!e.viewTransition || !act || !act.entry) return;
-    var to = new URL(act.entry.url);
-    if (to.origin !== location.origin) return;
-    var el = null;
-    if (POST.test(to.pathname)) {
-      var links = document.querySelectorAll(LISTLINKS);
-      for (var i = 0; i < links.length; i++) {
-        if (links[i].pathname === to.pathname) { el = links[i]; break; }
-      }
-    } else if (POST.test(location.pathname) && LISTPAGE.test(to.pathname)) {
-      el = document.querySelector('main h1');
-    }
-    if (!el) return;
-    el.style.viewTransitionName = 'post-title';
-    el.setAttribute('data-vt-title', '');
-  });
-
-  if (!reduce && typeof document.startViewTransition === 'function') {
-    document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest && e.target.closest('button[popovertarget]');
-      if (!btn) return;
-      var pop = document.getElementById(btn.getAttribute('popovertarget'));
-      if (!pop || !pop.classList.contains('image-zoom-overlay') || typeof pop.showPopover !== 'function') return;
-      var fig = pop.closest('figure');
-      var thumb = (pop.dataset.zoomThumb && document.getElementById(pop.dataset.zoomThumb)) ||
-        (fig && fig.querySelector('.zoomable-image'));
-      var pic = pop.querySelector('.image-zoom-pic');
-      if (!thumb || !pic) return;
-      var opening = !pop.matches(':popover-open');
-      if (!opening) {
-        var r = thumb.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-      }
-      e.preventDefault();
-      if (opening && thumb.currentSrc) {
-        pic.style.setProperty('--zoom-thumb', 'url("' + thumb.currentSrc.replace(/"/g, '%22') + '")');
-      }
-      var from = opening ? thumb : pic;
-      var to = opening ? pic : thumb;
-      from.style.viewTransitionName = 'zoom-img';
-      root.classList.add('hl-vt-zoom');
-      var t;
-      try {
-        t = document.startViewTransition(function () {
-          from.style.viewTransitionName = '';
-          to.style.viewTransitionName = 'zoom-img';
-          if (opening) pop.showPopover({ source: btn }); else pop.hidePopover();
-        });
-      } catch (err) {
-        from.style.viewTransitionName = '';
-        root.classList.remove('hl-vt-zoom');
-        if (opening) pop.showPopover({ source: btn }); else pop.hidePopover();
-        return;
-      }
-      t.finished.finally(function () {
-        to.style.viewTransitionName = '';
-        root.classList.remove('hl-vt-zoom');
-      }).catch(function () {});
-    });
-  }
-
 })();

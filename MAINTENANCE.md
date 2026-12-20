@@ -5,7 +5,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 ## 技术栈
 
 - Hugo 0.172，静态构建，Cloudflare Pages 托管。CI 固定 0.172.1；Cloudflare 的 `HUGO_VERSION` 也要同步，`hugo.toml` 的 `min` 暂时保持 0.171.0 以兼容未更新的构建环境。
-- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`。
+- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式以 `assets/css/main.css` 为核心，页面专属样式拆在同目录可选文件里（`custom_head.html` 按页合并成一个 CSS 文件）。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS 与 Buttondown 邮件订阅（仅周刊单页文末，原生表单 POST）。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。
@@ -58,9 +58,14 @@ layouts/
   partials/             页头、页脚、SEO、目录、评论、搜索等
   shortcodes/           写作统计、照片墙、Mermaid 预渲染图、邮箱链接
 assets/
-  css/main.css          唯一 CSS
-  js/                   head（转场 / 搜索加载 / 统计）、motion、hello、toc、palette（搜索）、views（阅读数）、
-                        twikoo（评论）、archive-filter、code-copy、footnote；vendor/ 放第三方脚本
+  css/main.css          全局基础样式
+  css/weekly.css        周刊专属（周刊列表 / 周刊单页）
+  css/pages.css         关于 / 跑步 / 工具 / 邻居 / 打赏 / 联系方式 / 404
+  css/code.css          代码高亮与复制（含代码块的页面）
+  css/palette.css       搜索面板（随 palette.js 按需注入）
+  css/comments.css      Twikoo 样式覆盖（随 Twikoo 按需注入）
+  js/                   head（搜索加载 / 统计 / 轻提示）、motion（锚点复制 / 返回顶部）、hello、toc、palette（搜索）、
+                        views（阅读数）、twikoo（评论）、archive-filter、code-copy、footnote；vendor/ 放第三方脚本
   images/mermaid/       Mermaid 预渲染 SVG
 data/                   tools.yaml、runs.json、photo-grid.yaml、pinyin.json、image-*.json
 static/                 _headers、_redirects、图标、分享图

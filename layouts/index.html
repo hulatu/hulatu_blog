@@ -14,12 +14,4 @@
     </div>
   </div>
 </section>
-<script>
-  (function () {
-    var nav = performance.getEntriesByType('navigation')[0];
-    var internal = document.referrer && new URL(document.referrer).origin === location.origin;
-    if (!nav || nav.type === 'reload' || nav.type === 'back_forward' || internal) return;
-    document.documentElement.classList.add('home-enter');
-  })();
-</script>
 {{ end }}

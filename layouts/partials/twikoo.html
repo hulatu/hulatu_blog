@@ -1,6 +1,7 @@
 {{- with site.Params.twikoo.envId -}}
   {{- $version := site.Params.twikoo.version | default "2.0.20" -}}
   {{- $twikooJS := resources.Get (printf "js/vendor/twikoo-%s.min.js" $version) | fingerprint -}}
+  {{- $twikooCSS := resources.Get "css/comments.css" | minify | fingerprint -}}
   <div class="comments-head">
     <details class="comments-box" id="comments-box"><summary class="comments-toggle" id="comments-toggle" role="button" aria-expanded="false" aria-label="展开评论">
         <span class="comments-toggle-text">{{ $.title | default "评论" }}</span>
@@ -9,6 +10,8 @@
         <div id="comments-slot"
           data-src="{{ $twikooJS.RelPermalink }}"
           data-integrity="{{ $twikooJS.Data.Integrity }}"
+          data-css="{{ $twikooCSS.RelPermalink }}"
+          data-css-integrity="{{ $twikooCSS.Data.Integrity }}"
           data-env-id="{{ . }}"
           data-lang="{{ site.Params.twikoo.lang | default "zh-CN" }}"
           data-path="{{ $.path | default "" }}"></div>
