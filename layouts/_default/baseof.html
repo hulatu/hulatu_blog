@@ -51,11 +51,6 @@
   {{- $codeCopyJs := resources.Get "js/code-copy.js" | minify | fingerprint }}
   <script src="{{ $codeCopyJs.RelPermalink }}" integrity="{{ $codeCopyJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
   {{- end }}
-  {{- if and .IsPage (strings.Contains .Content "class=\"footnote-ref\"") }}
-  {{- $fnJs := resources.Get "js/footnote.js" | minify | fingerprint }}
-  <script src="{{ $fnJs.RelPermalink }}" integrity="{{ $fnJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
-  {{- end }}
-
   {{- partial "custom_body.html" . -}}
 </body>
 

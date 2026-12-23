@@ -36,7 +36,8 @@ disableKinds = ["taxonomy"]
   externalLinksNewTab = true
 
   [params.actions]
-    donate = "/donate/"
+    # 文章末尾「支持作者」悬停预览与点击打开的微信赞赏码；不再单独成页。
+    donate = "/images/donate/wechat.webp"
 
   # Buttondown 邮件订阅（周刊单页文末）：填 Buttondown 用户名；留空则不显示。
   [params.buttondown]
@@ -66,31 +67,37 @@ disableKinds = ["taxonomy"]
 
 [[menu.main]]
   name = "关于"
+  identifier = "about"
   url = "/about/"
   weight = 10
 
 [[menu.main]]
   name = "归档"
+  identifier = "archive"
   url = "/archive/"
   weight = 20
 
 [[menu.main]]
   name = "精选"
+  identifier = "featured"
   url = "/featured/"
   weight = 25
 
 [[menu.main]]
   name = "周刊"
+  identifier = "weekly"
   url = "/weekly/"
   weight = 30
 
 [[menu.main]]
   name = "工具"
+  identifier = "tools"
   url = "/tools/"
   weight = 40
 
 [[menu.main]]
   name = "邻居"
+  identifier = "roll"
   url = "/roll/"
   weight = 50
 

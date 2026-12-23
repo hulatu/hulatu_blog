@@ -24,7 +24,7 @@ toc: false
 
 我的博客主要按 **思考、记录、工具、运动、饮食、健康、学习、科研** 分类。我有一些折腾工具、电子产品的经历，分享出来是一种乐趣，也是一种经验。
 
-如果这个站对你有帮助，可以 [打赏支持](/donate/)。关于我更完整的自我介绍，可以看这篇 [关于我](/posts/2025/12/05/personal-profile/)。
+如果这个站对你有帮助，可以在文章末尾把鼠标移到「支持作者」上，扫描弹出的微信赞赏码；手机端点击「支持作者」即可打开赞赏码。关于我更完整的自我介绍，可以看这篇 [关于我](/posts/2025/12/05/personal-profile/)。
 
 ## 这个站
 
@@ -32,10 +32,13 @@ toc: false
 
 ## 联系我
 
-- **QQ** — 扫描二维码加我好友 [查看](/contact/qq/)
+桌面端把鼠标移到二维码链接上即可扫码，移出隐藏；手机端点击链接可直接打开原图。
+
+- **QQ** — {{< qr-link qr="https://img.hulatu.com/post/paIl9a.webp" text="QQ 二维码" label="打开胡拉图的 QQ 二维码" >}}
 - **Mail** — 点击给我发邮件 {{< mail-link text="写信" >}}
-- **WeChat** — 扫描二维码加我好友 [查看](/contact/wechat/)
-- **其他地方**：[GitHub](https://github.com/hulatu "GitHub 主页") / [少数派](https://sspai.com/u/hulatu/updates "少数派个人主页") / [公众号](/wechat/ "扫码关注「胡拉图说」公众号") / [知乎](https://www.zhihu.com/people/hulatu "知乎个人主页") / [即刻](https://web.okjike.com/u/25B20BAD-D356-4801-AC0E-093CD1334AF5 "即刻个人主页") / [X](https://x.com/flyhulatu "X 个人主页")
+- **WeChat** — {{< qr-link qr="https://img.hulatu.com/post/qbD1Mk.webp" text="WeChat 二维码" label="打开胡拉图的微信二维码" >}}
+- **公众号** — {{< qr-link qr="/images/wechat/qrcode.webp" text="公众号二维码" label="打开胡拉图说公众号二维码" >}}
+- **其他地方**：[GitHub](https://github.com/hulatu "GitHub 主页") / [少数派](https://sspai.com/u/hulatu/updates "少数派个人主页") / [知乎](https://www.zhihu.com/people/hulatu "知乎个人主页") / [即刻](https://web.okjike.com/u/25B20BAD-D356-4801-AC0E-093CD1334AF5 "即刻个人主页") / [X](https://x.com/flyhulatu "X 个人主页")
 
 ## 写作统计
 

@@ -16,6 +16,18 @@
 
 /now/ /about/ 301
 
+# 赞赏页已下线（2026-12-23），旧地址回到关于页；文章末尾保留微信赞赏码悬浮入口
+/donate/ /about/ 301
+/donate /about/ 301
+
+# QQ / 微信 / 公众号独立二维码页已下线（2026-12-23），统一回到关于页的悬浮二维码入口
+/contact/qq/ /about/ 301
+/contact/qq /about/ 301
+/contact/wechat/ /about/ 301
+/contact/wechat /about/ 301
+/wechat/ /about/ 301
+/wechat /about/ 301
+
 /friends/ /roll/ 301
 /links/ /roll/ 301
 

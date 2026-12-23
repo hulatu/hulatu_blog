@@ -5,7 +5,7 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 ## 技术栈
 
 - Hugo 0.172，静态构建，Cloudflare Pages 托管。CI 固定 0.172.1；Cloudflare 的 `HUGO_VERSION` 也要同步，`hugo.toml` 的 `min` 暂时保持 0.171.0 以兼容未更新的构建环境。
-- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式以 `assets/css/main.css` 为核心，页面专属样式拆在同目录可选文件里（`custom_head.html` 按页合并后内联进 `<style>`）。
+- 没有主题：`themes/` 不存在；模板在 `layouts/`，样式以 `base.css` 为全站基础，按首页 / 列表 / 长文页族追加后合并内联进 `<style>`。
 - 图片在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Twikoo（Cloudflare Workers + D1）、统计 GoatCounter（同源代理）、订阅 RSS 与 Buttondown 邮件订阅（仅周刊单页文末，原生表单 POST）。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。
@@ -56,16 +56,19 @@ content/                文章、周刊、单页
 layouts/
   _default/             页面模板
   partials/             页头、页脚、SEO、目录、评论、搜索等
-  shortcodes/           写作统计、照片墙、Mermaid 预渲染图、邮箱链接
+  shortcodes/           写作统计、照片墙、Mermaid 预渲染图、邮箱链接、悬浮二维码
 assets/
-  css/main.css          全局基础样式
+  css/base.css          设计令牌、重置、基础排版、页头页脚、图标与通用工具
+  css/home.css          首页专属
+  css/lists.css         归档 / 精选 / 周刊列表 / 分类页族
+  css/article.css       文章正文、byline、目录、脚注、文末导航与评论布局
   css/weekly.css        周刊专属（周刊列表 / 周刊单页）
-  css/pages.css         关于 / 跑步 / 工具 / 邻居 / 打赏 / 联系方式 / 404
+  css/pages.css         关于 / 跑步 / 工具 / 邻居 / 404
   css/code.css          代码高亮与复制（含代码块的页面）
   css/palette.css       搜索面板（随 palette.js 按需注入）
   css/comments.css      Twikoo 样式覆盖（随 Twikoo 按需注入）
-  js/                   head（搜索加载 / 统计 / 轻提示）、motion（锚点复制 / 返回顶部）、hello、toc、palette（搜索）、
-                        views（阅读数）、twikoo（评论）、archive-filter、code-copy、footnote；vendor/ 放第三方脚本
+  js/                   head（统一复制 / 搜索加载 / 统计 / 轻提示）、motion（锚点复制 / 返回顶部）、toc、palette（搜索）、
+                        twikoo（评论）、archive-filter、code-copy；vendor/ 放第三方脚本
   images/mermaid/       Mermaid 预渲染 SVG
 data/                   tools.yaml、runs.json、photo-grid.yaml、pinyin.json、image-*.json
 static/                 _headers、_redirects、图标、分享图
@@ -123,17 +126,17 @@ archetypes/             新文章 / 周刊模板
 | 首页文案 | `content/_index.md`；布局 `layouts/index.html` |
 | 周刊文案 / 标语 | `content/weekly/_index.md`、`hugo.toml` 的 `params.weeklyName` / `weeklySlogan` |
 | 精选文章 | 文章 frontmatter 写 `featured: true` |
-| 颜色 / 字体 / 宽度 | `assets/css/main.css` 开头的 `:root` 设计令牌 |
-| 正文排版 | `assets/css/main.css` 的正文与标题段落 |
+| 颜色 / 字体 / 宽度 | `assets/css/base.css` 开头的 `:root` 设计令牌 |
+| 正文排版 | `assets/css/base.css` 的基础正文与标题；长文区块在 `article.css` |
 | 列表 | `layouts/partials/post-list.html` + `.post-list` 样式 |
 | 文章页 | `layouts/_default/single.html` + `.post-list` / `.byline` / `.toc` 等样式 |
 | 周刊导读卡片 | `layouts/partials/weekly-brief.html` + `.weekly-brief`（`<details>`；≤600px 由内联脚本去掉 `open` 折叠成一行） |
 | 周刊文末邮件订阅 | `layouts/partials/post-footer.html` 的 `.post-actions` 按钮 + `partials/weekly-subscribe.html` 面板 + `.weekly-subscribe-*`；Buttondown 用户名在 `hugo.toml` 的 `params.buttondown.username` |
-| 文末支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`（赞赏 URL 在 `hugo.toml` 的 `params.actions.donate`；文章末尾不放订阅按钮） |
+| 文末支持作者 | `layouts/partials/post-footer.html` 的 `.post-actions`；`hugo.toml` 的 `params.actions.donate` 指向唯一微信赞赏码，桌面悬停预览、点击或手机点按打开原图；不再有独立 `/donate/` 页面 |
 | 文章头部元信息行 | `single.html` 的 `.byline`；分类显示在行末 `.byline-cat` |
-| 页脚 | `layouts/partials/footer.html`；邮箱浮层用 `partials/hello.html` + `assets/js/hello.js` |
+| 页脚 | `layouts/partials/footer.html`；写信与复制邮箱按钮用 `partials/hello.html`，复制逻辑在 `assets/js/head.js` |
 | 搜索索引 | `layouts/index.json` 字段 `t/u/c/d/dt/s`；匹配逻辑在 `assets/js/palette.js` |
-| 搜索触发 | `palette.js` 首次按 `/`、`⌘K`、悬停或点按搜索按钮时注入，之后空闲预取索引 |
+| 搜索触发 | 首次按 `/`、`⌘K`、悬停或点按搜索按钮时注入 `palette.js` / `palette.css`；索引只在打开面板后请求 |
 | 图片 | `layouts/_default/_markup/render-image.html` |
 | Mermaid | `layouts/shortcodes/mermaid-figure.html` + `assets/images/mermaid/*-light.svg` / `*-dark.svg` |
 | 分享卡 | `scripts/gen-og.js` |
@@ -145,8 +148,7 @@ archetypes/             新文章 / 周刊模板
 ## 搜索
 
 - 索引：`layouts/index.json`，字段 `t/u/c/d/dt/s`（标题 / 路径 / 分类 / 摘要 / 日期 / 栏目）。
-- 排序：标题 > 分类 > 摘要。
-- 结果胶囊：命中分类显示「分类 · X」，命中摘要显示「摘要」，否则显示日期。
+- 匹配：标题、摘要、分类任一包含关键词即命中，按索引顺序最多显示 10 条；结果右侧显示日期。
 - 索引 URL 带构建版本 `?v=`：`layouts/partials/custom_head.html` 取全部文章 / 周刊里最新的 `lastmod` 的 Unix 时间写进 `meta[name=index-version]`，`palette.js` 读取后拼成 `/index.json?v=…`；内容一改 URL 就变。
 - Cloudflare 的 `/index.json` Edge TTL 已设为 300 秒；可用 `bash scripts/check-cache.sh` 检查。
 
@@ -173,7 +175,7 @@ archetypes/             新文章 / 周刊模板
 ## 当前依赖
 
 - Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管，只在长文页接近评论区时按需加载。
-- GoatCounter：统计与阅读数，走 `/stats/` 同源代理，尊重 DNT / GPC。
+- GoatCounter：访问统计，走 `/stats/` 同源代理，尊重 DNT / GPC；前台不展示单篇阅读数。
 - 图片：Cloudflare R2 + Image Resizing。
 - Functions：统计代理（`/stats/*`）。www 跳转由 Cloudflare 区域规则处理。订阅源不做内容协商。
 - 没有前端框架、没有网络字体、没有 CDN CSS。

@@ -19,33 +19,12 @@
     syncBackTop();
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
-    return new Promise(function (resolve, reject) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        if (document.execCommand('copy')) resolve(); else reject();
-      } catch (e) {
-        reject(e);
-      }
-      document.body.removeChild(ta);
-    });
-  }
-
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a.heading-anchor');
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (typeof window.hlCopy !== 'function') return;
     var url = location.origin + location.pathname + a.getAttribute('href');
-    copyText(url).then(function () {
+    window.hlCopy(url).then(function () {
       if (typeof window.hlAnnounce === 'function') window.hlAnnounce('已复制本节链接');
     }, function () {});
   });

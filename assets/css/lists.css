@@ -1,0 +1,211 @@
+/* 列表页族：归档、精选、周刊列表、分类索引与词条列表；与 base.css 合并内联。 */
+.page-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px var(--space-5);
+  padding-top: var(--page-head-pad);
+  margin: 0 0 var(--page-gap);
+}
+.term-head a,
+.term-head .list-count {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin: 0;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.term-head a:focus-visible { color: var(--c-accent); }
+@media (hover: hover) {
+.term-head a:hover { color: var(--c-accent); }
+}
+.list-count {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-nav);
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.post-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px var(--space-5);
+  padding: var(--space-3) 0;
+}
+.post-item[hidden] { display: none; }
+.post-item-main { min-width: 0; }
+.post-item-title {
+  display: block;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) {
+.post-item-title:hover {
+    color: var(--c-accent);
+  }
+}
+.post-item-date {
+  font-family: var(--font-nav);
+  font-size: var(--text-caption);
+  letter-spacing: 0.02em;
+  color: var(--c-meta-faded);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wk-no {
+  display: inline-block;
+  min-width: 2.3em;
+  font-variant-numeric: tabular-nums;
+}
+.wk-brand { white-space: nowrap; }
+.wk-sep { margin: 0 0.45em; color: var(--c-muted); }
+/* 移动端/小平板隐藏周刊品牌；网页端保留「发条周刊 |」。 */
+@media (max-width: 700px) {
+.post-item-title .wk-brand,
+.post-item-title .wk-sep { display: none; }
+}
+/* 移动端：列表收成单列纯标题。
+   日期只留给读屏（视觉隐藏而非 display:none，信息不丢）；
+   周刊保留 #33 —— wk-no 的 min-width 撑出悬挂缩进，标题仍然对齐。 */
+@media (max-width: 480px) {
+.post-item {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+.post-item-date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+.archive-head { flex-wrap: wrap; }
+/* 归档页这一行与周刊页标语行同一套排版：衬线、18px、行高 1.75、字距 0。
+   分类是筛选器，保留「次要色 → 强调色」的交互色，不跟着标语变深。 */
+.archive-head .list-count {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+.archive-head { display: block; }
+.archive-cats { margin-bottom: var(--space-2); }
+.archive-head .list-count { display: block; margin: 0 0 0 auto; text-align: right; }
+}
+/* ≤600px：分类一行已经占满 350px，篇数行隐藏（手机端减法），
+   避免第二行只剩右对齐的「共 N 篇」；分类间距在 .archive-cats 的媒体查询里统一处理。 */
+@media (max-width: 600px) {
+.archive-head { display: block; }
+.archive-cats { margin-bottom: 0; }
+.archive-head .list-count { display: none; }
+}
+.category-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--page-gap);
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+.category-index { margin-top: var(--page-gap); }
+.category-row {
+  display: block;
+  padding: var(--space-4) 0;
+}
+.category-row:first-child { padding-top: 0.4rem; }
+.category-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.category-name { font-size: var(--text-body); font-weight: 600; color: var(--c-text); transition: color var(--t-fast) ease; }
+@media (hover: hover) {
+.category-row:hover .category-name { color: var(--c-accent); }
+}
+.category-count { flex-shrink: 0; font-size: var(--text-caption); color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.category-desc { display: block; margin-top: 0.3rem; font-size: var(--text-ui); line-height: 1.6; color: var(--c-text); }
+/* 周刊列表头部的订阅图标：26px 描边方块，与前面的文字保持 12px 间距。 */
+.list-count .subscribe-icon {
+  margin-left: var(--space-3);
+  vertical-align: middle;
+}
+/* 列表页的「共 N 篇/期」和分类词条页头部共用一套排版：
+   归档、周刊、词条、分类总览不再各自维护字号和颜色。 */
+.archive-head .list-count,
+.term-head .list-count,
+.term-head a,
+.category-summary {
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+.term-head .list-count,
+.category-summary { color: var(--c-text); }
+@media (max-width: 480px) {
+.archive-head .list-count,
+.term-head .list-count,
+.term-head a,
+.category-summary {
+    font-size: var(--text-ui);
+    line-height: 1.6;
+  }
+}
+.archive-cats {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0 10px;
+  margin-top: 0;
+}
+.archive-cats a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  color: var(--c-muted);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  letter-spacing: 0;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.archive-cats a:focus-visible,
+.archive-cats a[aria-current="true"] {
+  color: var(--c-accent);
+}
+@media (hover: hover) {
+.archive-cats a:hover {
+    color: var(--c-accent);
+  }
+}
+/* 390px 下 9 个分类若用 8px 间距会多出 2px，把「科研」单独挤到第二行；
+   收到 6px 后 390/360 都能一行，320 再降一档字号。 */
+@media (pointer: coarse) {
+.archive-cats a::after { content: ""; position: absolute; inset: -6px 0; }
+}
+@media (max-width: 480px) {
+.archive-cats { gap: 0 6px; }
+.archive-cats a { font-size: var(--text-ui); }
+}
+@media (max-width: 380px) {
+.archive-cats { gap: 0 4px; }
+}
+@media (max-width: 340px) {
+.archive-cats a { font-size: var(--text-small); }
+}

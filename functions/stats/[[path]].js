@@ -31,51 +31,6 @@ export async function onRequest(context) {
     });
   }
 
-  if (path === 'views') {
-    if (method !== 'GET' && method !== 'HEAD') {
-      return new Response('Method Not Allowed', {
-        status: 405,
-        headers: { Allow: 'GET, HEAD' },
-      });
-    }
-
-    const pagePath = new URL(request.url).searchParams.get('path') || '';
-    if (!/^\/posts\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(pagePath)) {
-      return new Response(JSON.stringify({ error: 'invalid path' }), {
-        status: 400,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store',
-        },
-      });
-    }
-
-    const target = `https://hulatu.goatcounter.com/counter${pagePath}.json`;
-
-    /* 上游 404（无记录）或请求失败都返回 0，保证阅读数始终有值。 */
-    let count = { count: '0', count_unique: '0' };
-    try {
-      const upstream = await fetch(target, {
-        headers: { Accept: 'application/json' },
-      });
-      if (upstream.ok || upstream.status === 404) {
-        const data = JSON.parse(await upstream.text());
-        if (data && data.count !== undefined) count = data;
-      }
-    } catch (err) {
-      /* 保持 0 */
-    }
-
-    return new Response(JSON.stringify(count), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=60, s-maxage=300',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
-  }
-
   if (path === 'count') {
     const target = new URL(COUNT_URL);
     target.search = new URL(request.url).search;

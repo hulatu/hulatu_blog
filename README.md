@@ -5,7 +5,7 @@
 ## 技术栈
 
 - Hugo 0.172，静态构建，Cloudflare Pages 托管。
-- 没有主题：模板在 `layouts/`，样式在 `assets/css/main.css`，脚本在 `assets/js/`。
+- 没有主题：模板在 `layouts/`，样式按页面族拆在 `assets/css/`，构建时合并内联，脚本在 `assets/js/`。
 - 图片托管在 `img.hulatu.com`（Cloudflare R2 + Image Resizing）。
 - 评论 Twikoo（Cloudflare Workers + D1），统计 GoatCounter（同源代理），订阅 RSS。
 - 系统字体、单文件 CSS、无前端框架、无 CDN 字体。

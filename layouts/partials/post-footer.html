@@ -20,7 +20,10 @@
 {{- if or $donate $subscribe }}
 <div class="post-actions">
   {{- if $donate }}
-  <a class="post-action-btn" href="{{ site.Params.actions.donate }}" rel="noopener">{{ partial "page-mark.html" "heart" }}<span>支持作者</span></a>
+  <span class="qr-pop qr-pop--center">
+    <a class="post-action-btn" href="{{ site.Params.actions.donate }}" target="_blank" rel="noopener" aria-label="支持作者：打开微信赞赏码">{{ partial "page-mark.html" "heart" }}<span>支持作者</span></a>
+    <span class="qr-card" aria-hidden="true" style="{{ printf "--qr-image:url('%s')" site.Params.actions.donate | safeCSS }}"></span>
+  </span>
   {{- end }}
   {{- if $subscribe }}
   <button type="button" class="post-action-btn weekly-subscribe-toggle" id="weekly-subscribe-toggle" aria-expanded="false" aria-controls="weekly-subscribe-panel">{{ partial "page-mark.html" "mail" }}<span>邮件订阅</span></button>

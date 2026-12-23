@@ -1,7 +1,10 @@
 <nav class="site-nav" aria-label="主导航">
-  <div class="nav-links">
+  <div class="nav-links nav-links--desktop">
     <a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>主页</a>
     {{- partial "nav.html" . -}}
+  </div>
+  <div class="nav-links nav-links--mobile">
+    {{- partial "mobile-nav.html" . -}}
   </div>
   <div class="nav-actions">
     <button type="button" class="subscribe-icon subscribe-icon--quiet" id="hlOpenCmdBtn" aria-label="站内搜索" title="站内搜索（/）">{{ partial "page-mark.html" "search" }}</button>

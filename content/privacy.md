@@ -32,7 +32,7 @@ date: 2026-09-19T00:00:00+08:00
 
 统计请求会先发到本站的 `hulatu.com/stats/`，再由本站转发给 GoatCounter。转发时只带上页面地址、来源页（Referer）和浏览器标识（User-Agent），用来区分来源与设备；你的 IP 地址不会被转发，GoatCounter 看到的是 Cloudflare 的地址。因为请求走的是本站域名，部分广告 / 隐私拦截插件不会拦截它。如果你不希望被统计，可以在浏览器里开启「请勿跟踪」或 Global Privacy Control，或者直接屏蔽 `hulatu.com/stats/*`。
 
-文章页会显示这篇文章的累计阅读数，数字来自 GoatCounter 的聚合计数。开启「请勿跟踪」或 Global Privacy Control 时，阅读数也不会加载；屏蔽 `hulatu.com/stats/*` 后同样不显示，文章本身不受影响。
+文章页不再公开展示单篇阅读数，统计结果只在我自己的 GoatCounter 后台查看。
 
 - GoatCounter：<https://www.goatcounter.com/help/privacy>
 
@@ -86,4 +86,4 @@ date: 2026-09-19T00:00:00+08:00
 本页面可能随网站功能变化而更新，更新后仅在本页面说明，不另行通知。
 
 - 2026-12-16：补充周刊文末邮件订阅（Buttondown）的说明。
-- 2026-11-30：补充文章页阅读数的说明。
+- 2026-12-23：停止在文章页公开展示阅读数，访问统计仍仅用于后台分析。

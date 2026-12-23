@@ -1,3 +1,4 @@
+.roll-page content > .page-slogan { margin-top: var(--page-gap); }
 .roll-page content > .page-slogan + h2 { margin-top: calc(var(--page-gap) + var(--space-3)); }
 /* 只隐藏装饰性横向滚动区（跑步图表）的滚动条；页面本身的滚动条必须保留，
    否则 Windows / Linux 桌面用户看不到阅读位置，也无法拖动滚动条。
@@ -45,16 +46,6 @@
 @media (max-width: 800px) {
 .notfound-links { grid-template-columns: 1fr; }
 }
-.donate-qrs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 220px));
-  justify-content: center;
-  gap: var(--space-4);
-  margin: var(--space-5) 0;
-}
-.donate-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.donate-qr img { display: block; width: 100%; max-width: 220px; height: auto; border: 1px solid var(--c-border); border-radius: var(--radius-xs); background: #fff; }
-.donate-qr figcaption { font-size: var(--text-small); color: var(--c-muted); }
 .roll-page content > p:first-of-type { font-size: 1.02em; }
 .roll-page .roll-list ul { list-style: none; padding: 0; margin: 0; }
 .roll-page .roll-list li { margin: 0; }
@@ -75,23 +66,6 @@
 }
 .roll-page .roll-list--info li { padding: 7px 0; line-height: 1.6; }
 .roll-page .roll-list--info code { font-size: 0.92em; }
-.oa-wrap { max-width: 256px; margin: var(--space-5) auto var(--space-7); text-align: center; }
-.oa-qr {
-  display: block; box-sizing: border-box;
-  width: 256px; height: 256px; margin: 0 auto;
-  border: 1px solid var(--c-border); border-radius: var(--radius-xs); background: #fff;
-  object-fit: contain; content-visibility: visible;
-}
-.oa-tip { margin: var(--space-3) 0 0; font-size: var(--text-meta); color: var(--c-muted); line-height: 1.4; }
-.oa-profile {
-  width: 256px; box-sizing: border-box; margin: var(--space-5) auto 0;
-  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2);
-  background: var(--c-bg-tint); border-radius: var(--radius-md); text-align: left;
-}
-.oa-avatar { flex: none; width: 48px; height: 48px; border-radius: var(--radius-round); background: #fff; margin: 0; border: 0; }
-.oa-meta { min-width: 0; }
-.oa-name { margin: 0; font-weight: bold; color: var(--c-text); line-height: 1.4; }
-.oa-desc { margin: 0.15rem 0 0; font-size: var(--text-small); color: var(--c-muted); line-height: 1.4; }
 .tool-list { display: flex; flex-direction: column; }
 .tool { display: flex; gap: var(--space-4); padding: var(--space-5) 0; }
 .tool:first-child { padding-top: 0; }
@@ -129,6 +103,11 @@ content .tool-name::before { content: none; }
 .month-bar { width: 20px; min-height: 2px; background: var(--c-accent); border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
 .month-value { margin-top: 6px; color: var(--c-muted); font-size: var(--text-caption); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .month-key { margin-top: 2px; color: var(--c-muted); font-family: var(--font-secondary); font-size: var(--text-caption); white-space: nowrap; }
+.run-year-name { font-weight: 600; }
+.run-year-meta { color: var(--c-muted); font-size: var(--text-meta); }
+@media (max-width: 800px) {
+.run-year-meta { margin-left: 0; }
+}
 .run-year { margin: 0 0 10px; }
 .run-year summary {
   display: flex; align-items: baseline; justify-content: space-between;

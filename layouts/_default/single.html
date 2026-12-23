@@ -25,11 +25,6 @@
   <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>
   {{- end }}
   <span class="byline-item"><span class="sr-only">发布于</span><time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
-  {{- if $longForm }}
-  <span class="byline-item byline-views" data-views-path="{{ .RelPermalink }}" hidden>
-    <span class="sr-only">阅读</span><span data-views-count></span><span class="sr-only">次</span>
-  </span>
-  {{- end }}
 </p>
 {{ end }}
 {{ end }}{{ if $longForm }}{{ with .Description }}<p class="dek{{ if eq $.Type "weekly" }} dek-weekly{{ end }}"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}

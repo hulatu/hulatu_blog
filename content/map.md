@@ -19,7 +19,7 @@ comments: false
 
 [跑步](/run/) 是从 Garmin 同步过来的里程、配速和心率，按年折叠。[工具](/tools/) 是我写过的几个小工具：文章分发台、少数派阅读增强等。[邻居](/roll/) 是我常读的博客、认识的朋友，以及常逛的中文博客圈和聚合站；想交换友链，那页也写了我的信息。
 
-如果这个站对你有帮助，可以在 [支持](/donate/) 里请我喝杯咖啡。
+如果这个站对你有帮助，可以在文章末尾把鼠标移到「支持作者」上，扫描弹出的微信赞赏码；手机端点击即可打开赞赏码。
 
 ## 关于这里
 
@@ -35,7 +35,7 @@ comments: false
 
 ### 技术栈
 
-站点用 [Hugo](https://gohugo.io/) 生成，没有主题：模板在 `layouts/`，样式唯一真值是 `assets/css/main.css`（单文件、系统字体、零网络字体请求）。深浅色跟随系统 `prefers-color-scheme`，没有手动开关。
+站点用 [Hugo](https://gohugo.io/) 生成，没有主题：模板在 `layouts/`，样式按页面族拆在 `assets/css/`，构建时合并内联（系统字体、零网络字体请求）。深浅色跟随系统 `prefers-color-scheme`，没有手动开关。
 
 源文件放在 GitHub，构建和托管在 Cloudflare Pages，图片放在 Cloudflare R2。评论用 Twikoo（Cloudflare Workers + D1），访问统计用 GoatCounter，并且走了同源代理，浏览器不会直接连到第三方统计域名。
 

@@ -1,0 +1,89 @@
+/* 首页专属：自述、hero 菜单与垂直版式；由 custom_head.html 与 base.css 合并内联。 */
+.home-links a {
+  font-family: var(--font-nav);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.home main blockquote { border-left: 2px solid var(--c-accent); }
+.home { padding-bottom: 0; }
+.home main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+
+  padding: 5vh 0 11vh;
+}
+.home-hero { width: 100%; }
+.home-mark {
+  margin: 0;
+  font-family: var(--font-nav);
+  font-size: var(--text-small);
+  letter-spacing: 0.32em;
+  /* 半透明压低存在感：只做装饰（aria-hidden），不承担信息。 */
+  color: color-mix(in srgb, var(--c-muted) 50%, transparent);
+}
+/* 站名标识与订阅图标并排，贴在菜单行右端 */
+.home-aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.home-intro > p {
+  margin: 0;
+  font-size: var(--text-hero);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  text-wrap: pretty;
+}
+.home-intro a { color: var(--c-accent); }
+.home-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px var(--space-5);
+  flex-wrap: wrap;
+  margin-top: var(--space-8);
+}
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 20px;
+}
+.home-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-family: var(--font-nav);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+.home-links a:focus-visible {
+  color: var(--c-accent);
+}
+@media (hover: hover) {
+.home-links a:hover {
+    color: var(--c-accent);
+  }
+}
+@media (max-width: 600px) {
+.home main {
+    min-height: auto;
+    padding: 12vh 0 8vh;
+  }
+.home-intro > p { font-size: 23px; }
+/* 站名标识是 aria-hidden 装饰，手机上去掉，菜单与两个图标压回同一行 */
+.home-mark { display: none; }
+.home-links { flex-wrap: nowrap; gap: var(--space-2) var(--space-3); }
+.home-row { flex-wrap: nowrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-7); }
+.home-row .home-aside { margin-left: auto; }
+}
+@media (max-width: 380px) {
+.home-links { gap: var(--space-2) var(--space-2); }
+.home-links a { font-size: var(--text-small); }
+}

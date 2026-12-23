@@ -1,32 +1,4 @@
 (function () {
-  function copyText(text, onDone, onFail) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(onDone, function () {
-        legacy(text, onDone, onFail);
-      });
-      return;
-    }
-    legacy(text, onDone, onFail);
-  }
-
-  function legacy(text, onDone, onFail) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    var copied = false;
-    try {
-      copied = document.execCommand('copy') === true;
-    } catch (e) {}
-    document.body.removeChild(ta);
-    if (copied) onDone();
-    else onFail();
-  }
-
   function announce(text) {
     if (typeof window.hlAnnounce === 'function') {
       window.hlAnnounce(text);
@@ -80,7 +52,8 @@
         btn.classList.remove('is-done', 'is-failed');
         btn.textContent = '复制';
         btn.setAttribute('aria-label', '复制这段代码');
-        copyText(codeText(pre), function () {
+        var copy = window.hlCopy || function () { return Promise.reject(); };
+        copy(codeText(pre)).then(function () {
           btn.textContent = '已复制';
 
           btn.setAttribute('aria-label', '已复制');

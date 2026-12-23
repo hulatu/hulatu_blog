@@ -94,7 +94,7 @@ html.hl-cmd-open body { overflow: hidden; }
   transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 .hl-cmd-item > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-/* 右侧元信息（日期 / 命中原因）不参与收缩：窄屏下标题换行，日期保持完整，
+/* 右侧日期不参与收缩：窄屏下标题换行，日期保持完整，
    不再出现「2026-1…」被标题挤断的情况。 */
 .hl-cmd-item > span:last-child {
   flex: 0 0 auto;
@@ -107,12 +107,6 @@ html.hl-cmd-open body { overflow: hidden; }
   font-size: var(--text-caption);
 }
 .hl-cmd-item.selected { background: var(--c-bg-tint); color: var(--c-accent); }
-.hl-cmd-item mark {
-  padding: 0 1px;
-  border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--c-accent) 16%, transparent);
-  color: inherit;
-}
 .hl-cmd-empty { padding: var(--space-2) 10px 6px; color: var(--c-muted); font-size: var(--text-small); }
 .hl-cmd-foot {
   padding: var(--space-2) 14px;
@@ -126,14 +120,6 @@ html.hl-cmd-open body { overflow: hidden; }
 @media (hover: none) and (pointer: coarse) {
 .hl-cmd-foot { display: none; }
 }
-.hl-cmd-skel {
-  height: 12px;
-  margin: var(--space-3) 10px;
-  border-radius: var(--radius-md);
-  background: var(--c-border);
-}
-.hl-cmd-skel:nth-child(2) { width: 72%; }
-.hl-cmd-skel:nth-child(3) { width: 54%; }
 .hl-cmd-close { display: none; }
 @media (hover: none) and (pointer: coarse) {
 .hl-cmd-input-wrap .hl-kbd,

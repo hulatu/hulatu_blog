@@ -1,0 +1,10 @@
+{{- $ids := slice "archive" "weekly" "featured" -}}
+{{- $current := .RelPermalink -}}
+{{- range $ids -}}
+  {{- $id := . -}}
+  {{- range $.Site.Menus.main -}}
+    {{- if eq .Identifier $id -}}
+<a href="{{ .URL }}"{{ if eq .URL $current }} aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
