@@ -475,7 +475,7 @@ content h2 {
   font-size: 22px;
   font-weight: 600;
   line-height: 1.4;
-  margin: 1.4em 0 0.4em;
+  margin-block: var(--space-6);
   padding-left: 14px;
 }
 content h2::before {
@@ -495,7 +495,7 @@ content h3 {
   font-size: 20px;
   font-weight: 600;
   line-height: 1.4;
-  margin: 1.3em 0 0.4em;
+  margin-block: var(--space-6);
   padding-left: 12px;
 }
 content h3::before {
@@ -595,6 +595,8 @@ main h1 {
 }
 @media (max-width: 480px) {
 content h4 { margin-top: var(--space-6); margin-bottom: var(--space-2); }
+content h2,
+content h3 { margin-block: var(--space-5); }
 content > p { margin-bottom: var(--space-5); }
 content > ul,
 content > ol,
