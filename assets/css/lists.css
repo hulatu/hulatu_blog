@@ -127,7 +127,6 @@
 /* ≤600px：分类一行已经占满 350px，篇数行隐藏（手机端减法），
    避免第二行只剩右对齐的「共 N 篇」；分类间距在 .archive-cats 的媒体查询里统一处理。 */
 @media (max-width: 600px) {
-.archive-head { display: block; }
 .archive-cats { margin-bottom: 0; }
 .archive-head .list-count { display: none; }
 }

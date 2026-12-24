@@ -1,5 +1,5 @@
 {{ define "main" }}{{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}
-{{- /* 周刊标题里的「#N 发条周刊 |」是固定前缀，在 44px 的 H1 里要吃掉一整行：
+{{- /* 周刊标题里的「#N 发条周刊 |」是固定前缀，在 H1 里会占掉半行：
        把它拆出来放进 byline，H1 只留真正的标题。非周刊或没有「|」的标题原样保留。 */ -}}
 {{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $wp := partial "weekly-parts.html" (dict "title" $title) -}}{{- with $wp.brand }}{{ $brand = . }}{{ $title = $wp.hook }}{{ end -}}{{- end -}}
 {{- $tocEnabled := default .Site.Params.toc .Params.toc -}}

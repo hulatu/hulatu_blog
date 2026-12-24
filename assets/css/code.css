@@ -78,7 +78,7 @@ content .highlight pre { margin: 0; }
   border: 1px solid var(--c-border);
   border-bottom: 0;
   border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-  background-color: var(--bg);
+  background-color: var(--c-bg);
   font-family: var(--font-secondary);
   font-size: var(--text-caption);
   line-height: 2.2;
@@ -126,7 +126,7 @@ content .highlight pre { margin: 0; }
   font-size: var(--text-caption);
   line-height: 1.7;
   color: var(--c-muted);
-  background-color: var(--bg);
+  background-color: var(--c-bg);
   border: 0;
   cursor: pointer;
   opacity: 0;

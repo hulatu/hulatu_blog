@@ -122,7 +122,7 @@ div.toc .toc-nav a::before {
   box-sizing: border-box;
   border: 1.5px solid var(--c-muted);
   border-radius: var(--radius-round);
-  background: var(--bg);
+  background: var(--c-bg);
   transition: border-color var(--t-fast) ease, box-shadow var(--t-base) var(--ease-out);
 }
 div.toc .toc-nav a::after {

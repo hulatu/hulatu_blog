@@ -32,9 +32,9 @@
 @media (hover: hover) {
 .notfound-btn:hover { border-color: var(--c-accent); color: var(--c-accent); }
 }
-.notfound-btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--bg); }
+.notfound-btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); }
 @media (hover: hover) {
-.notfound-btn-primary:hover { opacity: 0.88; color: var(--bg); }
+.notfound-btn-primary:hover { opacity: 0.88; color: var(--c-bg); }
 }
 .notfound-nav { margin: var(--space-7) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--c-border); }
 .notfound-nav-head { margin: 0 0 0.5rem; font-size: var(--text-meta); font-weight: 600; color: var(--c-muted); }
@@ -161,11 +161,11 @@ content .tool-name::before { content: none; }
 .heat-cell,
 .heat-pad { width: var(--heat-cell); height: var(--heat-cell); border-radius: var(--radius-xs); }
 .heat-pad { visibility: hidden; }
-.heat-l0 { background: color-mix(in srgb, var(--c-text) 8%, var(--bg)); }
-.heat-l1 { background: color-mix(in srgb, var(--c-accent) 18%, var(--bg)); }
-.heat-l2 { background: color-mix(in srgb, var(--c-accent) 36%, var(--bg)); }
-.heat-l3 { background: color-mix(in srgb, var(--c-accent) 60%, var(--bg)); }
-.heat-l4 { background: color-mix(in srgb, var(--c-accent) 100%, var(--bg)); }
+.heat-l0 { background: color-mix(in srgb, var(--c-text) 8%, var(--c-bg)); }
+.heat-l1 { background: color-mix(in srgb, var(--c-accent) 18%, var(--c-bg)); }
+.heat-l2 { background: color-mix(in srgb, var(--c-accent) 36%, var(--c-bg)); }
+.heat-l3 { background: color-mix(in srgb, var(--c-accent) 60%, var(--c-bg)); }
+.heat-l4 { background: color-mix(in srgb, var(--c-accent) 100%, var(--c-bg)); }
 .heatmap-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem var(--space-4); margin-top: 0.55rem; font-size: var(--text-caption); line-height: 1.5; color: var(--c-muted); }
 .heat-legend { display: inline-flex; align-items: center; gap: 3px; }
 .heat-legend .heat-cell { display: inline-block; }

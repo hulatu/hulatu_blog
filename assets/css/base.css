@@ -80,8 +80,6 @@
   --t-fast: 0.15s;
   --t-base: 0.2s;
 
-  --bg:              var(--c-bg);
-
   --shadow-sm: 0 1px 2px rgba(17,19,21,0.08), 0 12px 24px -14px rgba(17,19,21,0.38);
   --shadow-md: 0 4px 16px -4px rgba(0,0,0,0.08);
 
@@ -291,14 +289,15 @@ th {
   background-color: var(--c-bg-tint);
   font-weight: 600;
 }
-blockquote {
+blockquote,
+main blockquote {
   border-left: 2px solid var(--c-border);
   color: var(--c-muted);
   margin: 0;
-  padding-left: 1em;
-  font-style: normal;
+  padding-left: 0.9em;
 }
 blockquote p { margin: 0; }
+content blockquote { border-left-color: var(--c-muted); }
 ul li:has(input) {
   list-style-type: none;
   margin-left: -25.5px;
@@ -665,14 +664,6 @@ content :is(h2, h3, h4),
 content sup[id^="fnref"] {
   scroll-margin-top: var(--space-5);
 }
-blockquote,
-main blockquote {
-  border-left: 2px solid var(--c-border);
-  color: var(--c-muted);
-  margin: 0;
-  padding-left: 0.9em;
-}
-content blockquote { border-left-color: var(--c-muted); }
 .list-intro { margin: var(--page-gap) 0; color: var(--c-text); }
 .list-intro p { margin: 0 0 0.6em; }
 content pre,
@@ -759,7 +750,7 @@ main:focus { outline: none; }
   padding: var(--space-2) 14px;
   border-radius: var(--radius-xs);
   background: var(--c-text);
-  color: var(--bg);
+  color: var(--c-bg);
   font-size: 0.9em;
 }
 .skip-link:focus { left: 20px; top: 8px; }
@@ -781,7 +772,7 @@ main:focus { outline: none; }
   padding: 0.4em 0.9em;
   border-radius: var(--radius-pill);
   background: var(--c-text);
-  color: var(--bg);
+  color: var(--c-bg);
   font-size: var(--text-small);
   line-height: 1.4;
   box-shadow: var(--shadow-md);
@@ -793,9 +784,6 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
 .hl-toast { transition: opacity var(--t-fast) var(--ease-in), transform var(--t-fast) var(--ease-in); }
 .hl-toast.is-on { transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out); }
-}
-@media (prefers-reduced-motion: reduce) {
-a { transition: none; }
 }
 button.image-zoom-label {
   -webkit-appearance: none;
@@ -894,9 +882,6 @@ content dt { font-weight: 600; color: var(--c-text); }
 content dd { margin: 0.2em 0 0.8em 1.5em; }
 content dd:last-child { margin-bottom: 0; }
 .math-block { margin: 0 0 var(--space-6); overflow-x: auto; overflow-y: hidden; }
-time,
-.post-item-date,
-.byline { font-variant-numeric: tabular-nums; }
 @media print {
 .image-zoom-overlay { display: none !important; }
 @page { margin: 16mm 14mm; }

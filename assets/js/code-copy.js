@@ -1,11 +1,6 @@
 (function () {
   function announce(text) {
-    if (typeof window.hlAnnounce === 'function') {
-      window.hlAnnounce(text);
-      return;
-    }
-    var status = document.getElementById('hlCmdStatus');
-    if (status) status.textContent = text;
+    if (typeof window.hlAnnounce === 'function') window.hlAnnounce(text);
   }
 
   function codeText(pre) {
