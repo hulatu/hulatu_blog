@@ -45,12 +45,12 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 - `content/posts/` 文章、`content/weekly/` 周刊；其余是单页。
 - `layouts/` 模板：`_default/` 页面模板、`partials/` 局部、`shortcodes/` 短代码。
-- 样式：`base.css` 全站基础；`home.css` 首页、`lists.css` 列表页族、`article.css` 长文页族由 `custom_head.html` 按页追加；`weekly.css`（周刊）、`pages.css`（关于 / 跑步 / 工具 / 邻居 / 404）、`code.css`（代码高亮与复制）继续按页追加，最后合并内联进 `<style>`（省掉 render-blocking 请求，别再改回外链）；`palette.css` 随搜索脚本按需注入。Twikoo 以原生样式为底，只在 `article.css` 适配提交栏、隐藏页脚并让内容始终展开。
+- 样式：`base.css` 全站基础；`home.css` 首页、`lists.css` 列表页族、`article.css` 长文页族由 `custom_head.html` 按页追加；`weekly.css`（周刊）、`pages.css`（关于 / 工具 / 邻居 / 404）、`code.css`（代码高亮与复制）继续按页追加，最后合并内联进 `<style>`（省掉 render-blocking 请求，别再改回外链）；`palette.css` 随搜索脚本按需注入。Twikoo 以原生样式为底，只在 `article.css` 适配提交栏、隐藏页脚并让内容始终展开。
 - `assets/js/` 为 `head`（统一复制 / 搜索加载 / 统计 / 轻提示）、`motion`（锚点复制 / 内联代码断行）、`toc`、`palette`（搜索）、`twikoo`（评论）、`archive-filter`、`code-copy`，第三方脚本在 `vendor/`。脚本按页面需要单独加载，不再合并成 `site.js`。
-- `data/`：`tools.yaml`、`runs.json`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
+- `data/`：`tools.yaml`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。
 - `functions/` Cloudflare Functions：GoatCounter 统计代理；`www` 跳转由 Cloudflare 区域规则处理。
-- `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验与 Garmin 同步。
+- `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验。
 
 ## 边界与坑
 
@@ -58,7 +58,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 周刊单页文末的「邮件订阅」按钮与「支持作者」同一行（`post-footer.html` 的 `.post-actions`），点击展开 `layouts/partials/weekly-subscribe.html` 面板；用户名在 `hugo.toml` 的 `params.buttondown.username`，留空即隐藏；只用原生表单 POST，不引入 Buttondown 脚本或样式。
 - 首页由 `layouts/index.html` 自绘：不渲染页头页脚，只输出 `content/_index.md` 的正文 + 菜单 + 订阅按钮。
 - 构建前先停 `hugo server`，并清掉 `static/.DS_Store`；用 `hugo --minify --cleanDestinationDir`。
-- 不要手改 `public/`、`data/image-*.json`、`data/pinyin.json`、`data/runs.json`、`static/images/og/`。
+- 不要手改 `public/`、`data/image-*.json`、`data/pinyin.json`、`static/images/og/`。
 - Hugo 版本固定 `0.172.1`（CI）；`hugo.toml` 的 `min` 暂留 `0.171.0` 兼容过渡期，Cloudflare 的 `HUGO_VERSION` 同步后一起改。
 - `_headers` 每个路径块只能写一个路径。
 - 搜索索引走 `/index.json?v=<构建版本>`，发布后换 key；Cloudflare 的边缘 TTL 已设 300 秒。

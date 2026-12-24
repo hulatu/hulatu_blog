@@ -18,7 +18,7 @@
 {{- $isLongForm := and .IsPage (or (in (slice "posts" "weekly") .Type) .Params.longForm) -}}
 {{- $isCategory := or (eq .RelPermalink "/categories/") (hasPrefix .RelPermalink "/categories/") -}}
 {{- $isLists := or (in (slice "/archive/" "/featured/" "/weekly/" "/categories/") .RelPermalink) $isCategory -}}
-{{- $isPages := or (eq .RelPermalink "/404.html") (in (slice "/about/" "/run/" "/tools/" "/roll/") .RelPermalink) -}}
+{{- $isPages := or (eq .RelPermalink "/404.html") (in (slice "/about/" "/tools/" "/roll/") .RelPermalink) -}}
 {{- $hasCode := and .IsPage (or (strings.Contains .Content "class=\"highlight\"") (strings.Contains .Content "<pre")) -}}
 {{- $cssFiles := slice "css/base.css" -}}
 {{- $cssKey := slice "base" -}}
@@ -61,9 +61,9 @@
 {{- end }}
 {{- end }}
 {{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) }}
-{{- if or $longForm (eq .RelPermalink "/run/") }}
+{{- if $longForm }}
 {{- $motionJS := resources.Get "js/motion.js" | minify | fingerprint }}
 <script src="{{ $motionJS.RelPermalink }}" integrity="{{ $motionJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 <noscript><style>#hlOpenCmdBtn{display:none}</style></noscript>
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/run/"},{"href_matches":"/map/"}]},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/tools/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/map/"}]},"eagerness":"conservative"}]}</script>

@@ -18,7 +18,4 @@
       if (typeof window.hlAnnounce === 'function') window.hlAnnounce('已复制本节链接');
     }, function () {});
   });
-
-  var runChart = document.querySelector('.chart');
-  if (runChart && runChart.scrollWidth > runChart.clientWidth) runChart.tabIndex = 0;
 })();

@@ -27,7 +27,7 @@
   <span class="byline-item"><span class="sr-only">发布于</span><time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
 </p>
 {{ end }}
-{{ end }}{{ if $longForm }}{{ with .Description }}<p class="dek{{ if eq $.Type "weekly" }} dek-weekly{{ end }}"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
+{{ end }}{{ if and $longForm (eq .Type "posts") }}{{ with .Description }}<p class="dek"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
   {{- partial "weekly-brief.html" (dict "brief" .Params.brief) -}}
 {{- end -}}
 {{- with $tocInner }}

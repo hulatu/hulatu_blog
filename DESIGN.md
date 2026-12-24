@@ -259,13 +259,12 @@ Twikoo 以原生样式为底（2026-12-24）：评论列表、输入区、头像
 
 ### 交互
 
-- 页面切换与首屏不做入场动画；没有 View Transitions、滚动时间线、骨架闪烁或图片淡入。
+- 页面切换只做整页 0.18s 淡入淡出（原生 `@view-transition`，`prefers-reduced-motion: reduce` 时关闭）；首屏不做入场动画，没有滚动时间线、骨架闪烁或图片淡入。
 - 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），只在按下指针时触发（`conservative`）；不整页预渲染，避免提前执行脚本。
 - 所有动效尊重 `prefers-reduced-motion`。
 - 悬停效果全部收在 `@media (hover: hover)` 内：触摸端点过的列表标题、照片不再保持悬停态；
   与 `:focus-visible` / `.is-open` 合写的规则拆开，键盘与点按状态不受影响。
-- 返回顶部：桌面默认隐藏，由 `motion.js` 在滚动超过 480px 后切换 `.is-visible`，不做渐显或滚动时间线。**≤600px 手机端隐藏悬浮按钮**，避免压住正文、代码或评论，回到顶部使用系统手势或滚动条。
-- 滚动条：只隐藏装饰性横向滚动区（跑步图表；目录、照片墙、代码块、表格各有作用域内规则），
+- 滚动条：照片墙横向滚动区隐藏滚动条（`scrollbar-width: none`）；目录、代码块、表格、热力图各自有作用域内规则，
   页面本身的滚动条保留——全局 `* { scrollbar-width: none }` 会让 Windows / Linux 桌面失去阅读位置指示。
 
 ## 无障碍

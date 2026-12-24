@@ -1,7 +1,3 @@
-/* 周刊单篇的摘要与「本期内容」重复，手机上省略，首段直接进首屏 */
-@media (max-width: 600px) {
-.dek-weekly { display: none; }
-}
 /* 左侧竖条与正文引用框统一：2px 次要墨色（--c-muted），不用强调蓝。 */
 .weekly-brief {
   margin: 0 0 var(--space-6);

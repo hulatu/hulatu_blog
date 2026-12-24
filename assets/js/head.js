@@ -84,18 +84,12 @@
     var cssIntegrity = cssMeta ? cssMeta.getAttribute('data-integrity') : '';
     var state = 0, cssState = cssUrl ? 0 : 2, pending = null;
 
-    function detach() {
-      d.removeEventListener('keydown', onKey, true);
-      if (btn) {
-        btn.removeEventListener('click', onOpen, true);
-        btn.removeEventListener('pointerenter', warm);
-        btn.removeEventListener('touchstart', warm);
-      }
-    }
-
     function finish() {
       if (state !== 2 || cssState !== 2) return;
-      detach();
+      /* 键盘唤起交给加载后的 palette.js（它负责开/关切换），这里只摘掉自己的 keydown，
+         避免 '/' 与 ⌘K 被两边各处理一次；按钮点击与 pointerenter / touchstart 预热监听保留，
+         否则用户先悬停预热、资源加载完再点击时，监听已被摘掉，点击会没反应。 */
+      d.removeEventListener('keydown', onKey, true);
       var run = pending;
       pending = null;
       if (run) run();
