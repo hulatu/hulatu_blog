@@ -84,6 +84,20 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+.post-item-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+/* 周刊保留期号单独成列，换行后标题悬挂对齐，不回到期号下方。 */
+.post-item-title:has(.wk-no) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.45em;
+  }
+.post-item-title:has(.wk-no) .wk-no { min-width: 0; }
 .post-item-date {
     position: absolute;
     width: 1px;

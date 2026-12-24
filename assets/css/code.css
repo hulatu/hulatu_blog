@@ -1,4 +1,5 @@
-pre.chroma {
+pre.chroma,
+content pre:not(.chroma) {
   tab-size: 4;
   -moz-tab-size: 4;
   color: var(--code-fg);
@@ -8,6 +9,8 @@ pre.chroma {
   padding: var(--space-4);
   overflow-x: auto;
 }
+content pre:not(.chroma) { margin: var(--space-6) 0; }
+content pre:not(.chroma) code { padding: 0; border-radius: 0; background-color: transparent; }
 div.highlight { position: relative; }
 div.highlight pre { border-radius: var(--radius-md); }
 div.highlight code { background-color: transparent; }
@@ -153,6 +156,11 @@ pre.chroma::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
 pre.chroma::-webkit-scrollbar-thumb {
   background: var(--c-border);
   border-radius: var(--radius-xs);
+}
+@media (max-width: 600px) {
+content pre { font-size: 15px; line-height: 1.65; }
+pre.chroma,
+content pre:not(.chroma) { padding: var(--space-3) var(--space-4); }
 }
 @media (hover: none) {
 .code-copy {

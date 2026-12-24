@@ -66,7 +66,6 @@ assets/
   css/pages.css         关于 / 跑步 / 工具 / 邻居 / 404
   css/code.css          代码高亮与复制（含代码块的页面）
   css/palette.css       搜索面板（随 palette.js 按需注入）
-  css/comments.css      Twikoo 样式覆盖（随 Twikoo 按需注入）
   js/                   head（统一复制 / 搜索加载 / 统计 / 轻提示）、motion（锚点复制 / 返回顶部）、toc、palette（搜索）、
                         twikoo（评论）、archive-filter、code-copy；vendor/ 放第三方脚本
   images/mermaid/       Mermaid 预渲染 SVG
@@ -169,12 +168,13 @@ archetypes/             新文章 / 周刊模板
 - 备份：`npx wrangler d1 export twikoo --remote --output ~/Backups/twikoo-$(date +%F).sql`。建议每月一次，或在升级前导出一份。
 - 升级前后端要一起换：后端重新构建部署，前端替换 `assets/js/vendor/twikoo-<版本>.min.js` 并同步 `hugo.toml` 的 `version`。
 - 免费版 Workers 每次请求 10ms CPU，控制台出现 `exceededCpu` 时再考虑升级到 Paid，或把后端换到 Netlify。
-- 当前在 D1 的 `config` 里关闭了 `SHOW_IMAGE`（图片上传，未配图床）与 `SHOW_EMOTION`（表情面板，避免第三方表情 CDN）；要改回在管理面板的「配置」里操作。
-- 管理员入口：在昵称栏输入暗号「管理面板」并失焦，齿轮会出现在「评论」标题旁；点开后再输入管理员密码。暗号存在 `HIDE_ADMIN_CRYPT`，可在管理面板里改。
+- 当前在 D1 的 `config` 里关闭了 `SHOW_IMAGE`（图片上传，未配图床），开启了 `SHOW_EMOTION`（2026-12-24 确认，默认 OwO 数据来自 `https://owo.imaegoo.com/owo.json`）；要调整在管理面板的「配置」里操作。
+- 管理员入口：在昵称栏输入暗号「管理面板」并失焦，齿轮会出现在 Twikoo 评论标题右侧的操作栏；点开后再输入管理员密码。暗号存在 `HIDE_ADMIN_CRYPT`，可在管理面板里改。
+- 回复通知主题存在 D1 `config` 的 `MAIL_SUBJECT`，当前为「胡拉图说｜你的评论有新回复」（2026-12-24 确认）。Twikoo 2.0.20 将这段文字原样作为评论者收到回复时的邮件主题，不替换 `${NICK}` 等模板变量；改 D1 或在管理面板的邮件配置里保存后直接生效，无需重新部署前端。博主新评论通知的 `MAIL_SUBJECT_ADMIN` 是另一项。
 
 ## 当前依赖
 
-- Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管，只在长文页接近评论区时按需加载。
+- Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管；评论区始终显示，距视口 300px 内才开始加载脚本与数据。评论以原生样式为底，`article.css` 只适配提交栏、隐藏组件页脚并强制评论 / 回复完整展开；`twikoo.js` 负责懒加载，并在表单出现后把欢迎语移到操作栏。
 - GoatCounter：访问统计，走 `/stats/` 同源代理，尊重 DNT / GPC；前台不展示单篇阅读数。
 - 图片：Cloudflare R2 + Image Resizing。
 - Functions：统计代理（`/stats/*`）。www 跳转由 Cloudflare 区域规则处理。订阅源不做内容协商。

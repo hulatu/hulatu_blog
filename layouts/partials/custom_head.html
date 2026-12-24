@@ -19,7 +19,7 @@
 {{- $isCategory := or (eq .RelPermalink "/categories/") (hasPrefix .RelPermalink "/categories/") -}}
 {{- $isLists := or (in (slice "/archive/" "/featured/" "/weekly/" "/categories/") .RelPermalink) $isCategory -}}
 {{- $isPages := or (eq .RelPermalink "/404.html") (in (slice "/about/" "/run/" "/tools/" "/roll/") .RelPermalink) -}}
-{{- $hasCode := and .IsPage (strings.Contains .Content "class=\"highlight\"") -}}
+{{- $hasCode := and .IsPage (or (strings.Contains .Content "class=\"highlight\"") (strings.Contains .Content "<pre")) -}}
 {{- $cssFiles := slice "css/base.css" -}}
 {{- $cssKey := slice "base" -}}
 {{- if $isHome }}{{ $cssFiles = $cssFiles | append "css/home.css" }}{{ $cssKey = $cssKey | append "home" -}}

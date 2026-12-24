@@ -457,6 +457,7 @@ main { overflow-x: clip; }
 content {
   line-height: 1.75;
   color: var(--c-text);
+  text-wrap: pretty;
 }
 content,
 main { color: var(--c-text); }
@@ -607,6 +608,11 @@ content table { font-variant-numeric: tabular-nums; line-height: 1.5; }
 content table th,
 content table td { padding: 0.5em 0.65em; }
 content table th { font-weight: 600; }
+@media (max-width: 600px) {
+content table { font-size: var(--text-ui); line-height: 1.6; }
+content table th,
+content table td { padding: 0.55em 0.5em; }
+}
 .table-wrap { overflow-x: auto; margin: var(--space-6) 0; }
 .table-wrap > table { margin: 0; }
 content img { box-sizing: border-box; }
@@ -716,8 +722,9 @@ content pre code { line-height: 1.6; }
 @media (hover: hover) {
 .back-top:hover { color: var(--c-accent); border-color: var(--c-accent); }
 }
-@media (max-width: 480px) {
-.back-top { right: 12px; bottom: 16px; width: 36px; height: 36px; }
+/* 手机屏幕窄，悬浮按钮会压住正文；回到顶部交给系统手势。 */
+@media (max-width: 600px) {
+.back-top { display: none; }
 }
 @media (pointer: coarse) {
 .back-top::after { content: ""; position: absolute; inset: -5px; border-radius: var(--radius-round); }
@@ -862,20 +869,16 @@ body:has(.image-zoom-overlay:popover-open) { overflow: hidden; }
 .image-zoom-container:not([popover]) { position: relative; display: block; }
 @media (hover: none) {
 .back-top,
-.comments-toggle,
 .heading-anchor {
     -webkit-tap-highlight-color: transparent;
   }
-.back-top:active,
-.comments-toggle:active {
+.back-top:active {
     scale: 0.96;
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
-html .back-top,
-html .comments-toggle { transition: scale var(--t-base) var(--ease-out); }
-html .back-top:active,
-html .comments-toggle:active { transition-duration: 0.08s; }
+html .back-top { transition: scale var(--t-base) var(--ease-out); }
+html .back-top:active { transition-duration: 0.08s; }
 }
 button,
 summary,

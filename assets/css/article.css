@@ -1,6 +1,7 @@
 /* 文章与长文页族：标题、byline、正文长文区块、目录、脚注、文末导航与评论；与 base.css 合并内联。 */
 main h1.post-title {
   font-size: clamp(22px, 3vw, 25px);
+  text-wrap: pretty;
 }
 @media (max-width: 480px) {
 main h1.post-title { font-size: clamp(22px, 5.6vw, 25px); }
@@ -284,6 +285,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   color: var(--c-muted);
   line-height: 1.6;
   margin: 0.6em 0 1em;
+  text-wrap: pretty;
 }
 .dek strong { font-weight: 700; color: inherit; }
 .byline-cat,
@@ -340,6 +342,18 @@ content + .comments-wrap { margin-top: var(--space-8); }
 @media (max-width: 480px) {
 .post-nav { grid-template-columns: 1fr; }
 .post-nav-next { text-align: left; }
+.post-related-list { gap: 0; }
+.post-related-item { display: block; padding-block: 0.4rem; }
+.post-related-link {
+    display: block;
+    padding-block: 0;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+.post-related-date { display: block; margin-top: 0.1rem; }
 }
 .heading-anchor {
   position: relative;
@@ -372,91 +386,139 @@ content + .comments-wrap { margin-top: var(--space-8); }
 .heading-anchor { transition: none; }
 }
 .comments-wrap { margin-top: var(--space-8); }
-.comments-box summary { list-style: none; }
-.comments-box summary::-webkit-details-marker { display: none; }
-.comments-toggle {
+.comments-fallback { margin: 0 0 var(--space-4); font-size: var(--text-small); color: var(--c-muted); }
+/* 评论与回复始终完整展开；站点不需要 Twikoo 页脚。 */
+.comments-body .twikoo .tk-content,
+.comments-body .twikoo .tk-replies { max-height: none; overflow: visible; }
+.comments-body .twikoo .tk-expand-wrap,
+.comments-body .twikoo .tk-footer { display: none; }
+/* 评论数量与排序行上方：用一条站点边框色细线分开提交区与评论列表。 */
+.comments-body .twikoo .tk-comments-title {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--c-border);
+}
+/* 只调整评论提交栏：表情、Markdown 在左，提示居中留白，预览与发送靠右。 */
+.comments-body .twikoo .tk-submit > .tk-row.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-4) 3.5rem;
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-row-actions-start {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--c-text);
-  cursor: pointer;
-  position: relative;
-  padding-right: var(--space-4);
+  order: 1;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+  margin: 0;
 }
-@media (hover: hover) {
-.comments-toggle:hover { color: var(--c-accent); }
-}
-.comments-toggle:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: var(--radius-xs); }
-.comments-toggle::before,
-.comments-toggle::after {
-  content: "";
-  position: absolute;
-  top: 50%; right: 0;
-  width: 12px; height: 1.5px;
-  border-radius: var(--radius-xs);
-  background: currentColor;
-  transition: transform var(--t-slow) var(--ease-out);
-}
-.comments-toggle::before { transform: translateY(-50%); }
-.comments-toggle::after { transform: translateY(-50%) rotate(90deg); }
-.comments-box.is-open .comments-toggle::after { transform: translateY(-50%) rotate(0deg); }
-@media (prefers-reduced-motion: reduce) {
-.comments-toggle::before,
-.comments-toggle::after { transition: none; }
-}
-.comments-admin {
-  position: absolute;
-  top: 0;
-  left: 60px;
-  z-index: 1;
+.comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) > .tk-submit-action-icon.__markdown { margin-right: auto; }
+.comments-body .twikoo .tk-submit > .tk-row.actions .tk-row-actions-start > .tk-submit-action-icon,
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-submit-action-icon.__markdown {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 7px;
+  border-radius: var(--radius-round);
   color: var(--c-muted);
-  cursor: pointer;
+  background-color: transparent;
+  transition: color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-submit-action-icon.__markdown { order: 2; }
+.comments-body .twikoo .tk-submit > .tk-row.actions > .comments-fallback {
+  order: 3;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-nav);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--c-muted);
+  text-align: left;
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 34px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-nav);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: color var(--t-fast) ease, background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-cancel {
+  order: 4;
+  color: var(--c-muted);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-preview {
+  order: 5;
+  color: var(--c-accent);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 32%, transparent);
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-send {
+  order: 6;
+  color: var(--c-bg);
+  background-color: var(--c-accent);
+  box-shadow: none;
+}
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-send.is-disabled {
+  color: var(--c-muted);
+  background-color: var(--c-bg-tint);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+  opacity: 1;
 }
 @media (hover: hover) {
-.comments-admin:hover { color: var(--c-accent); }
+.comments-body .twikoo .tk-submit > .tk-row.actions .tk-submit-action-icon:hover {
+    color: var(--c-text);
+    background-color: var(--c-bg-tint);
+  }
+.comments-body .twikoo .tk-submit > .tk-row.actions .tk-submit-action-icon:hover svg { opacity: 1; }
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-cancel:hover {
+    color: var(--c-text);
+    background-color: var(--c-bg-tint);
+    box-shadow: inset 0 0 0 1px var(--c-border);
+  }
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-preview:hover {
+    color: var(--c-accent);
+    background-color: var(--c-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--c-accent);
+  }
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-send:not(.is-disabled):hover {
+    color: var(--c-bg);
+    background-color: color-mix(in srgb, var(--c-accent) 86%, var(--c-text));
+  }
 }
-.comments-admin:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: var(--radius-xs); }
-.comments-admin[hidden] { display: none; }
-.comments-admin svg { display: block; width: 16px; height: 16px; }
-.comments-body {
-  max-height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  padding-top: 0;
+@media (prefers-reduced-motion: reduce) {
+.comments-body .twikoo .tk-submit > .tk-row.actions .tk-submit-action-icon,
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-button { transition: none; }
 }
-.comments-box.is-open .comments-body {
-  max-height: none;
-  overflow: visible;
-  visibility: visible;
-  padding-top: var(--space-4);
-}
-.comments-fallback { margin: 0; font-size: var(--text-small); line-height: 1.4; color: var(--c-muted); }
-.comments-head { position: relative; }
-.comments-hint {
-  position: absolute; top: 0; right: 0;
-  height: 44px; max-width: calc(100% - 4.5rem);
-  display: flex; align-items: center; justify-content: flex-end;
-  text-align: right;
-  font-size: var(--text-small); line-height: 1.4; color: var(--c-muted);
-}
-.comments-hint > * { margin: 0; font-size: inherit; line-height: inherit; }
 @media (max-width: 600px) {
-.comments-hint { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-.comments-body { opacity: 0; }
-.comments-box.is-open .comments-body { opacity: 1; transition: opacity var(--t-slow) ease; }
+.comments-body .twikoo .tk-submit > .tk-row.actions { flex-wrap: wrap; row-gap: 10px; }
+.comments-body .twikoo .tk-submit > .tk-row.actions > .comments-fallback { flex-basis: calc(100% - 84px); }
+.comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) { row-gap: 0; }
+.comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel)::before {
+    content: "";
+    order: 3;
+    flex: 0 0 100%;
+    height: 0;
+  }
+.comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) > .tk-button { margin-top: 10px; }
 }
 .footnotes {
   margin-top: 2.4em;
