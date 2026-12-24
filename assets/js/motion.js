@@ -9,16 +9,6 @@
     code.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\//g, '/<wbr>');
   });
 
-  /* 返回顶部：滚动超过 480px 才显示，避免在页首常驻一个浮动按钮。 */
-  var backTop = document.querySelector('.back-top');
-  if (backTop) {
-    var syncBackTop = function () {
-      backTop.classList.toggle('is-visible', (window.scrollY || document.documentElement.scrollTop) > 480);
-    };
-    window.addEventListener('scroll', syncBackTop, { passive: true });
-    syncBackTop();
-  }
-
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a.heading-anchor');
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

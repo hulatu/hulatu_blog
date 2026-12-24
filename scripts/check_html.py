@@ -195,16 +195,35 @@ def check(root: pathlib.Path) -> tuple[dict[str, list[str]], int]:
             )
 
     ROOT = re.compile(
-        r'(@media\s*\(prefers-color-scheme\s*:\s*(light|dark)\)\s*\{\s*)?'
-        r'(?::root(?:\[data-theme=["\']?(light|dark)["\']?\])?'
+        r'(?:@media\s*([^{]+?)\s*\{\s*)?'
+        r'((?::root(?:\[data-theme=["\']?(light|dark)["\']?\])?)'
         r'|(?<![\w.#\])-])\[data-theme=["\']?(light|dark)["\']?\])\s*\{([^}]*)\}'
     )
-    palettes = {"light": {}, "dark": {}}
+    # 默认浅 / 深两套之外，再分别跟踪「增强对比度」下的覆盖值（prefers-contrast: more）。
+    palettes = {
+        "light": {}, "dark": {},
+        "light-contrast": {}, "dark-contrast": {},
+    }
     for m in ROOT.finditer(css_text):
-        mode = m.group(2) or m.group(3) or m.group(4)
+        query = (m.group(1) or "").strip().lower()
+        selector_mode = (m.group(3) or m.group(4) or "").lower()
         decls = dict(re.findall(r'(--[\w-]+)\s*:\s*([^;]+)', m.group(5)))
-        for key in (["light", "dark"] if not mode else [mode]):
-            palettes[key].update({k: v.strip() for k, v in decls.items()})
+        # 只认主题 / 对比度相关的媒体条件；布局类条件块里的 :root 不参与调色板。
+        if query and "prefers-color-scheme" not in query and "prefers-contrast" not in query:
+            continue
+        scheme = selector_mode or None
+        if not scheme and "prefers-color-scheme" in query:
+            scheme = "dark" if "dark" in query else ("light" if "light" in query else None)
+        high_contrast = "prefers-contrast" in query and "more" in query
+        for key in ("light", "dark"):
+            if scheme and key != scheme:
+                continue
+            targets = [f"{key}-contrast" if high_contrast else key]
+            if not high_contrast:
+                # 默认配色同时是增强对比度配色的底，之后再由 more 块覆盖。
+                targets.append(f"{key}-contrast")
+            for target in targets:
+                palettes[target].update({k: v.strip() for k, v in decls.items()})
 
     def resolve(pal: dict[str, str], value, depth: int = 0):
         while value and depth < 10:
@@ -215,6 +234,12 @@ def check(root: pathlib.Path) -> tuple[dict[str, list[str]], int]:
             depth += 1
         return value
 
+    mode_labels = {
+        "light": "light",
+        "dark": "dark",
+        "light-contrast": "light（增强对比度）",
+        "dark-contrast": "dark（增强对比度）",
+    }
     for mode, pal in palettes.items():
         bg = resolve(pal, pal.get("--c-bg") or pal.get("--bg-color-primary"))
         checked = 0
@@ -229,12 +254,12 @@ def check(root: pathlib.Path) -> tuple[dict[str, list[str]], int]:
             ratio = contrast(fg, bg)
             if ratio is not None and ratio < 4.5:
                 extra["对比度"].append(
-                    f"{mode}: {label} {var} {fg} on {bg} = {ratio:.2f}:1 (< 4.5)"
+                    f"{mode_labels.get(mode, mode)}: {label} {var} {fg} on {bg} = {ratio:.2f}:1 (< 4.5)"
                 )
         if not checked:
             extra["对比度"].append(
-                f"{mode}: 没解析到可用的颜色令牌（--c-bg / --c-text / --c-muted / --c-accent），"
-                "对比度检查未生效"
+                f"{mode_labels.get(mode, mode)}: 没解析到可用的颜色令牌"
+                "（--c-bg / --c-text / --c-muted / --c-accent），对比度检查未生效"
             )
 
     if not css_text:

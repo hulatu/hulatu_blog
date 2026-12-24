@@ -1,16 +1,16 @@
 {{- $brief := .brief -}}
 {{- $items := slice -}}
-{{- with $brief.observe }}{{ $items = $items | append (dict "emoji" "🌿" "label" "本周生活" "text" .) }}{{ end -}}
-{{- with $brief.idea }}{{ $items = $items | append (dict "emoji" "🧠" "label" "本周思考" "text" .) }}{{ end -}}
-{{- with $brief.read }}{{ $items = $items | append (dict "emoji" "🔗" "label" "本周看到" "text" .) }}{{ end -}}
-{{- with $brief.use }}{{ $items = $items | append (dict "emoji" "🔍" "label" "本周发现" "text" .) }}{{ end -}}
+{{- with $brief.observe }}{{ $items = $items | append (dict "label" "本周生活" "text" .) }}{{ end -}}
+{{- with $brief.idea }}{{ $items = $items | append (dict "label" "本周思考" "text" .) }}{{ end -}}
+{{- with $brief.read }}{{ $items = $items | append (dict "label" "本周看到" "text" .) }}{{ end -}}
+{{- with $brief.use }}{{ $items = $items | append (dict "label" "本周发现" "text" .) }}{{ end -}}
 {{- if $items }}
 <details class="weekly-brief" open>
   <summary class="weekly-brief-title">本期内容<span class="weekly-brief-count"> · {{ len $items }} 条</span></summary>
   <ul class="weekly-brief-list">
   {{- range $items }}
     <li>
-      <span class="weekly-brief-label"><span aria-hidden="true">{{ .emoji }}</span> {{ .label }}：</span>
+      <span class="weekly-brief-label">{{ .label }}：</span>
       <span class="weekly-brief-text">{{ .text }}</span>
     </li>
   {{- end }}

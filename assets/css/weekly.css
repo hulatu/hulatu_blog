@@ -2,12 +2,13 @@
 @media (max-width: 600px) {
 .dek-weekly { display: none; }
 }
+/* 左侧竖条与正文引用框统一：2px 次要墨色（--c-muted），不用强调蓝。 */
 .weekly-brief {
   margin: 0 0 var(--space-6);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--c-border);
-  border-left: 3px solid var(--c-accent);
-  border-radius: var(--radius-md);
+  border-left: 2px solid var(--c-muted);
+  border-radius: var(--radius-xs);
   background: var(--c-bg-tint);
 }
 .weekly-brief-title {
@@ -54,7 +55,9 @@
     gap: 0.5rem;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background-color var(--t-fast) ease;
   }
+.weekly-brief-title:active { background: var(--c-bg-tint-strong); }
 .weekly-brief-count { display: inline; font-weight: 400; color: var(--c-muted); }
 .weekly-brief-title::after {
     content: "";
@@ -85,14 +88,12 @@
 @media (prefers-reduced-motion: reduce) {
 .weekly-brief-title::after { transition: none; }
 }
-/* 周刊单页文末的邮件订阅面板：点「邮件订阅」按钮后展开，与顶部「本期内容」同一张纸
-   （浅底 + 1px 边框 + 3px 强调色竖条）。表单是原生 POST 到 Buttondown，不加载第三方脚本或样式。 */
 .weekly-subscribe-panel {
   margin: 0 0 var(--space-6);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--c-border);
   border-left: 3px solid var(--c-accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: var(--c-bg-tint);
 }
 .weekly-subscribe-panel[hidden] { display: none; }
@@ -113,7 +114,7 @@
   height: 42px;
   padding: 0 14px;
   border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font-nav);
@@ -146,7 +147,8 @@
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease,
+    scale var(--t-base) var(--ease-out);
 }
 @media (hover: hover) {
 .weekly-subscribe-btn:hover {
@@ -160,7 +162,6 @@
   background: var(--c-accent-soft);
   box-shadow: inset 0 0 0 1px var(--c-accent);
 }
-.weekly-subscribe-btn:active { scale: 0.98; }
 .weekly-subscribe-note {
   margin: 10px 0 0;
   font-family: var(--font-nav);
@@ -171,7 +172,6 @@
 @media (prefers-reduced-motion: reduce) {
 .weekly-subscribe-input,
 .weekly-subscribe-btn { transition: none; }
-.weekly-subscribe-btn:active { scale: none; }
 }
 @media (max-width: 480px) {
 .weekly-subscribe-panel { padding: var(--space-4); }

@@ -9,14 +9,24 @@
   --c-accent:  #1D4ED8;
 
   --c-bg-tint: color-mix(in srgb, var(--c-text) 4%, var(--c-bg));
+  /* 全宽行按压高亮：比 bg-tint 深一档，叠在本身已是 bg-tint 的卡片上仍看得出来。 */
+  --c-bg-tint-strong: color-mix(in srgb, var(--c-text) 8%, var(--c-bg));
+
+  /* 浮层表面：比页面底色抬升一档（浅色白纸，深色略亮于 bg）。
+     只给真正浮在内容上面的层：搜索面板、二维码卡、页脚复制提示；
+     内嵌卡片仍用 --c-bg-tint。 */
+  --c-surface-raised: #ffffff;
 
   /* 日期等元信息专用灰：muted 94% 混入背景，比正文次要色略淡一档。
-     列表日期、byline、相关文章日期、分类页篇数行共用这一个值。
+     列表日期、byline、分类页篇数行共用这一个值。
      对比度实测：浅色 4.8:1、深色 5.7:1，满足 WCAG AA 正文级（4.5:1）——
      12px 日期不属于「大字号文本」，不能只按 3:1 算。 */
   --c-meta-faded: color-mix(in srgb, var(--c-muted) 94%, transparent);
 
   --c-accent-soft: color-mix(in srgb, var(--c-accent) 7%, transparent);
+
+  /* 正文图片描边：浅色压暗边、深色提亮边，避免图片和纸面糊在一起。 */
+  --c-image-border: rgba(0,0,0,0.08);
 
   --space-1:  4px;
   --space-2:  8px;
@@ -30,22 +40,25 @@
   --page-head-pad: 10px;
   --page-gap: 18px;
 
+  /* 全站圆角只用 2px（印刷感），按钮胶囊与圆形图标除外；不再保留第二档圆角。 */
   --radius-xs:   2px;
-  --radius-md:   6px;
   --radius-pill: 999px;
   --radius-round: 50%;
 
-  /* 语义字号。h1（页面大标题）25px > 正文 h2 22px > h3 20px > 正文 18px——
-     正文标题用固定 px 不走变量。--text-hero（首页自述）与 --text-stat（数字墙）
-     是展示型字号，不参与标题层级，所以可以比 h1 大。 */
-  --text-caption: 12px;
-  --text-small:   13px;
-  --text-meta:    14px;
-  --text-ui:      16px;
-  --text-body:    18px;
-  --text-h1:      25px;
-  --text-hero:    26px;
-  --text-stat:    26px;
+  /* 语义字号一律用 rem（按 16px 根字号写作等价小数，默认视觉与原来的 px 完全一致）。
+     根字号不写死，用户在浏览器里调大默认字号时全站跟着放大——网页版的 Dynamic Type。
+     正文标题（h1 / h2 / h3）直接用 rem 不走变量。
+     层级：h1（页面大标题）25 > 正文 h2 22 > h3 20 > 正文 18。
+     --text-hero（首页自述）与 --text-stat（数字墙）是展示型字号，不参与标题层级，
+     所以可以比 h1 大。 */
+  --text-caption: 0.75rem;
+  --text-small:   0.8125rem;
+  --text-meta:    0.875rem;
+  --text-ui:      1rem;
+  --text-body:    1.125rem;
+  --text-h1:      1.5625rem;
+  --text-hero:    1.625rem;
+  --text-stat:    1.625rem;
 
   /* Windows 没有 Songti SC / 思源宋体时，退到默认的 SimSun 在 18px 下发虚；
      把 Noto Serif SC 与微软雅黑（只接管中文字形）补进回退链末尾。 */
@@ -57,25 +70,24 @@
   --font-secondary: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
 
-  --width-max: 720px;
+  /* 正文列宽用 rem（45rem = 默认 720px）：用户调大默认字号时列宽跟着变宽，
+     保持每行字数；右侧目录与折叠断点同步用同一比例。 */
+  --width-max: 45rem;
 
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-in:  cubic-bezier(0.32, 0, 0.67, 0);
 
   --t-fast: 0.15s;
   --t-base: 0.2s;
-  --t-slow: 0.25s;
 
   --bg:              var(--c-bg);
 
   --shadow-sm: 0 1px 2px rgba(17,19,21,0.08), 0 12px 24px -14px rgba(17,19,21,0.38);
   --shadow-md: 0 4px 16px -4px rgba(0,0,0,0.08);
-  --shadow-lg: 0 2px 4px rgba(17,19,21,0.1), 0 18px 34px -16px rgba(17,19,21,0.45);
 
   --ring-soft:   0 0 0 3px var(--c-accent-soft);
   --ring-strong: 0 0 0 4px var(--c-accent-soft);
   --ring-border: inset 0 0 0 1px var(--c-border);
-  --ring-accent: inset 0 0 0 1px var(--c-accent);
 
   --code-fg:       #24292f;
   --code-comment:  #656d76;
@@ -104,10 +116,11 @@
     --c-muted:   #9a9588;
     --c-border:  #35322b;
     --c-accent:  #60A5FA;
+    --c-surface-raised: #1c1c1b;
+    --c-image-border: rgba(255,255,255,0.14);
 
     --shadow-sm: 0 2px 6px rgba(0,0,0,0.45), 0 16px 30px -14px rgba(0,0,0,0.75);
     --shadow-md: 0 4px 16px -4px rgba(0,0,0,0.5);
-    --shadow-lg: 0 3px 8px rgba(0,0,0,0.55), 0 22px 40px -18px rgba(0,0,0,0.85);
 
     --code-fg:       #e5e5e5;
     --code-comment:  #8b949e;
@@ -130,6 +143,27 @@
     color-scheme: dark;
   }
 }
+/* 增强对比度（对应 Apple「增强对比度」）：次要文字、边框、元信息灰全部加深；
+   元信息灰不再半透明，避免叠在浅底上变淡。 */
+@media (prefers-contrast: more) {
+:root {
+    --c-text:    #0d0c0a;
+    --c-muted:   #47433c;
+    --c-border:  #8f887a;
+    --c-meta-faded: var(--c-muted);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+:root {
+    --c-text:    #f7f3e8;
+    --c-muted:   #c6c1b2;
+    --c-border:  #6f6a5e;
+  }
+}
+/* 降低透明度：元信息灰不再半透明，直接取次要文字色。 */
+@media (prefers-reduced-transparency: reduce) {
+:root { --c-meta-faded: var(--c-muted); }
+}
 ::selection { background-color: var(--hl-selection); }
 *,
 *::before,
@@ -140,6 +174,18 @@ html {
 }
 @media (prefers-reduced-motion: reduce) {
 html { scroll-behavior: auto; }
+}
+/* 跨页面连续感：站内跳转整页淡入淡出（原生 View Transitions，Safari 18.2+ / Chrome 126+；
+   不支持的浏览器直接忽略，退化为普通跳转）。只做透明度，不做位移；减少动态效果时不播动画。 */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
 }
 body {
   margin: 0 auto;
@@ -186,6 +232,17 @@ a {
 }
 @media (prefers-reduced-motion: reduce) {
 a { transition: none; }
+}
+/* 链接悬停统一：本身已是强调色的链接（正文内联、首页自述、上下篇标题）
+   悬停加下划线；墨色链接（导航、列表标题、分类）仍各自变强调蓝。触屏不启用 hover，避免粘滞。 */
+@media (hover: hover) {
+content a:not(.heading-anchor):hover,
+.home-intro a:hover,
+.post-nav-item:hover .post-nav-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
 }
 hr {
   border: 0;
@@ -310,7 +367,7 @@ header {
   color: var(--c-bg);
   background: var(--c-accent);
   border-radius: var(--radius-xs);
-  transition: background-color var(--t-fast) ease, scale var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  transition: background-color var(--t-fast) ease, scale var(--t-base) var(--ease-out), box-shadow var(--t-fast) ease;
 }
 .subscribe-icon .page-mark {
   color: inherit;
@@ -334,7 +391,6 @@ button.subscribe-icon {
 @media (pointer: coarse) {
 .subscribe-icon::after { content: ""; position: absolute; inset: -6px; }
 }
-.subscribe-icon:active { scale: 0.97; }
 @media (prefers-reduced-motion: reduce) {
 .subscribe-icon { transition: background-color var(--t-fast) ease; }
 }
@@ -352,8 +408,8 @@ button.subscribe-icon {
     box-shadow: inset 0 0 0 1px var(--c-accent);
   }
 }
-/* 手机端内页顶栏只保留「归档、周刊、精选」，搜索与 RSS 图标保留。
-   三个链接不再缩字号；首页 hero 菜单不套用这组筛选。 */
+/* 手机端内页顶栏只保留「归档、周刊、精选、关于」，搜索与 RSS 图标保留。
+   四个链接不再缩字号；首页 hero 菜单不套用这组筛选。 */
 @media (max-width: 560px) {
 header { padding: var(--space-6) 0 var(--space-7); }
 .site-nav { flex-wrap: nowrap; gap: 14px var(--space-3); }
@@ -413,7 +469,8 @@ footer {
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
-  transition: color var(--t-fast) ease, border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease, background-color var(--t-fast) ease,
+    scale var(--t-base) var(--ease-out);
 }
 .hello-copy.is-copied { color: var(--c-accent); border-color: var(--c-accent); background: var(--c-accent-soft); }
 .hello-copy.is-failed { color: var(--c-text); }
@@ -425,10 +482,11 @@ footer {
 .hello-copy {
     position: absolute; left: 0; bottom: calc(100% - 2px); z-index: 30;
     min-height: 26px; padding: 0 0.65em;
-    background: var(--bg); box-shadow: var(--shadow-sm); white-space: nowrap;
+    background: var(--c-surface-raised); box-shadow: var(--shadow-sm); white-space: nowrap;
     opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px);
     transition: opacity var(--t-fast) var(--ease-in), transform var(--t-fast) var(--ease-in), visibility var(--t-fast),
-      color var(--t-fast) ease, border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+      color var(--t-fast) ease, border-color var(--t-fast) ease, background-color var(--t-fast) ease,
+      scale var(--t-base) var(--ease-out);
   }
 .hello:hover .hello-copy,
 .hello:focus-within .hello-copy,
@@ -468,45 +526,18 @@ main :is(pre, code, kbd, samp, math, .mermaid-box, input, textarea) {
 }
 content h2,
 content h3 { text-wrap: balance; }
-/* 正文 h2：左侧强调色竖条做章节标记（与周刊「本期内容」卡片同语言）。
-   竖条用 ::before 独立规则（不能写进选择器列表中间），圆角端头，随字号 em 缩放。 */
+/* 正文标题只靠字号、字重与留白区分，不加装饰标记；与正文左对齐。 */
 content h2 {
-  position: relative;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.4;
   margin-block: var(--space-6);
-  padding-left: 14px;
 }
-content h2::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.14em;
-  bottom: 0.14em;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--c-accent);
-}
-/* h3 同样用竖条 + 字号双重区分，但竖条比 h2 细（2px vs 4px）、颜色淡（45% 强调色）——
-   同一语言、低一级的音量。 */
 content h3 {
-  position: relative;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.4;
   margin-block: var(--space-6);
-  padding-left: 12px;
-}
-content h3::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.14em;
-  bottom: 0.14em;
-  width: 2px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--c-accent) 45%, transparent);
 }
 content h4 { font-size: var(--text-body); font-weight: 600; line-height: 1.4;  margin: var(--space-6) 0 var(--space-2); }
 content h5 { font-size: var(--text-ui); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
@@ -555,18 +586,18 @@ body:not(.roll-page) content ul:not([class]) li::before {
   width: 5px;
   height: 5px;
   border-radius: var(--radius-round);
-  background: var(--c-accent);
+  background: var(--c-muted);
 }
 body:not(.roll-page) content ul:not([class]) ul:not([class]) {
   margin: 0.35em 0;
   padding-left: 1.25em;
 }
 body:not(.roll-page) content ul:not([class]) ul:not([class]) li { padding-left: 1.2em; }
+/* 圆点是排版装饰，用次要墨色；蓝色只给可交互元素。嵌套层靠尺寸（4px vs 5px）区分。 */
 body:not(.roll-page) content ul:not([class]) ul:not([class]) li::before {
   top: 0.74em;
   width: 4px;
   height: 4px;
-  background: var(--c-muted);
 }
 body:not(.roll-page) content ul:not([class]) li:has(> input[type="checkbox"]:first-child),
 body:not(.roll-page) content ul:not([class]) li:has(> p:first-child > input[type="checkbox"]:first-child) {
@@ -627,11 +658,8 @@ content img { box-sizing: border-box; }
   color: var(--c-muted);
 }
 content .image-caption img {
-  border: 1px solid rgba(0,0,0,0.08);
+  border: 1px solid var(--c-image-border);
   border-radius: var(--radius-xs);
-}
-@media (prefers-color-scheme: dark) {
-content .image-caption img { border-color: rgba(255,255,255,0.14); }
 }
 content :is(h2, h3, h4),
 content sup[id^="fnref"] {
@@ -650,24 +678,17 @@ content blockquote { border-left-color: var(--c-muted); }
 content pre,
 content pre code { line-height: 1.6; }
 .page-slogan {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
   margin: 0 0 var(--space-2);
   padding: 0 0 0.05rem;
   color: var(--c-text);
   font-size: var(--text-body);
   line-height: 1.75;
   letter-spacing: 0;
+  text-wrap: balance;
 }
-.page-slogan::before { content: none; }
-.page-slogan-mark { display: inline-flex; flex: 0 0 auto; margin-top: 0.45em; color: var(--c-accent); }
 @media (max-width: 480px) {
 .page-slogan { font-size: var(--text-ui); line-height: 1.6; }
-.page-slogan-mark { margin-top: 0.3em; }
 }
-.page-slogan-text { min-width: 0; text-wrap: balance; }
 .page-mark { display: inline-block; flex: 0 0 auto; color: var(--c-accent); }
 .qr-pop { position: relative; display: inline-flex; align-items: center; }
 .qr-link {
@@ -679,8 +700,8 @@ content pre code { line-height: 1.6; }
 .qr-card {
   position: absolute; left: 0; bottom: calc(100% + 12px); z-index: 35;
   width: 208px; height: 208px; padding: 10px;
-  border: 1px solid var(--c-border); border-radius: var(--radius-md);
-  background-color: var(--bg); box-shadow: var(--shadow-md);
+  border: 1px solid var(--c-border); border-radius: var(--radius-xs);
+  background-color: var(--c-surface-raised); box-shadow: var(--shadow-md);
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
@@ -702,35 +723,6 @@ content pre code { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
 .qr-card { transition: none; }
 }
-.back-top {
-  position: fixed;
-  right: 20px;
-  bottom: 24px;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-round);
-  background-color: var(--bg);
-  color: var(--c-text);
-  z-index: 90;
-  opacity: 0;
-  visibility: hidden;
-}
-/* 由 motion.js 在滚动超过 480px 后切换 .is-visible */
-.back-top.is-visible { opacity: 1; visibility: visible; }
-@media (hover: hover) {
-.back-top:hover { color: var(--c-accent); border-color: var(--c-accent); }
-}
-/* 手机屏幕窄，悬浮按钮会压住正文；回到顶部交给系统手势。 */
-@media (max-width: 600px) {
-.back-top { display: none; }
-}
-@media (pointer: coarse) {
-.back-top::after { content: ""; position: absolute; inset: -5px; border-radius: var(--radius-round); }
-}
 span.nowrap { white-space: nowrap; }
 .table-wrap {
   scrollbar-width: thin;
@@ -748,13 +740,24 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 main:focus { outline: none; }
+/* 按压反馈：紧凑的胶囊 / 方块 / 圆形按钮统一轻微缩小（0.97），松开回弹。
+   只动 scale（合成层，不触发重排）；各控件自己的 transition 里带上 scale，
+   这里只管按下状态。减少动态效果时整体不缩放。全宽行（目录折叠、周刊摘要）不参与。 */
+@media (prefers-reduced-motion: no-preference) {
+:is(.subscribe-icon, .hello-copy, .post-action-btn, .notfound-btn,
+    .hl-cmd-close, .code-copy, .weekly-subscribe-btn,
+    .comments-body .twikoo .tk-submit > .tk-row.actions > .tk-button):active {
+    scale: 0.97;
+    transition-duration: 0.08s;
+  }
+}
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 100;
   padding: var(--space-2) 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: var(--c-text);
   color: var(--bg);
   font-size: 0.9em;
@@ -819,6 +822,9 @@ body:has(.image-zoom-overlay:popover-open) { overflow: hidden; }
   background: rgba(0,0,0,0.9);
   color: #fff;
 }
+@media (prefers-reduced-transparency: reduce) {
+.image-zoom-overlay[popover] { background: #000; }
+}
 .image-zoom-overlay:popover-open { display: block; }
 .image-zoom-close {
   -webkit-appearance: none;
@@ -870,21 +876,12 @@ body:has(.image-zoom-overlay:popover-open) { overflow: hidden; }
 }
 .image-zoom-container:not([popover]) { position: relative; display: block; }
 @media (hover: none) {
-.back-top,
 .heading-anchor {
     -webkit-tap-highlight-color: transparent;
   }
-.back-top:active {
-    scale: 0.96;
-  }
-}
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
-html .back-top { transition: scale var(--t-base) var(--ease-out); }
-html .back-top:active { transition-duration: 0.08s; }
 }
 button,
 summary,
-.back-top,
 .heading-anchor { touch-action: manipulation; }
 content mark { padding: 0 0.1em; border-radius: var(--radius-xs); background-color: var(--mark-bg); color: inherit; }
 content kbd {
@@ -906,7 +903,6 @@ time,
 header,
 footer,
 .skip-link,
-.back-top,
 .hl-toast { display: none; }
 body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
 content { line-height: 1.5; }

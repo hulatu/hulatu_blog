@@ -1,17 +1,6 @@
 {{- $page := . -}}
 {{- $olderPage := .PrevInSection -}}
 {{- $newerPage := .NextInSection -}}
-{{- $exclude := slice $page.RelPermalink -}}
-{{- with $olderPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-{{- with $newerPage -}}{{- $exclude = $exclude | append .RelPermalink -}}{{- end -}}
-{{- $relPool := where site.RegularPages "Type" "in" (slice "posts" "weekly") -}}
-{{- $related := slice -}}
-{{- range first 12 ($relPool.Related $page) -}}
-  {{- if not (in $exclude .RelPermalink) -}}
-    {{- $related = $related | append . -}}
-  {{- end -}}
-{{- end -}}
-{{- $related = first 4 $related -}}
 
 {{- $donate := and site.Params.actions.donate (ne $page.Params.comments false) -}}
 {{- $bdUser := "" -}}
@@ -30,37 +19,23 @@
   {{- end }}
 </div>
 {{- end }}
-{{- if $subscribe }}{{ partial "weekly-subscribe.html" $page }}{{ end }}{{- if $related }}
-<nav class="post-related" aria-label="相关文章">
-  <p class="post-related-head">相关文章</p>
-  <ul class="post-related-list">
-    {{- range $related }}
-    <li class="post-related-item">
-      <a class="post-related-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
-      <span class="post-related-date">{{ .Date.Format site.Params.dateFormat }}</span>
-    </li>
-    {{- end }}
-  </ul>
+{{- if $subscribe }}{{ partial "weekly-subscribe.html" $page }}{{ end }}{{- if or $olderPage $newerPage }}
+<nav class="post-nav" aria-label="上一篇 / 下一篇">
+  {{- with $olderPage }}
+  <a class="post-nav-item post-nav-prev" href="{{ .RelPermalink }}">
+    <span class="post-nav-dir">上一篇</span>
+    <span class="post-nav-title">{{ .Title }}</span>
+  </a>
+  {{- else }}
+  <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
+  {{- end }}
+  {{- with $newerPage }}
+  <a class="post-nav-item post-nav-next" href="{{ .RelPermalink }}">
+    <span class="post-nav-dir">下一篇</span>
+    <span class="post-nav-title">{{ .Title }}</span>
+  </a>
+  {{- else }}
+  <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
+  {{- end }}
 </nav>
-{{- end }}{{- if not $related -}}
-  {{- if or $olderPage $newerPage -}}
-  <nav class="post-nav" aria-label="上一篇 / 下一篇">
-    {{- with $olderPage }}
-    <a class="post-nav-item post-nav-prev" href="{{ .RelPermalink }}">
-      <span class="post-nav-dir">上一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
-    </a>
-    {{- else }}
-    <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
-    {{- end }}
-    {{- with $newerPage }}
-    <a class="post-nav-item post-nav-next" href="{{ .RelPermalink }}">
-      <span class="post-nav-dir">下一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
-    </a>
-    {{- else }}
-    <span class="post-nav-item post-nav-empty" aria-hidden="true"></span>
-    {{- end }}
-  </nav>
-  {{- end -}}
-{{- end -}}
+{{- end }}

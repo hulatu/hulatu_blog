@@ -16,7 +16,7 @@
   {{- if $isWeekly }}
   <div class="weekly-head page-bar">
     {{- with site.Params.weeklySlogan }}
-    {{ partial "page-slogan.html" (dict "text" (partial "weekly-slogan.html" .) "mark" "clock" "safe" true) }}
+    {{ partial "page-slogan.html" (dict "text" (partial "weekly-slogan.html" .) "safe" true) }}
     {{- end }}
     {{- if .Site.Params.showPostCount }}
     <p class="list-count">共 {{ len .Pages }} 期{{ partial "subscribe-icon.html" (dict "href" "weekly/index.xml" "label" "订阅周刊" "class" "subscribe-icon--quiet") }}</p>

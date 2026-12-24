@@ -61,8 +61,7 @@
 {{- end }}
 {{- end }}
 {{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) }}
-{{- $longList := in (slice "/archive/" "/weekly/") .RelPermalink }}
-{{- if or $longForm $longList (eq .RelPermalink "/run/") }}
+{{- if or $longForm (eq .RelPermalink "/run/") }}
 {{- $motionJS := resources.Get "js/motion.js" | minify | fingerprint }}
 <script src="{{ $motionJS.RelPermalink }}" integrity="{{ $motionJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}

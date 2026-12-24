@@ -208,6 +208,7 @@
     color: var(--c-accent);
   }
 }
+.archive-cats a:active { color: var(--c-accent); }
 /* 390px 下 9 个分类若用 8px 间距会多出 2px，把「科研」单独挤到第二行；
    收到 6px 后 390/360 都能一行，320 再降一档字号。 */
 @media (pointer: coarse) {

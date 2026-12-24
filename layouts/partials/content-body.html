@@ -1,6 +1,6 @@
 {{- $content := .Content | replaceRE "<table" "<div class=\"table-wrap\"><table" | replaceRE "</table>" "</table></div>" | replaceRE `<th( style="[^"]*")?>` `<th scope="col"${1}>` -}}
 {{- if eq .Params.bodyClass "roll-page" -}}
-  {{- $slogan := partial "page-slogan.html" (dict "text" "$1" "mark" "link" "safe" true) -}}
+  {{- $slogan := partial "page-slogan.html" (dict "text" "$1" "safe" true) -}}
   {{- $content = replaceRE `(?s)^\s*<p>(.*?)</p>` $slogan $content 1 -}}
 {{- end -}}
 {{- $longForm := and .IsPage (in (slice "posts" "weekly") .Type) -}}

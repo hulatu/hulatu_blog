@@ -95,12 +95,6 @@ disableKinds = ["taxonomy"]
   url = "/tools/"
   weight = 40
 
-[[menu.main]]
-  name = "邻居"
-  identifier = "roll"
-  url = "/roll/"
-  weight = 50
-
 [markup.goldmark.renderer]
   unsafe = true
 
