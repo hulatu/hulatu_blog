@@ -63,6 +63,10 @@ def average_color(jpeg: bytes, sips: str) -> str:
         red, green, blue = bmp_average(dst.read_bytes())
     return f"#{red:02x}{green:02x}{blue:02x}"
 
+def write_colors(data: dict[str, str]) -> None:
+    OUT.write_text(json.dumps({k: data[k] for k in sorted(data)}, ensure_ascii=False, indent=1) + "\n",
+                   encoding="utf-8")
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true", help="全部重算（默认只补缺的）")
@@ -80,9 +84,17 @@ def main() -> int:
     old: dict[str, str] = {}
     if OUT.exists():
         old = json.loads(OUT.read_text(encoding="utf-8"))
+    current = set(urls)
+    stale = [u for u in old if u not in current]
     todo = urls if args.all else [u for u in urls if u not in old]
     if not todo:
-        print(f"    图片主色：{len(old)} 张都已记录，没有要补的")
+        if stale:
+            for u in stale:
+                del old[u]
+            write_colors(old)
+            print(f"    图片主色：已清理 {len(stale)} 条失效记录，保留 {len(old)} 张")
+        else:
+            print(f"    图片主色：{len(old)} 张都已记录，没有要补的")
         return 0
 
     ok = fail = 0
@@ -99,8 +111,8 @@ def main() -> int:
                 print("    连续失败，多半是断网，先停下（不影响发布）")
                 break
 
-    keep = {k: old[k] for k in sorted(old) if k in set(urls)}
-    OUT.write_text(json.dumps(keep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    keep = {k: old[k] for k in sorted(old) if k in current}
+    write_colors(keep)
     print(f"    图片主色：本次新增 {ok}、失败 {fail}，共 {len(keep)} 张 → {OUT.relative_to(ROOT)}")
     return 0 if fail == 0 else 1
 

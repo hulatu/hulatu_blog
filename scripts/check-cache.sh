@@ -31,7 +31,7 @@ header "② 首页 /?cb=随机（绕过缓存，看源站真实版本）"
 H_CB=$(fetch "$HOST/?cb=$RANDOM$RANDOM")
 printf '%s\n' "$H_CB" | grep -iE '^(HTTP/[0-9.]+ |cf-cache-status:|age:|cache-control:|last-modified:)' | sed 's/^/    /'
 
-header "③ 其它页面（对照组，正常应该都是 DYNAMIC）"
+header "③ 归档页（HTML 按 _headers 走 300 秒短缓存，可能为 HIT / MISS / EXPIRED / DYNAMIC）"
 for p in /posts/ /archive/; do
   st=$(val "$(fetch "$HOST$p")" 'cf-cache-status:')
   printf '    %-12s %s\n' "$p" "${st:-无响应}"
@@ -39,7 +39,7 @@ done
 
 header "④ /index.json（搜索索引，按构建版本取）"
 INDEX_HTML=$(curl -s -m "$TIMEOUT" "$HOST/" 2>/dev/null)
-INDEX_VER=$(printf '%s' "$INDEX_HTML" | grep -o 'name=search-index-version[^>]*' | head -1 | sed -n 's/.*content="\{0,1\}\([^" >]*\).*/\1/p')
+INDEX_VER=$(printf '%s' "$INDEX_HTML" | grep -o 'name=index-version[^>]*' | head -1 | sed -n 's/.*content="\{0,1\}\([^" >]*\).*/\1/p')
 INDEX_URL="$HOST/index.json"
 [ -n "$INDEX_VER" ] && INDEX_URL="$INDEX_URL?v=$INDEX_VER"
 echo "    version: ${INDEX_VER:-未找到} -> $INDEX_URL"
@@ -84,7 +84,7 @@ fi
 if [ "$ST_ROOT" = "HIT" ] && [ -n "${AGE_ROOT:-}" ] && [ "$AGE_ROOT" -le 300 ] 2>/dev/null; then
   echo
   echo "    ✅ 首页命中边缘缓存且在 TTL 内（cf-cache-status: HIT, age: ${AGE_ROOT}s ≤ 300）"
-  echo "       这是 MAINTENANCE.md 第 5 节写的目标状态：边缘 TTL 300 秒。"
+  echo "       这是 MAINTENANCE.md「缓存与响应头」写的目标状态：边缘 TTL 300 秒。"
   if [ -n "$BODY_ROOT" ] && [ -n "$BODY_CB" ] && [ "$HASH_ROOT" != "$HASH_CB" ]; then
     echo "       （两边内容不一致是正常的：age 还没到 300，边缘副本就是上一次回源的结果）"
   fi
@@ -102,12 +102,12 @@ elif [ "$ST_ROOT" = "HIT" ] && [ -n "${AGE_ROOT:-}" ] && [ "$AGE_ROOT" -gt 900 ]
   echo "          填 https://hulatu.com/"
   echo "    根治：Caching → Cache Rules → 检查有没有别的规则把边缘 TTL 设长了，"
   echo "          只保留一条：路径结尾为 / → 符合条件则缓存 → 边缘 TTL 300 秒。"
-  echo "    （完整说明见 MAINTENANCE.md 第 5 节「HTML 边缘缓存：300 秒」）"
+  echo "    （完整说明见 MAINTENANCE.md「缓存与响应头」与 Cloudflare 区域的缓存规则）"
   exit 1
 elif [ "$ST_ROOT" = "BYPASS" ]; then
   echo
   echo "    ❌ 后台还有「绕过缓存」的规则（cf-cache-status: BYPASS）"
-  echo "       MAINTENANCE.md 第 5 节要求 HTML 走 300 秒边缘缓存，BYPASS 与之冲突。"
+  echo "       MAINTENANCE.md「缓存与响应头」要求 HTML 走 300 秒边缘缓存，BYPASS 与之冲突。"
   echo "       去 Caching → Cache Rules 删掉 bypass_cache_for_html，改成「符合条件则缓存 + 边缘 TTL 300」。"
   exit 1
 elif [ "$ST_ROOT" = "HIT" ] && [ -n "${AGE_ROOT:-}" ] && [ "$AGE_ROOT" -gt 300 ] 2>/dev/null; then
@@ -117,7 +117,7 @@ elif [ "$ST_ROOT" = "HIT" ] && [ -n "${AGE_ROOT:-}" ] && [ "$AGE_ROOT" -gt 300 ]
   exit 0
 elif [ "$ST_ROOT" = "DYNAMIC" ] || [ "$ST_ROOT" = "MISS" ] || [ "$ST_ROOT" = "EXPIRED" ]; then
   echo "    ⚠️  首页没进边缘缓存（cf-cache-status: ${ST_ROOT}）"
-  echo "       不是「被锁住」，但也没达到 MAINTENANCE.md 第 5 节的目标状态。"
+  echo "       不是「被锁住」，但也没达到 MAINTENANCE.md「缓存与响应头」的目标状态。"
   echo "       若后台 Cache Rule 已配好，第二次请求应该变成 HIT；一直是 DYNAMIC 说明规则没命中。"
   exit 0
 else

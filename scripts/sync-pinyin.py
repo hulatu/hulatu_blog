@@ -132,6 +132,7 @@ def main() -> int:
     data = json.loads(DICT.read_text(encoding="utf-8")) if DICT.exists() else {}
     counts, nfiles = collect_chars()
     missing = sorted(ch for ch in counts if ch not in data)
+    stale = sorted(ch for ch in data if ch not in counts)
 
     if args.check:
         if not missing:
@@ -139,6 +140,8 @@ def main() -> int:
                 f"拼音字典完整：{len(data)} 条，覆盖 {nfiles} 个文件标题里的全部 "
                 f"{len(counts)} 个汉字"
             )
+            if stale:
+                print(f"  提示：另有 {len(stale)} 条未被当前标题使用，运行 sync-pinyin.py 可清理。")
             return 0
         print(
             f"data/pinyin.json 缺 {len(missing)} 个汉字，"
@@ -150,16 +153,22 @@ def main() -> int:
         print("  → 在 macOS 上跑 python3 scripts/sync-pinyin.py 补齐", file=sys.stderr)
         return 1
 
-    if not missing:
+    if not missing and not stale:
         print(f"拼音字典已是最新：{len(data)} 条，覆盖 {len(counts)} 个汉字（{nfiles} 个文件）")
         return 0
 
-    print(f"缺 {len(missing)} 个汉字：{''.join(missing)}")
+    if missing:
+        print(f"缺 {len(missing)} 个汉字：{''.join(missing)}")
+    if stale:
+        print(f"清理 {len(stale)} 个不再使用的字条。")
     if args.dry_run:
         print("（--dry-run，不写文件）")
         return 0
 
-    data.update(transliterate(missing))
+    for ch in stale:
+        del data[ch]
+    if missing:
+        data.update(transliterate(missing))
     write_dict(data)
     print(f"已写入 {DICT.relative_to(ROOT)}：{len(data)} 条")
     return 0

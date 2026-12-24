@@ -103,7 +103,7 @@ JUNK=$(git status --porcelain --untracked-files=all | grep -E '^\?\?' | grep -E 
 if [ -n "$JUNK" ]; then
   echo "!! 检测到不该进仓库的临时文件，已停止提交：" >&2
   printf '%s\n' "$JUNK" >&2
-  echo "   先跑 bash scripts/cleanup-junk.sh --yes，或把它们移到仓库外。" >&2
+  echo "   先把这些临时文件删除或移到仓库外，再重跑 ./publish.sh。" >&2
   exit 1
 fi
 # 只提交白名单路径：仓库是公开的，git add -A 会把任何没被 ignore 的

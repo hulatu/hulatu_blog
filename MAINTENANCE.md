@@ -32,10 +32,10 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 
 `publish.sh` 依次执行：
 
-1. `sync-pinyin.py`：补中文标题锚点字典。
+1. `sync-pinyin.py`：补中文标题锚点字典，并清理当前标题已不再使用的字条。
 2. `sync-lastmod.py`：刷新文章 `lastmod`。
-3. `sync-image-dims.py`：写 `data/image-dims.json`。
-4. `sync-image-colors.py`：写 `data/image-colors.json`。
+3. `sync-image-dims.py`：写 `data/image-dims.json`，清理 `content/` 已不再引用的图片记录。
+4. `sync-image-colors.py`：写 `data/image-colors.json`，同步清理失效主色记录。
 5. `gen-og.js`：生成每篇文章的分享卡。
 6. `preflight.sh`：临时目录构建 + `check-content.py` + `check-links.sh` + `check-html.sh` + `sync-pinyin.py --check`。**任何一项失败都不提交、不推送。**
 

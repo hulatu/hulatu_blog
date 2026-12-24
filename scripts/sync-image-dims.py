@@ -140,6 +140,13 @@ def collect_urls() -> list[str]:
                 urls.append(u)
     return urls
 
+def write_dims(data: dict[str, list[int]]) -> None:
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(
+        json.dumps({k: data[k] for k in sorted(data)}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
+    )
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true", help="全部重抓（默认只补缺的）")
@@ -151,20 +158,31 @@ def main() -> int:
     if OUT.exists():
         old = json.loads(OUT.read_text(encoding="utf-8"))
 
+    current = set(urls)
+    stale = [u for u in old if u not in current]
     missing = [u for u in urls if u not in old]
-    print(f"content/ 里共 {len(urls)} 个唯一图片 URL；已记录 {len(old)} 个；缺 {len(missing)} 个")
+    print(
+        f"content/ 里共 {len(urls)} 个唯一图片 URL；已记录 {len(old)} 个"
+        f"（失效 {len(stale)} 个）；缺 {len(missing)} 个"
+    )
 
     if args.check:
         for u in missing:
             print("  缺:", u)
-        stale = [u for u in old if u not in set(urls)]
         for u in stale:
             print("  仓库里已不再引用:", u)
         return 1 if (missing or stale) else 0
 
+    for u in stale:
+        del old[u]
+
     todo = urls if args.all else missing
     if not todo:
-        print("没有需要抓的。")
+        if stale:
+            write_dims(old)
+            print(f"已从 data/image-dims.json 清理 {len(stale)} 条失效记录。")
+        else:
+            print("没有需要抓的。")
         return 0
 
     ok = fail = 0
@@ -180,11 +198,7 @@ def main() -> int:
             fail += 1
             print(f"  [{n}/{len(todo)}] ✗ {err}  {u}")
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(
-        json.dumps({k: old[k] for k in sorted(old)}, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8",
-    )
+    write_dims(old)
     print(f"\n写入 {OUT.relative_to(ROOT)}：{len(old)} 条（本次成功 {ok} / 失败 {fail}）")
     return 0 if fail == 0 else 1
 
