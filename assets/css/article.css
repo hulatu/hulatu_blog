@@ -342,16 +342,75 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   padding-top: var(--space-6);
   border-top: 1px dotted var(--c-border);
 }
-.comments-fallback { margin: 0 0 var(--space-4); font-size: var(--text-small); color: var(--c-muted); }
-/* 评论与回复始终完整展开；站点不需要 Twikoo 页脚。 */
+/* 评论区默认收起：只显示一行「评论」+ / − 折叠条，点开才展示 Twikoo（<details> 原生展开收起）。 */
+.comments-box summary { list-style: none; }
+.comments-box summary::-webkit-details-marker { display: none; }
+.comments-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  padding-right: var(--space-4);
+  font-weight: 600;
+  color: var(--c-text);
+  cursor: pointer;
+}
+@media (hover: hover) {
+.comments-toggle:hover { color: var(--c-accent); }
+}
+.comments-toggle:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: var(--radius-xs); }
+.comments-toggle::before,
+.comments-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 12px;
+  height: 1.5px;
+  border-radius: var(--radius-xs);
+  background: currentColor;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.comments-toggle::before { transform: translateY(-50%); }
+.comments-toggle::after { transform: translateY(-50%) rotate(90deg); }
+.comments-box[open] .comments-toggle::after { transform: translateY(-50%) rotate(0deg); }
+@media (prefers-reduced-motion: reduce) {
+.comments-toggle::before,
+.comments-toggle::after { transition: none; }
+}
+.comments-body { padding-top: var(--space-4); }
+/* 欢迎语放回折叠条同一行、靠右，与折叠条等高 44px；窄屏放不下，直接收起。 */
+.comments-head { position: relative; }
+.comments-hint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 44px;
+  max-width: calc(100% - 4.5rem);
+  text-align: right;
+  font-family: var(--font-nav);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--c-muted);
+}
+.comments-hint > * { margin: 0; font-size: inherit; line-height: inherit; }
+@media (max-width: 600px) {
+.comments-hint { display: none; }
+}
+/* 评论内容与回复完整展开（不折叠单条长评论）；站点不需要 Twikoo 页脚。 */
 .comments-body .twikoo .tk-content,
 .comments-body .twikoo .tk-replies { max-height: none; overflow: visible; }
 .comments-body .twikoo .tk-expand-wrap,
 .comments-body .twikoo .tk-footer { display: none; }
-/* 评论数量与排序行上方：用一条站点边框色细线分开提交区与评论列表。 */
+/* 提交区与评论列表之间：与评论区上方的点状分割线同款（1px dotted --c-border）。 */
 .comments-body .twikoo .tk-comments-title {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--c-border);
+  border-top: 1px dotted var(--c-border);
 }
 /* 只调整评论提交栏：表情、Markdown 在左，提示居中留白，预览与发送靠右。 */
 .comments-body .twikoo .tk-submit > .tk-row.actions {
@@ -370,7 +429,6 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   gap: var(--space-2);
   margin: 0;
 }
-.comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) > .tk-submit-action-icon.__markdown { margin-right: auto; }
 .comments-body .twikoo .tk-submit > .tk-row.actions .tk-row-actions-start > .tk-submit-action-icon,
 .comments-body .twikoo .tk-submit > .tk-row.actions > .tk-submit-action-icon.__markdown {
   display: inline-flex;
@@ -386,18 +444,8 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   background-color: transparent;
   transition: color var(--t-fast) ease, background-color var(--t-fast) ease;
 }
-.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-submit-action-icon.__markdown { order: 2; }
-.comments-body .twikoo .tk-submit > .tk-row.actions > .comments-fallback {
-  order: 3;
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-nav);
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--c-muted);
-  text-align: left;
-}
+/* 工具按钮贴左、预览 / 发送贴右：中间由 Markdown 按钮的 auto 外边距吃掉空白（没有欢迎语占位后也要成立）。 */
+.comments-body .twikoo .tk-submit > .tk-row.actions > .tk-submit-action-icon.__markdown { order: 2; margin-right: auto; }
 .comments-body .twikoo .tk-submit > .tk-row.actions > .tk-button {
   display: inline-flex;
   align-items: center;
@@ -467,7 +515,6 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
 }
 @media (max-width: 600px) {
 .comments-body .twikoo .tk-submit > .tk-row.actions { flex-wrap: wrap; row-gap: 10px; }
-.comments-body .twikoo .tk-submit > .tk-row.actions > .comments-fallback { flex-basis: calc(100% - 84px); }
 .comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) { row-gap: 0; }
 .comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel)::before {
     content: "";
@@ -502,6 +549,19 @@ content > p:has(+ .inline-footnote) { margin-bottom: var(--space-3); }
 .inline-footnote-body p { margin: 0; }
 .inline-footnote-body p + p { margin-top: 0.4em; }
 .inline-footnote + .inline-footnote { margin-top: calc(var(--space-2) - var(--content-gap)); }
+/* 桌面端脚注默认退后半步（opacity 0.55），悬停、键盘聚焦或从编号跳转命中时点亮；触屏保持全亮。 */
+@media (hover: hover) and (pointer: fine) {
+.inline-footnote {
+    opacity: 0.55;
+    transition: opacity var(--t-fast) ease;
+  }
+.inline-footnote:hover,
+.inline-footnote:focus-within,
+.inline-footnote:target { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+.inline-footnote { transition: none; }
+}
 @media (min-width: 768px) {
 /* 页边悬挂要越过正文左边界：≥768px 取消 main 的横向裁切——此时正文左侧至少 60px（居中留白 + 24px 内边距），
    编号只探出 2em（28px），不会顶到视口，也不会产生横向滚动。 */

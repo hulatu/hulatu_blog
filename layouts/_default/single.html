@@ -14,10 +14,13 @@
   {{- end -}}
 {{- end -}}
 {{- partial "breadcrumbs.html" . -}}
+{{- /* 与列表页 post-list.html 里的列表标题同名（都取 RelPermalink 哈希），跳转时标题从列表位置过渡到文章 H1。 */ -}}
+{{- $vtTitle := "" -}}
+{{- if $longForm -}}{{- $vtTitle = printf ` style="view-transition-name: vt-title-%s"` (substr (md5 .RelPermalink) 0 10) | safeHTMLAttr -}}{{- end -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
-<h1{{ if $longForm }} class="post-title"{{ end }}>{{ $title }}</h1>
+<h1{{ if $longForm }} class="post-title"{{ end }}{{ $vtTitle }}>{{ $title }}</h1>
 {{ else }}
-<h1 class="sr-only{{ if $longForm }} post-title{{ end }}">{{ .Title }}</h1>
+<h1 class="sr-only{{ if $longForm }} post-title{{ end }}"{{ $vtTitle }}>{{ .Title }}</h1>
 {{ end }}{{ if and .Date (not .Params.hideDate) }}<p class="byline">
   {{- with $brand }}<span class="byline-item byline-brand"><a href="{{ "weekly/" | relURL }}">{{ . }}</a></span>{{- end }}
   {{- $cats := .GetTerms "categories" -}}

@@ -1,6 +1,6 @@
 # 设计规范
 
-hulatu.com 的当前视觉与版式。全站基础在 `base.css`，首页 / 列表 / 长文页族分别在 `home.css` / `lists.css` / `article.css`；周刊、页面专属、代码高亮分别在 `weekly.css` / `pages.css` / `code.css`，由模板按页合并；搜索面板在 `palette.css` 按需加载。Twikoo 基本使用自带样式，只有提交栏、隐藏页脚与取消内容折叠写在 `article.css`。本文件只记录现行规则，不记录历史版本。
+hulatu.com 的当前视觉与版式。全站基础在 `base.css`，首页 / 列表 / 长文页族分别在 `home.css` / `lists.css` / `article.css`；周刊、页面专属、代码高亮分别在 `weekly.css` / `pages.css` / `code.css`，由模板按页合并；搜索面板在 `palette.css` 按需加载。Twikoo 基本使用自带样式，只有折叠条、提交栏、点状分割线、隐藏页脚与取消单条长评论折叠写在 `article.css`。本文件只记录现行规则，不记录历史版本。
 
 ## 方向
 
@@ -62,7 +62,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
 长文排版对齐 geedea：18px / 2.0 行高、1em 块间距、900/800/700 的字重层级；代码块 16px / 1.5 行高、
 上下 8px 左右 16px 内边距；行内代码 90% 字号、600 字重、次要色、无底色；图注 0.9rem 次要色居中。
 
-圆角固定 4 档：`--radius-xs` 2px / `--radius-md` 6px / `--radius-pill` 999px / `--radius-round` 50%。阴影分 `--shadow-sm / md / lg` 三层，深色模式只覆盖这三层；焦点环用 `--ring-soft / strong / border / accent`，不混进阴影。动效时长 `--t-fast` .15s / `--t-base` .2s / `--t-slow` .25s，只用于悬停、聚焦与浮层显隐过渡；没有入场动画、滚动动画或跨页转场。
+圆角固定 4 档：`--radius-xs` 2px / `--radius-md` 6px / `--radius-pill` 999px / `--radius-round` 50%。阴影分 `--shadow-sm / md / lg` 三层，深色模式只覆盖这三层；焦点环用 `--ring-soft / strong / border / accent`，不混进阴影。动效时长 `--t-fast` .15s / `--t-base` .2s / `--t-slow` .25s，只用于悬停、聚焦与浮层显隐过渡；没有入场动画和滚动动画。跨页只有原生 View Transitions 的整页淡入淡出与标题联动（见文末）。
 
 ## 页面骨架
 
@@ -148,6 +148,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   14px 次要色、行高 1.5；编号 `[n]` 与脚注文字同字号、占左列，≥768px 时整块左移 2em（28px）、编号挂进页边、正文仍与段落左边对齐
   （为此在 ≥768px 把长文页的 `main` 横向裁切改为 `visible`，编号探出正文左边界 28px，仍不出视口）；
   正文引用编号带方括号，点编号跳到脚注、点 ↩︎ 回到引用处。找不到落脚段落（如写在引用块里）的脚注仍留在文末 `.footnotes` 兜底。
+  桌面端（`hover: hover` 且 `pointer: fine`）脚注默认 `opacity: 0.55`，悬停、键盘聚焦（`:focus-within`）或锚点命中（`:target`）时点亮到 1；触屏保持全亮，减少动态效果时不做过渡。
 - 视口上下边缘渐隐（2026-12-25）：长文页有两块 `position: fixed` 的 `.page-fade`（88px，≤600px 56px，`pointer-events: none`，z-index 20），
   从背景色渐到透明。初始 `is-hidden`，由 `motion.js` 在滚过页头（scrollY ≥ 140）后显示顶部、距页底不足 120px 时隐藏底部，
   避免盖住页头导航与页脚链接；无 JS、打印、减少动态效果时都不出现或不做过渡。
@@ -237,15 +238,16 @@ RSS / 关于 / 写信 / 隐私 / 地图 / 开往 + 版权行。首页不显示�
 
 ### 评论
 
-Twikoo 以原生样式为底（2026-12-24）：评论列表、输入区、头像、站长标签、排序、操作图标、加载动画和弹层继续使用组件自带样式，仓库没有 `comments.css`。`article.css` 只做四处局部适配：评论区留白、隐藏页脚、取消内容折叠、重排提交栏。
+Twikoo 以原生样式为底（2026-12-24）：评论列表、输入区、头像、站长标签、排序、操作图标、加载动画和弹层继续使用组件自带样式，仓库没有 `comments.css`。`article.css` 只做局部适配：评论区留白与点状分割线、默认收起的折叠条、隐藏页脚、取消单条长评论折叠、重排提交栏。
 
 - **表情与面板**：D1 的 `SHOW_EMOTION=true`，恢复 Twikoo 默认 OwO 表情按钮；默认从 `https://owo.imaegoo.com/owo.json` 读取颜文字、Emoji、Bilibili 三组数据（2026-12-24 实测 85 项，Bilibili 21 张图可加载）。图片上传 `SHOW_IMAGE` 仍关闭。
-- **始终展开**：评论区不包 `details / summary`；长评论 `.tk-content` 与回复串 `.tk-replies` 取消 `max-height` 和裁切，`.tk-expand-wrap` 的展开 / 收起入口隐藏，所有回复默认完整显示。`.tk-footer`（Powered by Twikoo）隐藏。
-- **评论分隔**：`.tk-comments-title`（「N 条评论」与排序操作所在行）顶部加 1px `--c-border` 细线，线上方承接表单的原生留白，线下用 16px 内边距与列表标题拉开距离；颜色随深浅模式切换。
-- **提交栏布局**：只适配 `.tk-submit > .tk-row.actions`。左侧是 34px 圆形幽灵按钮（表情、Markdown），中间是 13px 无衬线次要文字色的欢迎提示，右侧是 34px 高胶囊按钮「预览」「发送」：预览为强调色描边，发送为强调色实底、`--c-bg` 文字，禁用时回到次要文字、浅底与边框；悬停、焦点环和深浅模式沿用站点变量。回复时「取消」使用中性描边，与预览、发送成组。
-- **窄屏**：≤600px 时，表情 / Markdown 与欢迎提示占第一行，预览、发送靠右放第二行；回复表单没有欢迎提示，工具图标在第一行，取消 / 预览 / 发送三按钮在第二行右对齐。提示、工具栏与按钮用 8px 间距，回复表单用零高换行节点保持相同间距。
-- **懒加载**：`twikoo.js` 用 `IntersectionObserver` 观察 `#comments-slot`，`rootMargin: 300px 0px`，评论区距视口 300px 内才加载本地 Twikoo 脚本并初始化；触发一次后断开观察。在此之前不请求 Twikoo 脚本或评论数据；不支持 `IntersectionObserver` 时直接加载，预渲染阶段等 `prerenderingchange` 后再观察。
-- **欢迎语**：模板先把欢迎与邮件兜底文案放在评论区上方；Twikoo 表单渲染后，`twikoo.js` 把同一个节点移到原生 `.tk-send` 前（`.tk-row.actions` 内），CSS 的 `order` 再把它排在工具与按钮之间。`MutationObserver` 在 Vue 重绘后补回位置；若 Twikoo 未加载成功，文案继续留在上方作为兜底。
+- **评论区默认收起**（2026-12-25 恢复）：Twikoo 整体包在 `<details class="comments-box" id="comments-box">` 里，默认关闭，只露出一行 44px 的「评论」折叠条（`.comments-toggle`，右侧 + / − 两条 12px 细线，展开时竖线转平）；`aria-expanded` 随 `toggle` 事件同步；URL 带 `#comments` 或 `#comments-box` 时自动展开。展开后 `.comments-body` 顶部留 16px。
+- **评论内容始终展开**：单条长评论 `.tk-content` 与回复串 `.tk-replies` 取消 `max-height` 和裁切，`.tk-expand-wrap` 的展开 / 收起入口隐藏，所有回复默认完整显示。`.tk-footer`（Powered by Twikoo）隐藏。
+- **评论分隔**：`.tk-comments-title`（「N 条评论」与排序操作所在行）顶部加 1px `dotted --c-border` 点状细线，与评论区上方的 `.comments-wrap` 点状分割线同一款式；线下用 16px 内边距与列表标题拉开距离；颜色随深浅模式切换。
+- **提交栏布局**：只适配 `.tk-submit > .tk-row.actions`。左侧是 34px 圆形幽灵按钮（表情、Markdown），右侧是 34px 高胶囊按钮「预览」「发送」：预览为强调色描边，发送为强调色实底、`--c-bg` 文字，禁用时回到次要文字、浅底与边框；悬停、焦点环和深浅模式沿用站点变量。工具组与按钮之间由 Markdown 按钮的 `margin-right: auto` 拉开（欢迎语已移回折叠条，不再占提交栏弹性空间）。回复时「取消」使用中性描边，与预览、发送成组。
+- **窄屏**：≤600px 时提交栏允许换行（行距 10px）、间距统一 8px；回复表单带「取消 / 预览 / 发送」三按钮时用零高换行节点把按钮整体换到下一行并靠右。
+- **懒加载**：`twikoo.js` 用 `IntersectionObserver` 观察折叠条本身（`#comments-box`，收起时也有 44px 高度），`rootMargin: 300px 0px`，距视口 300px 内即加载本地 Twikoo 脚本并初始化——**不要求评论区已点开**（没有点开也预加载），触发一次后断开观察；点开折叠时若尚未加载，`toggle` 事件也会触发初始化。不支持 `IntersectionObserver` 时直接加载，预渲染阶段等 `prerenderingchange` 后再观察。
+- **欢迎语**：模板把欢迎与邮件兜底文案放在折叠条右侧（`.comments-head` 内的 `.comments-hint`，绝对定位到右上，与 44px 折叠条等高、右对齐、13px 次要文字色）；折叠和展开时都停在那一行，不跟着正文滚动。`≤600px` 一行放不下，直接隐藏；写信入口沿用页脚的 `.hello`（mailto + 复制邮箱）。
 
 ### 图片
 
@@ -265,7 +267,8 @@ Twikoo 以原生样式为底（2026-12-24）：评论列表、输入区、头像
 
 ### 交互
 
-- 页面切换只做整页 0.18s 淡入淡出（原生 `@view-transition`，`prefers-reduced-motion: reduce` 时关闭）；首屏不做入场动画，没有滚动时间线、骨架闪烁或图片淡入。
+- 页面切换只做原生 `@view-transition`：整页 0.18s 淡入淡出，加标题联动（2026-12-25）——列表页 `.post-item-title` 与文章页 H1 带同一个 `view-transition-name: vt-title-<RelPermalink 的 md5 前 10 位>`，
+  点进文章时标题从列表位置过渡到标题位置（`::view-transition-group(*)` 0.22s、`--ease-out`）；不支持的浏览器自动降级为整页淡入。`prefers-reduced-motion: reduce` 时全部关闭。首屏不做入场动画，没有滚动时间线、骨架闪烁或图片淡入。
 - 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），只在按下指针时触发（`conservative`）；不整页预渲染，避免提前执行脚本。
 - 所有动效尊重 `prefers-reduced-motion`。
 - 悬停效果全部收在 `@media (hover: hover)` 内：触摸端点过的列表标题、照片不再保持悬停态；

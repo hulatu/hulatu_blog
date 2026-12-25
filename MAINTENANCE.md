@@ -171,7 +171,7 @@ archetypes/             新文章 / 周刊模板
 
 ## 当前依赖
 
-- Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管；评论区始终显示，距视口 300px 内才开始加载脚本与数据。评论以原生样式为底，`article.css` 只适配提交栏、隐藏组件页脚并强制评论 / 回复完整展开；`twikoo.js` 负责懒加载，并在表单出现后把欢迎语移到操作栏。
+- Twikoo：Cloudflare Workers + D1 评论，前端脚本本地托管；评论区默认收起，点击「评论」展开；距视口 300px 内即预加载脚本与数据（未点开也加载）。评论以原生样式为底，`article.css` 只适配提交栏、折叠条与点状分割线、隐藏组件页脚并强制评论 / 回复完整展开；欢迎 / 写信提示固定在折叠条右侧（≤600px 隐藏）；`twikoo.js` 只负责折叠开合与懒加载。
 - GoatCounter：访问统计，走 `/stats/` 同源代理，尊重 DNT / GPC；前台不展示单篇阅读数。
 - 图片：Cloudflare R2 + Image Resizing。
 - Functions：统计代理（`/stats/*`）。www 跳转由 Cloudflare 区域规则处理。订阅源不做内容协商。

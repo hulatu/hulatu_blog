@@ -9,7 +9,7 @@
   {{- range $pages }}
   <li class="post-item"{{ if $withCats }} data-cats="{{ delimit .Params.categories " " }}"{{ end }}>
     <div class="post-item-main">
-      <a class="post-item-title" href="{{ .RelPermalink }}">{{ if $hookOnly }}{{ partial "weekly-hook.html" .Title }}{{ else }}{{ partial "weekly-title.html" .Title }}{{ end }}</a>
+      <a class="post-item-title" href="{{ .RelPermalink }}" style="view-transition-name: vt-title-{{ substr (md5 .RelPermalink) 0 10 }}">{{ if $hookOnly }}{{ partial "weekly-hook.html" .Title }}{{ else }}{{ partial "weekly-title.html" .Title }}{{ end }}</a>
     </div>
     <time class="post-item-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $dateFmt }}</time>
   </li>

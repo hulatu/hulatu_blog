@@ -187,9 +187,16 @@ html { scroll-behavior: auto; }
   animation-duration: 0.18s;
   animation-timing-function: var(--ease-out);
 }
+/* 页间标题联动：列表项（.post-item-title）与文章 H1 带同名 view-transition-name，
+   点进文章时标题从列表位置过渡到新页标题位置；不支持的浏览器自动降级为整页淡入。 */
+::view-transition-group(*) {
+  animation-duration: 0.22s;
+  animation-timing-function: var(--ease-out);
+}
 @media (prefers-reduced-motion: reduce) {
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; }
+::view-transition-old(*),
+::view-transition-new(*),
+::view-transition-group(*) { animation: none; }
 }
 body {
   margin: 0 auto;
