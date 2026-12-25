@@ -120,6 +120,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   桌面端用 `.wk-no` 的 `min-width: 2.3em` 对齐；手机端标题改为两列网格，期号在左、可换行标题在右并悬挂对齐。
 - 相关文章标题在桌面端仍是单行省略；**移动端 ≤480px 显示完整标题，日期放到标题下方一行**，不再截断标题，也不挤压标题宽度。
 - 列表不加分隔线，靠 12px 间距区分。
+- 屏外跳过渲染（2026-12-25，参考 geedea `.lazy-render`）：通用工具类 `.lazy-render { content-visibility: auto; contain-intrinsic-size: auto 500px }` 写在 `base.css`；长列表 `.post-item` 都带这个类，兜底高度在 `lists.css` 改为 `auto 28px`（内容盒：单行标题行高 28px，加上下各 12px 内边距恰好 52px），滚近视口才排版绘制。
 - 归档（`/archive/`）单列按日期倒序；顶部筛分类，无 JS 时链接到该分类页。周刊、分类词条、精选按日期倒序。
 - 精选页只输出 `featured: true` 的文章，按日期倒序，只显示标题 + 日期；周刊在这里去掉「#N 发条周刊 |」前缀，只留标题（`weekly-hook.html`），避免短列表里全是同一个前缀。
 
@@ -135,6 +136,7 @@ hero 26（首页自述）、stat 26（数字墙）——它们不参与标题层
   （`.byline-brand`，链到 `/weekly/`，与分类同款「次要色 → 悬停强调色」）。H1 只留真正的标题——
   一条 24 字的周刊标题从 2 行变 1 行（移动端 4 行变 2 行）。`<title>` / og:title 仍是完整原标题，SEO 不受影响。
 - byline：16px（`--text-ui`）、次要文字色、`margin: 12px 0 32px`。分类 / 品牌、日期依次排列，只靠 16px 间距分隔；不显示更新时间和阅读数。
+  周刊可选填最多 1 个 `categories`（取值同 8 个分类，不默认「周刊」）：有分类时排成「发条周刊 · 分类 · 日期」，并进入对应分类词条页、面包屑与结构化数据；不填时只有品牌与日期。
 - 文末区块：正文后 `--space-8`（48px）进入「支持作者」按钮（`.post-actions`），再后面是评论区。
   2026-12-25 起移除「上一篇 / 下一篇」板块（用户觉得累赘，模板与样式都已删）。
   评论区 `.comments-wrap` 上方有一条**浅色点状分割线**：`margin-top: 48px; padding-top: 32px; border-top: 1px dotted var(--c-border)`。
@@ -269,7 +271,8 @@ Twikoo 以原生样式为底（2026-12-24）：评论列表、输入区、头像
 
 - 页面切换只做原生 `@view-transition`：整页 0.18s 淡入淡出，加标题联动（2026-12-25）——列表页 `.post-item-title` 与文章页 H1 带同一个 `view-transition-name: vt-title-<RelPermalink 的 md5 前 10 位>`，
   点进文章时标题从列表位置过渡到标题位置（`::view-transition-group(*)` 0.22s、`--ease-out`）；不支持的浏览器自动降级为整页淡入。`prefers-reduced-motion: reduce` 时全部关闭。首屏不做入场动画，没有滚动时间线、骨架闪烁或图片淡入。
-- 文章 / 周刊链接用 Speculation Rules 预取（prefetch，不 prerender），只在按下指针时触发（`conservative`）；不整页预渲染，避免提前执行脚本。
+- 链接预取用本地托管的 instant.page v5.2.0（`js/vendor/instant-page-5.2.0.min.js`，全站 `defer` + SRI），设置与 geedea 一致：桌面悬停 65ms 后预取（移出取消），触屏 `touchstart` 预加载；支持 Speculation Rules 的浏览器按单条链接注入 `{"prefetch":[{"source":"list","urls":[url]}]}`，其余回退 `<link rel="prefetch" as="document" fetchpriority="high">`。跳过外链、带查询串的站内链接、同页锚点和 `data-no-instant` 链接；RSS 图标、支持作者赞赏码、二维码链接都标了 `data-no-instant`。不整页预渲染。
+- 预连接：正文引用图床时预连接 `img.hulatu.com`；带评论区的长文页（posts / weekly 且未关闭评论）在 head 里 `preconnect` Twikoo 后端 `twk.hulatu.com`（`crossorigin`，让 CORS fetch 复用连接）。
 - 所有动效尊重 `prefers-reduced-motion`。
 - 悬停效果全部收在 `@media (hover: hover)` 内：触摸端点过的列表标题、照片不再保持悬停态；
   与 `:focus-visible` / `.is-open` 合写的规则拆开，键盘与点按状态不受影响。

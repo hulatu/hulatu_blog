@@ -10,12 +10,10 @@
 
   {{- $catName := "" -}}
   {{- $catURL := "" -}}
-  {{- if ne .Type "weekly" -}}
-    {{- with .GetTerms "categories" -}}
-      {{- $first := index . 0 -}}
-      {{- $catName = $first.LinkTitle -}}
-      {{- $catURL = $first.RelPermalink -}}
-    {{- end -}}
+  {{- with .GetTerms "categories" -}}
+    {{- $first := index . 0 -}}
+    {{- $catName = $first.LinkTitle -}}
+    {{- $catURL = $first.RelPermalink -}}
   {{- end -}}{{- $items := slice
     (dict "@type" "ListItem" "position" 1 "name" "首页" "item" .Site.Home.Permalink)
     (dict "@type" "ListItem" "position" 2 "name" $sectionName "item" (absURL $sectionURL)) -}}

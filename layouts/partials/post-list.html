@@ -7,7 +7,7 @@
 
 <ul class="post-list"{{ with $id }} id="{{ . }}"{{ end }}>
   {{- range $pages }}
-  <li class="post-item"{{ if $withCats }} data-cats="{{ delimit .Params.categories " " }}"{{ end }}>
+  <li class="post-item lazy-render"{{ if $withCats }} data-cats="{{ delimit .Params.categories " " }}"{{ end }}>
     <div class="post-item-main">
       <a class="post-item-title" href="{{ .RelPermalink }}" style="view-transition-name: vt-title-{{ substr (md5 .RelPermalink) 0 10 }}">{{ if $hookOnly }}{{ partial "weekly-hook.html" .Title }}{{ else }}{{ partial "weekly-title.html" .Title }}{{ end }}</a>
     </div>

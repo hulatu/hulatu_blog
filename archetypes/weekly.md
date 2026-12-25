@@ -5,6 +5,7 @@ lastmod: {{ .Date }}
 slug: ""
 summary: ""
 description: ""
+categories: []
 featured: false
 draft: true
 brief:

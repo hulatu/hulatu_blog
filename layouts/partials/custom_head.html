@@ -9,6 +9,11 @@
 <link rel="dns-prefetch" href="https://img.hulatu.com">
   {{- end -}}
 {{- end }}
+{{- /* 评论后端预连接：仅带评论区的长文页，提前和 Twikoo API 建连；fetch 是 CORS 模式，要 crossorigin 才能复用连接 */ -}}
+{{- $hasComments := and site.Params.twikoo.envId .IsPage (in (slice "posts" "weekly") .Type) (ne .Params.comments false) -}}
+{{- if $hasComments }}
+<link rel="preconnect" href="{{ site.Params.twikoo.envId }}" crossorigin>
+{{- end }}
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfbf9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110">
 <link rel="ard" href="/.well-known/ard.json">
@@ -49,9 +54,12 @@
 {{- with site.Params.analytics }}{{ with .goatcounter }}
 <meta name="goatcounter" content="{{ . }}">
 {{- end }}{{ end }}
-{{- /* 脚本：head.js 全站加载；其余脚本只在页面实际用到时加载 */ -}}
+{{- /* 脚本：head.js 与 instant.page 全站加载；其余脚本只在页面实际用到时加载 */ -}}
 {{- $headJS := resources.Get "js/head.js" | minify | fingerprint }}
 <script src="{{ $headJS.RelPermalink }}" integrity="{{ $headJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- /* 悬停预取：本地 instant.page v5.2.0，设置同 geedea（悬停 65ms 预取、touchstart 预加载、跳过外链 / 带查询串 / 同页锚点 / data-no-instant） */ -}}
+{{- $instantJS := resources.Get "js/vendor/instant-page-5.2.0.min.js" | fingerprint }}
+<script src="{{ $instantJS.RelPermalink }}" integrity="{{ $instantJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- if .IsPage }}
 {{- $tocEnabled := default .Site.Params.toc .Params.toc }}
 {{- $rawToc := .TableOfContents }}
@@ -66,4 +74,3 @@
 <script src="{{ $motionJS.RelPermalink }}" integrity="{{ $motionJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
 <noscript><style>#hlOpenCmdBtn{display:none}</style></noscript>
-<script type="speculationrules">{"prefetch":[{"source":"document","where":{"or":[{"href_matches":"/"},{"href_matches":"/posts/*"},{"href_matches":"/weekly/*"},{"href_matches":"/archive/"},{"href_matches":"/about/"},{"href_matches":"/categories/"},{"href_matches":"/roll/"},{"href_matches":"/featured/"},{"href_matches":"/map/"}]},"eagerness":"conservative"}]}</script>

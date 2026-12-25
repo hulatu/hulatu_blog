@@ -1,7 +1,7 @@
 """校验文章与周刊的 front matter 约定。
 
 只读取 content/posts/*.md 与 content/weekly/*.md（跳过 _index.md），
-检查分类白名单、一篇一个分类、禁止 tags/series、必填字段和 ASCII slug。
+检查分类白名单、文章一篇一个分类（周刊可选一个）、禁止 tags/series、必填字段和 ASCII slug。
 """
 
 from __future__ import annotations
@@ -40,9 +40,13 @@ def field(fm: str, key: str) -> str | None:
 
 def categories(fm: str) -> list[str]:
     match = re.search(r"^categories:\s*\[(.*?)\]\s*$", fm, re.M)
-    if not match:
-        return []
-    return [x for x in re.findall(r'"([^"]*)"|\'([^\']*)\'', match.group(1)) for x in x if x]
+    if match:
+        return [x for x in re.findall(r'"([^"]*)"|\'([^\']*)\'', match.group(1)) for x in x if x]
+    # 兼容 YAML 块写法：categories: 换行后 - 分类
+    block = re.search(r"^categories:\s*\n((?:[ \t]*-[ \t]*.*\n?)+)", fm, re.M)
+    if block:
+        return [v.strip().strip("\"'") for v in re.findall(r"^[ \t]*-[ \t]*(.+?)\s*$", block.group(1), re.M) if v.strip()]
+    return []
 
 
 def main() -> int:
@@ -69,16 +73,20 @@ def main() -> int:
         if re.search(r"^series:", fm, re.M):
             errors.append(f"{rel}: 不允许 series 字段")
 
+        cats = categories(fm)
         if is_weekly:
-            if re.search(r"^categories:", fm, re.M):
-                errors.append(f"{rel}: 周刊不允许 categories")
+            # 周刊分类可选：最多填一个，取值同 8 个固定分类；不填就不归入任何分类（没有「周刊」默认分类）。
+            if len(cats) > 1:
+                errors.append(f"{rel}: 周刊 categories 最多填 1 个，实际 {len(cats)} 个")
+            for cat in cats:
+                if cat not in ALLOWED_CATEGORIES:
+                    errors.append(f"{rel}: 未知分类「{cat}」")
             slug_value = field(fm, "slug")
             if slug_value and not WEEKLY_SLUG_RE.fullmatch(slug_value):
                 errors.append(f"{rel}: 周刊 slug 必须是 newsletter-N，实际「{slug_value}」")
             if '<div class="weekly-outro">' in text:
                 errors.append(f"{rel}: 周刊正文不要再手写 weekly-outro 区块")
         else:
-            cats = categories(fm)
             if len(cats) != 1:
                 errors.append(f"{rel}: 必须且只能有一个 categories，实际 {len(cats)} 个")
             for cat in cats:

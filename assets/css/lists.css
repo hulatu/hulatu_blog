@@ -40,6 +40,8 @@
   padding: var(--space-3) 0;
 }
 .post-item[hidden] { display: none; }
+/* 长列表每项跳过屏外渲染：兜底高度按内容盒算，28px（单行标题行高）+ 上下各 12px 内边距 = 52px，比通用 500px 更准。 */
+.post-item.lazy-render { contain-intrinsic-size: auto 28px; }
 .post-item-main { min-width: 0; }
 .post-item-title {
   display: block;

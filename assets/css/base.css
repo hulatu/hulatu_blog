@@ -674,6 +674,8 @@ content :is(h2, h3, h4),
 content sup[id^="fnref"] {
   scroll-margin-top: var(--space-5);
 }
+/* 屏外区块跳过渲染（参考 geedea）：滚近视口才排版绘制；auto 记住已渲染过的高度，首次用兜底值。 */
+.lazy-render { content-visibility: auto; contain-intrinsic-size: auto 500px; }
 .list-intro { margin: var(--page-gap) 0; color: var(--c-text); }
 .list-intro p { margin: 0 0 0.6em; }
 content pre,

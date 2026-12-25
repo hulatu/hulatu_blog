@@ -27,10 +27,10 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
 - `slug` 留空时由文件名兜底；英文文件名更稳。
-- `summary` / `description` / `categories` 要填。
+- `summary` / `description` 要填；文章必须填 1 个 `categories`，周刊可选填最多 1 个（不默认「周刊」）。
 - 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。
 - 不使用 `series` 字段；文章只按 `categories` 归类。
-- 周刊不填 `categories`（archetype 已移除该字段）。
+- 周刊的 `categories` 可留空（archetype 默认 `[]`）；填了就和文章一样进入分类词条页、byline、面包屑与结构化数据。
 - 正文标题最多三级（`#`–`###`）；更深的 `####` 及以下会渲染成加粗段落，不再产生 H4–H6。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。
 - 中文标题锚点由 `data/pinyin.json` 计算；缺字跑 `python3 scripts/sync-pinyin.py`。

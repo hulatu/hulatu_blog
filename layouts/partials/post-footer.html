@@ -7,7 +7,7 @@
 <div class="post-actions">
   {{- if $donate }}
   <span class="qr-pop qr-pop--center">
-    <a class="post-action-btn" href="{{ site.Params.actions.donate }}" target="_blank" rel="noopener" aria-label="支持作者：打开微信赞赏码">{{ partial "page-mark.html" "heart" }}<span>支持作者</span></a>
+    <a class="post-action-btn" href="{{ site.Params.actions.donate }}" target="_blank" rel="noopener" data-no-instant aria-label="支持作者：打开微信赞赏码">{{ partial "page-mark.html" "heart" }}<span>支持作者</span></a>
     <span class="qr-card" aria-hidden="true" style="{{ printf "--qr-image:url('%s')" site.Params.actions.donate | safeCSS }}"></span>
   </span>
   {{- end }}

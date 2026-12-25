@@ -2,6 +2,6 @@
 {{- $text := .Get "text" | default "查看二维码" -}}
 {{- $label := .Get "label" | default $text -}}
 <span class="qr-pop">
-  <a class="qr-link" href="{{ $qr }}" target="_blank" rel="noopener" aria-label="{{ $label }}">{{ $text }}</a>
+  <a class="qr-link" href="{{ $qr }}" target="_blank" rel="noopener" data-no-instant aria-label="{{ $label }}">{{ $text }}</a>
   <span class="qr-card" aria-hidden="true" style="{{ printf "--qr-image:url('%s')" $qr | safeCSS }}"></span>
 </span>

@@ -18,7 +18,12 @@
 {{- $vtTitle := "" -}}
 {{- if $longForm -}}{{- $vtTitle = printf ` style="view-transition-name: vt-title-%s"` (substr (md5 .RelPermalink) 0 10) | safeHTMLAttr -}}{{- end -}}
 {{ if not .Params.menu }}{{ if not .Params.hideTitle }}
-<h1{{ if $longForm }} class="post-title"{{ end }}{{ $vtTitle }}>{{ $title }}</h1>
+{{- /* 长文与独立页分开写：模板动作不能紧贴标签名，否则 html/template 会把 <h1> 输出成 <h1zgotmplz>。 */ -}}
+{{- if $longForm -}}
+<h1 class="post-title"{{ $vtTitle }}>{{ $title }}</h1>
+{{- else -}}
+<h1>{{ $title }}</h1>
+{{- end -}}
 {{ else }}
 <h1 class="sr-only{{ if $longForm }} post-title{{ end }}"{{ $vtTitle }}>{{ .Title }}</h1>
 {{ end }}{{ if and .Date (not .Params.hideDate) }}<p class="byline">
