@@ -1,6 +1,6 @@
 /* 左侧竖条与正文引用框统一：2px 次要墨色（--c-muted），不用强调蓝。 */
 .weekly-brief {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--content-gap);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--c-border);
   border-left: 2px solid var(--c-muted);
@@ -31,7 +31,7 @@
   padding: 0.25rem 0;
   color: var(--c-text);
   font-size: var(--text-ui);
-  line-height: 1.7;
+  line-height: var(--leading-ui);
 }
 .weekly-brief-label {
   flex: 0 0 auto;
@@ -96,7 +96,7 @@
 .weekly-subscribe-desc {
   margin: 0 0 var(--space-3);
   font-size: var(--text-ui);
-  line-height: 1.65;
+  line-height: var(--leading-ui);
   color: var(--c-muted);
 }
 .weekly-subscribe-form {
@@ -189,8 +189,8 @@
   color: var(--c-text);
   white-space: nowrap;
 }
-/* 700px 是归档头（.archive-head）的同一个数字：容器 720px 减 24px padding 正好 672px，
-   取 720 时两侧贴边、标语与期数互相挤；取 700 留出 20px 余量。 */
+/* 700px 是归档头（.archive-head）的同一个数字：容器 696px 减两侧各 24px 内边距正好 648px，
+   取 700 留出 52px 余量，标语与期数不会互相挤。 */
 @media (max-width: 700px) {
 .weekly-head { display: block; }
 .weekly-head .page-slogan { margin-bottom: var(--space-2); }
@@ -204,7 +204,7 @@
 .weekly-head .list-count {
   font-family: var(--font-primary);
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--leading-ui);
   letter-spacing: 0;
 }
 @media (max-width: 480px) {

@@ -60,15 +60,15 @@ assets/
   css/base.css          设计令牌、重置、基础排版、页头页脚、图标与通用工具
   css/home.css          首页专属
   css/lists.css         归档 / 精选 / 周刊列表 / 分类页族
-  css/article.css       文章正文、byline、目录、脚注、文末导航与评论布局
+  css/article.css       文章正文、byline、目录、脚注与评论布局
   css/weekly.css        周刊专属（周刊列表 / 周刊单页）
-  css/pages.css         关于 / 工具 / 邻居 / 404
+  css/pages.css         关于 / 邻居 / 404
   css/code.css          代码高亮与复制（含代码块的页面）
   css/palette.css       搜索面板（随 palette.js 按需注入）
   js/                   head（统一复制 / 搜索加载 / 统计 / 轻提示）、motion（锚点复制 / 内联代码断行）、toc、palette（搜索）、
                         twikoo（评论）、archive-filter、code-copy；vendor/ 放第三方脚本
   images/mermaid/       Mermaid 预渲染 SVG
-data/                   tools.yaml、photo-grid.yaml、pinyin.json、image-*.json
+data/                   photo-grid.yaml、pinyin.json、image-*.json
 static/                 _headers、_redirects、图标、分享图
 functions/              Cloudflare Functions
 scripts/                发布与检查脚本
@@ -88,7 +88,6 @@ archetypes/             新文章 / 周刊模板
 | `/featured/` | `_default/featured.html` | `featured: true` 的文章 |
 | `/posts/...` | `_default/single.html` | 文章 / 周刊单页 |
 | `/categories/` | `_default/categories.html` | 分类总览 |
-| `/tools/` | `_default/tools.html` | 工具页 |
 | 旧 `/feed/` | `static/_redirects` | 301 到 `/index.xml` / `/weekly/index.xml` |
 | `/404.html` | `layouts/404.html` | 404 |
 

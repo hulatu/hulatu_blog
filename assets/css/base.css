@@ -45,10 +45,10 @@
   --radius-pill: 999px;
   --radius-round: 50%;
 
-  /* 语义字号一律用 rem（按 16px 根字号写作等价小数，默认视觉与原来的 px 完全一致）。
-     根字号不写死，用户在浏览器里调大默认字号时全站跟着放大——网页版的 Dynamic Type。
-     正文标题（h1 / h2 / h3）直接用 rem 不走变量。
-     层级：h1（页面大标题）25 > 正文 h2 22 > h3 20 > 正文 18。
+  /* 语义字号一律用 rem（按 16px 根字号写作等价小数）。根字号不写死，用户在浏览器里
+     调大默认字号时全站跟着放大——网页版的 Dynamic Type。
+     层级（对齐 geedea）：h1 30 > 正文 h2 1.25em（22.5）> h3 1.125em（20.25）> 正文 18；
+     h2 / h3 用 em 跟着正文，移动端正文降到 16px 时标题同步降到 20 / 18。
      --text-hero（首页自述）与 --text-stat（数字墙）是展示型字号，不参与标题层级，
      所以可以比 h1 大。 */
   --text-caption: 0.75rem;
@@ -56,9 +56,15 @@
   --text-meta:    0.875rem;
   --text-ui:      1rem;
   --text-body:    1.125rem;
-  --text-h1:      1.5625rem;
+  --text-h1:      1.875rem;
   --text-hero:    1.625rem;
   --text-stat:    1.625rem;
+
+  /* 行高与块间距（参考 geedea）：长文正文 2.0（18px→36px，移动 16px→32px），
+     界面文字仍用 1.75；正文内所有块（段落、列表、引用、代码、图、表）上下间距统一 1em。 */
+  --leading-body: 2;
+  --leading-ui:   1.75;
+  --content-gap:  1em;
 
   /* Windows 没有 Songti SC / 思源宋体时，退到默认的 SimSun 在 18px 下发虚；
      把 Noto Serif SC 与微软雅黑（只接管中文字形）补进回退链末尾。 */
@@ -70,9 +76,9 @@
   --font-secondary: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
 
-  /* 正文列宽用 rem（45rem = 默认 720px）：用户调大默认字号时列宽跟着变宽，
-     保持每行字数；右侧目录与折叠断点同步用同一比例。 */
-  --width-max: 45rem;
+  /* 正文列宽用 rem（43.5rem = 默认 696px，减两侧各 24px 内边距后正文 648px，约 36 个汉字一行）：
+     用户调大默认字号时列宽跟着变宽，保持每行字数；右侧目录与折叠断点同步用同一比例。 */
+  --width-max: 43.5rem;
 
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-in:  cubic-bezier(0.32, 0, 0.67, 0);
@@ -191,7 +197,7 @@ body {
   max-width: var(--width-max);
   font-family: var(--font-primary);
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--leading-ui);
   color: var(--c-text);
   background-color: var(--c-bg);
   word-wrap: break-word;
@@ -200,6 +206,7 @@ body {
 }
 @media (max-width: 600px) {
 body { padding: 0 20px var(--space-7); }
+content { font-size: var(--text-ui); }
 }
 h1,
 h2,
@@ -235,8 +242,7 @@ a { transition: none; }
    悬停加下划线；墨色链接（导航、列表标题、分类）仍各自变强调蓝。触屏不启用 hover，避免粘滞。 */
 @media (hover: hover) {
 content a:not(.heading-anchor):hover,
-.home-intro a:hover,
-.post-nav-item:hover .post-nav-title {
+.home-intro a:hover {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -256,21 +262,25 @@ img {
 }
 /* 只对懒加载图跳过屏外渲染；首图（fetchpriority=high）不加，避免推迟 LCP 绘制 */
 content img[loading="lazy"] { content-visibility: auto; }
-/* 日期统一用等宽数字；字号跟随所在组件（byline 14px / 列表 12px），
+/* 日期统一用等宽数字；字号跟随所在组件（byline 16px / 列表 12px），
    不在这里写全局字号——曾经 time{font-size:16px} 会把 byline 里的日期顶大一号。 */
 time { font-variant-numeric: tabular-nums; }
+/* 行内代码对齐 geedea：90% 字号、600 字重、次要色，不加底色块。 */
 code {
   font-family: var(--font-secondary);
   font-size: 0.9em;
-  background-color: var(--c-bg-tint);
-  padding: 1px 4px;
-  border-radius: var(--radius-xs);
+  font-weight: 600;
+  color: var(--c-muted);
+  background-color: transparent;
+  padding: 0;
 }
 pre code {
   display: block;
   white-space: pre;
   overflow-x: auto;
   font-size: inherit;
+  font-weight: 400;
+  color: inherit;
   background: none;
   border-radius: 0;
 }
@@ -512,7 +522,7 @@ footer {
 }
 main { overflow-x: clip; }
 content {
-  line-height: 1.75;
+  line-height: var(--leading-body);
   color: var(--c-text);
   text-wrap: pretty;
 }
@@ -525,41 +535,46 @@ main :is(pre, code, kbd, samp, math, .mermaid-box, input, textarea) {
 }
 content h2,
 content h3 { text-wrap: balance; }
-/* 正文标题只靠字号、字重与留白区分，不加装饰标记；与正文左对齐。 */
+/* 正文标题只靠字号、字重与留白区分，不加装饰标记；与正文左对齐。
+   字号用 em 跟着正文，行高 2.0、上下 0.83em / 1em 与段落间距同一套节奏（对齐 geedea）。 */
 content h2 {
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-block: var(--space-6);
+  font-size: 1.25em;
+  font-weight: 800;
+  line-height: var(--leading-body);
+  margin-block: 0.83em;
 }
 content h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-block: var(--space-6);
+  font-size: 1.125em;
+  font-weight: 700;
+  line-height: var(--leading-body);
+  margin-block: 1em;
 }
-content h4 { font-size: var(--text-body); font-weight: 600; line-height: 1.4;  margin: var(--space-6) 0 var(--space-2); }
-content h5 { font-size: var(--text-ui); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
-content h6 { font-size: var(--text-ui); font-weight: 600; line-height: 1.4;  margin: var(--space-4) 0 var(--space-2); }
-content h2 + p,
-content h3 + p,
-content h4 + p,
-content h5 + p,
-content h6 + p { margin-top: 0; }
-content h2 + h3 { margin-top: var(--space-4); }
+content h4 { font-size: 1em; font-weight: 700; line-height: 1.6; margin: 1.5em 0 0.4em; }
+content h5 { font-size: 1em; font-weight: 600; line-height: 1.6; margin: 1.25em 0 0.3em; }
+content h6 { font-size: 1em; font-weight: 600; line-height: 1.6; margin: 1.25em 0 0.3em; }
 content .para-heading {
-  margin: var(--space-6) 0 var(--space-2);
-  font-weight: 600;
-  line-height: 1.5;
+  margin: 1.5em 0 0.4em;
+  font-weight: 700;
+  line-height: 1.6;
 }
 content .para-heading + * { margin-top: 0; }
-content > p { margin-bottom: var(--space-6); }
+/* 正文流里的所有块共用同一个上下间距（1em，相邻外边距折叠后仍是 1em），和 geedea 一致。 */
+content > p,
 content > ul,
 content > ol,
 content > blockquote,
-content > .image-caption {
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-6);
+content > figure,
+content > .image-caption,
+content > .table-wrap,
+content > .highlight,
+content > pre,
+content > .mermaid-box,
+content > .math-block,
+content > hr,
+content > .inline-footnote,
+content > .photo-grid,
+content > dl {
+  margin-block: var(--content-gap);
 }
 content ul,
 content ol { padding-left: 1.5em; }
@@ -618,23 +633,10 @@ body:not(.roll-page) content ul:not([class]) li > p:first-child > input[type="ch
 }
 main h1 {
   font-size: var(--text-h1);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   margin-bottom: var(--space-2);
-}
-@media (max-width: 480px) {
-content h4 { margin-top: var(--space-6); margin-bottom: var(--space-2); }
-content h2,
-content h3 { margin-block: var(--space-5); }
-content > p { margin-bottom: var(--space-5); }
-content > ul,
-content > ol,
-content > blockquote,
-content > .image-caption {
-    margin-top: var(--space-5);
-    margin-bottom: var(--space-5);
-  }
 }
 content table { font-variant-numeric: tabular-nums; line-height: 1.5; }
 content table th,
@@ -645,15 +647,16 @@ content table { font-size: var(--text-ui); line-height: 1.6; }
 content table th,
 content table td { padding: 0.55em 0.5em; }
 }
-.table-wrap { overflow-x: auto; margin: var(--space-6) 0; }
+.table-wrap { overflow-x: auto; margin-block: var(--content-gap); }
 .table-wrap > table { margin: 0; }
 content img { box-sizing: border-box; }
 .image-caption { margin: auto; }
 .image-caption figcaption {
   text-align: center;
   font-style: normal;
-  font-size: 0.85em;
-  margin-top: 0.6em;
+  font-size: 0.9rem;
+  line-height: var(--leading-ui);
+  margin-top: 0.5rem;
   color: var(--c-muted);
 }
 content .image-caption img {
@@ -667,13 +670,13 @@ content sup[id^="fnref"] {
 .list-intro { margin: var(--page-gap) 0; color: var(--c-text); }
 .list-intro p { margin: 0 0 0.6em; }
 content pre,
-content pre code { line-height: 1.6; }
+content pre code { line-height: 1.5; }
 .page-slogan {
   margin: 0 0 var(--space-2);
   padding: 0 0 0.05rem;
   color: var(--c-text);
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--leading-ui);
   letter-spacing: 0;
   text-wrap: balance;
 }
@@ -877,11 +880,10 @@ content kbd {
   border: 1px solid var(--c-border); border-bottom-width: 2px; border-radius: var(--radius-xs);
   background-color: var(--c-bg-tint); font-family: var(--font-secondary); font-size: 0.85em; line-height: 1.4; white-space: nowrap;
 }
-content dl { margin: 0 0 var(--space-6); }
-content dt { font-weight: 600; color: var(--c-text); }
+content dt { font-weight: 700; color: var(--c-text); }
 content dd { margin: 0.2em 0 0.8em 1.5em; }
 content dd:last-child { margin-bottom: 0; }
-.math-block { margin: 0 0 var(--space-6); overflow-x: auto; overflow-y: hidden; }
+.math-block { margin-block: var(--content-gap); overflow-x: auto; overflow-y: hidden; }
 @media print {
 .image-zoom-overlay { display: none !important; }
 @page { margin: 16mm 14mm; }

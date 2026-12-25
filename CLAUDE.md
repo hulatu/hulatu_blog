@@ -45,9 +45,9 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 - `content/posts/` 文章、`content/weekly/` 周刊；其余是单页。
 - `layouts/` 模板：`_default/` 页面模板、`partials/` 局部、`shortcodes/` 短代码。
-- 样式：`base.css` 全站基础；`home.css` 首页、`lists.css` 列表页族、`article.css` 长文页族由 `custom_head.html` 按页追加；`weekly.css`（周刊）、`pages.css`（关于 / 工具 / 邻居 / 404）、`code.css`（代码高亮与复制）继续按页追加，最后合并内联进 `<style>`（省掉 render-blocking 请求，别再改回外链）；`palette.css` 随搜索脚本按需注入。Twikoo 以原生样式为底，只在 `article.css` 适配提交栏、隐藏页脚并让内容始终展开。
+- 样式：`base.css` 全站基础；`home.css` 首页、`lists.css` 列表页族、`article.css` 长文页族由 `custom_head.html` 按页追加；`weekly.css`（周刊）、`pages.css`（关于 / 邻居 / 404）、`code.css`（代码高亮与复制）继续按页追加，最后合并内联进 `<style>`（省掉 render-blocking 请求，别再改回外链）；`palette.css` 随搜索脚本按需注入。Twikoo 以原生样式为底，只在 `article.css` 适配提交栏、隐藏页脚并让内容始终展开。
 - `assets/js/` 为 `head`（统一复制 / 搜索加载 / 统计 / 轻提示）、`motion`（锚点复制 / 内联代码断行）、`toc`、`palette`（搜索）、`twikoo`（评论）、`archive-filter`、`code-copy`，第三方脚本在 `vendor/`。脚本按页面需要单独加载，不再合并成 `site.js`。
-- `data/`：`tools.yaml`、`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
+- `data/`：`photo-grid.yaml`、`pinyin.json`、`image-*.json`。
 - `static/`：`_headers`、`_redirects`、图标、分享图。
 - `functions/` Cloudflare Functions：GoatCounter 统计代理；`www` 跳转由 Cloudflare 区域规则处理。
 - `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验。

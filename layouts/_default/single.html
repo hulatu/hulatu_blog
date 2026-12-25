@@ -3,7 +3,7 @@
        把它拆出来放进 byline，H1 只留真正的标题。非周刊或没有「|」的标题原样保留。 */ -}}
 {{- $title := .Title -}}{{- $brand := "" -}}{{- if and $longForm (eq .Type "weekly") -}}{{- $wp := partial "weekly-parts.html" (dict "title" $title) -}}{{- with $wp.brand }}{{ $brand = . }}{{ $title = $wp.hook }}{{ end -}}{{- end -}}
 {{- $tocEnabled := default .Site.Params.toc .Params.toc -}}
-{{- /* 目录只算一次：≤1200px 用正文顶部的 <details>，>1200px 用右侧固定侧栏。
+{{- /* 目录只算一次：≤1176px 用正文顶部的 <details>，>1176px 用右侧固定侧栏。
        两边共用同一份带拼音锚点的链接，toc.js 同步高亮。 */ -}}
 {{- $tocInner := "" -}}{{- $tocHTML := "" -}}
 {{- if $tocEnabled -}}
@@ -44,6 +44,11 @@
 
 {{- with $tocHTML }}
 <div class="toc">{{ . | safeHTML }}</div>
+{{- end }}
+
+{{- if $longForm }}
+<div class="page-fade page-fade-top is-hidden" aria-hidden="true"></div>
+<div class="page-fade page-fade-bottom is-hidden" aria-hidden="true"></div>
 {{- end }}
 
 {{ end }}

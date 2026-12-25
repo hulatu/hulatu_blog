@@ -1,0 +1,54 @@
+{{- /* 把脚注定义从文末搬到引用它的段落正下方（行内脚注），读到时视线不用跳到文末。
+       输入：渲染好的 .Content（goldmark 未压缩输出，属性带引号）。
+       goldmark 的脚注结构：<sup id="fnref:N">…</sup>（重复引用为 fnref1:N）与文末
+       <div class="footnotes" role="doc-endnotes"><hr><ol><li id="fn:N">…</li></ol></div>。
+       只处理独占一行、且不在引用块里的 <p>…</p>；找不到落点的脚注留在文末 .footnotes 兜底。 */ -}}
+{{- $html := . -}}
+{{- $marker := `<div class="footnotes" role="doc-endnotes">` -}}
+{{- $result := $html -}}
+{{- if strings.Contains $html $marker -}}
+  {{- $parts := split $html $marker -}}
+  {{- $body := index $parts 0 -}}
+  {{- $tail := index $parts 1 -}}
+  {{- $ol := index (findRE `(?s)<ol>\s*(.*)</ol>` $tail 1) 0 -}}
+  {{- $ol = replaceRE `(?s)^<ol>\s*` "" $ol -}}
+  {{- $ol = replaceRE `(?s)</ol>\s*$` "" $ol -}}
+  {{- $notes := slice -}}
+  {{- range $i, $seg := split $ol `<li id="fn:` -}}
+    {{- if gt $i 0 -}}
+      {{- $key := index (split $seg `">`) 0 -}}
+      {{- $inner := strings.TrimPrefix (printf `%s">` $key) $seg -}}
+      {{- $inner = strings.TrimSpace (strings.TrimSuffix "</li>" (strings.TrimSpace $inner)) -}}
+      {{- $ref := printf `id="fnref[0-9]*:%s"` $key -}}
+      {{- $note := printf `<div class="inline-footnote" id="fn:%s" role="doc-endnote"><span class="inline-footnote-label">[%s]</span><div class="inline-footnote-body">%s</div></div>` $key $key $inner -}}
+      {{- $notes = $notes | append (dict "key" $key "html" $note "ref" $ref) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $out := slice -}}
+  {{- $placed := dict -}}
+  {{- $inBq := false -}}
+  {{- range $line := split $body "\n" -}}
+    {{- if strings.Contains $line "<blockquote" -}}{{- $inBq = true -}}{{- end -}}
+    {{- $out = $out | append $line -}}
+    {{- if and (hasPrefix $line "<p>") (hasSuffix $line "</p>") (not $inBq) -}}
+      {{- range $n := $notes -}}
+        {{- if and (not (isset $placed $n.key)) (gt (len (findRE $n.ref $line)) 0) -}}
+          {{- $out = $out | append $n.html -}}
+          {{- $placed = merge $placed (dict $n.key true) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if strings.Contains $line "</blockquote>" -}}{{- $inBq = false -}}{{- end -}}
+  {{- end -}}
+  {{- $left := slice -}}
+  {{- range $n := $notes -}}
+    {{- if not (isset $placed $n.key) -}}
+      {{- $left = $left | append (printf `<li id="fn:%s">%s</li>` $n.key $n.html) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $result = delimit $out "\n" -}}
+  {{- if gt (len $left) 0 -}}
+    {{- $result = printf "%s%s<hr><ol>\n%s\n</ol></div>" $result $marker (delimit $left "\n") -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

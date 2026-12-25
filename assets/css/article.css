@@ -1,16 +1,10 @@
-/* 文章与长文页族：标题、byline、正文长文区块、目录、脚注、文末导航与评论；与 base.css 合并内联。 */
+/* 文章与长文页族：标题、byline、正文长文区块、目录、脚注与评论；与 base.css 合并内联。 */
+/* 文章标题与全站页面 H1 同一档：30px / 800，对齐 geedea；移动端不再缩小。 */
 main h1.post-title {
-  font-size: clamp(1.5625rem, 1.4vw + 1rem, 1.875rem);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-size: var(--text-h1);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   text-wrap: pretty;
-}
-@media (max-width: 480px) {
-main h1.post-title {
-    font-size: 1.5625rem;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-  }
 }
 /* 长文引用：墨色竖条 + 中性浅底，不再放大引号装饰。 */
 content.long-form blockquote {
@@ -81,9 +75,9 @@ div.toc {
   mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
 }
 div.toc::-webkit-scrollbar { display: none; }
-/* 断点跟随 --width-max 的 rem 比例：45rem（列宽）+ 480px（右侧目录与间隙），
-   默认 16px 根字号即 1200px，与改前一致；用户调大默认字号时同步提前折叠。 */
-@media (max-width: calc(45rem + 480px)) {
+/* 断点跟随 --width-max 的 rem 比例：43.5rem（列宽）+ 480px（右侧目录与间隙），
+   默认 16px 根字号即 1176px；用户调大默认字号时同步提前折叠。 */
+@media (max-width: calc(43.5rem + 480px)) {
 div.toc { display: none; }
 }
 .toc-nav {
@@ -185,7 +179,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
    桌面侧栏是「常驻导航」，窄屏是「按需展开」，两者共用同一份标题链接，
    跳转与折叠走原生行为，仅由 toc.js 同步当前小节高亮。 */
 .toc-mobile { display: none; }
-@media (max-width: calc(45rem + 480px)) {
+@media (max-width: calc(43.5rem + 480px)) {
 .toc-mobile {
     display: block;
     margin: 0 0 var(--space-6);
@@ -263,8 +257,8 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   column-gap: var(--space-4);
   row-gap: 0.1rem;
   font-family: var(--font-nav);
-  font-size: var(--text-meta);
-  color: var(--c-meta-faded);
+  font-size: var(--text-ui);
+  color: var(--c-muted);
   margin: var(--space-3) 0 var(--space-6);
   font-variant-numeric: tabular-nums;
 }
@@ -275,7 +269,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .dek {
   font-size: var(--text-ui);
   color: var(--c-muted);
-  line-height: 1.6;
+  line-height: var(--leading-ui);
   margin: 0.6em 0 1em;
   text-wrap: pretty;
 }
@@ -296,25 +290,8 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
     color: var(--c-accent);
   }
 }
-/* 文末区块（支持作者 / 上一篇下一篇 / 评论）共用一个上边界。 */
-content + .post-actions,
-content + .post-nav,
-content + .comments-wrap { margin-top: var(--space-8); }
-.post-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2) var(--space-5);
-  margin-top: var(--space-8);
-}
-.post-nav-item { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-.post-nav-next { text-align: right; }
-.post-nav-dir { font-size: var(--text-small); color: var(--c-muted); }
-.post-nav-title { font-size: 1em; line-height: 1.4; }
-.post-nav-empty { visibility: hidden; }
-@media (max-width: 480px) {
-.post-nav { grid-template-columns: 1fr; }
-.post-nav-next { text-align: left; }
-}
+/* 文末区块：支持作者按钮之后是评论区；评论区上方用浅色点状分割线收尾（上一篇/下一篇已移除）。 */
+content + .post-actions { margin-top: var(--space-8); }
 .heading-anchor {
   position: relative;
   display: inline-flex;
@@ -360,7 +337,11 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
 @media (prefers-reduced-motion: reduce) {
 .heading-anchor { transition: none; }
 }
-.comments-wrap { margin-top: var(--space-8); }
+.comments-wrap {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px dotted var(--c-border);
+}
 .comments-fallback { margin: 0 0 var(--space-4); font-size: var(--text-small); color: var(--c-muted); }
 /* 评论与回复始终完整展开；站点不需要 Twikoo 页脚。 */
 .comments-body .twikoo .tk-content,
@@ -496,10 +477,42 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   }
 .comments-body .twikoo .tk-submit > .tk-row.actions:has(> .tk-cancel) > .tk-button { margin-top: 10px; }
 }
+/* 脚注就近显示：定义由 inline-footnotes.html 搬到引用段落正下方，次要色小字。
+   桌面端编号挂进左侧页边，正文仍与段落左边对齐；窄屏编号占左列，正文换行对齐。 */
+.inline-footnote {
+  display: grid;
+  grid-template-columns: 1.7em minmax(0, 1fr);
+  column-gap: 0.3em;
+  align-items: start;
+  margin-block: var(--content-gap);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--c-muted);
+  scroll-margin-top: var(--space-4);
+}
+content > p:has(+ .inline-footnote) { margin-bottom: var(--space-3); }
+.inline-footnote-label {
+  font-family: var(--font-secondary);
+  font-size: 1em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.inline-footnote-body { min-width: 0; }
+.inline-footnote-body p { margin: 0; }
+.inline-footnote-body p + p { margin-top: 0.4em; }
+.inline-footnote + .inline-footnote { margin-top: calc(var(--space-2) - var(--content-gap)); }
+@media (min-width: 768px) {
+/* 页边悬挂要越过正文左边界：≥768px 取消 main 的横向裁切——此时正文左侧至少 60px（居中留白 + 24px 内边距），
+   编号只探出 2em（28px），不会顶到视口，也不会产生横向滚动。 */
+main:has(> content.long-form) { overflow-x: visible; }
+.inline-footnote { margin-left: -2em; }
+}
+/* 兜底：找不到落脚段落（如写在引用块里）的脚注仍留在文末。 */
 .footnotes {
-  margin-top: 2.4em;
+  margin: var(--content-gap) 0 0;
   font-size: var(--text-ui);
-  line-height: 1.6;
+  line-height: var(--leading-ui);
   color: var(--c-text);
 }
 .footnotes hr { display: none; }
@@ -511,16 +524,47 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   scroll-margin-top: var(--space-4);
 }
 .footnotes li:target { background-color: var(--c-bg-tint); }
-.footnote-ref {  padding: 0 0.1em; touch-action: manipulation; }
+.footnote-ref { padding: 0 0.1em; touch-action: manipulation; }
+.footnote-ref::before { content: "["; }
+.footnote-ref::after { content: "]"; }
 @media (pointer: coarse) {
-.footnote-ref { position: relative; }
-.footnote-ref::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+content sup[id^="fnref"] { position: relative; }
+content sup[id^="fnref"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
 }
-.mermaid-box { margin: 0 0 var(--space-6); overflow-x: auto; text-align: center; }
+}
+.mermaid-box { margin-block: var(--content-gap); overflow-x: auto; text-align: center; }
 .mermaid-dark { display: none; }
 @media (prefers-color-scheme: dark) {
 .mermaid-light { display: none; }
 .mermaid-dark { display: block; }
+}
+/* 视口上下边缘的渐隐：正文滚到边缘时柔和淡出，像纸页的边界。
+   初始隐藏，motion.js 在滚过页头后显示顶部、接近页底时隐藏底部；无 JS 时完全不出现。 */
+.page-fade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 88px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--t-base) var(--ease-out);
+}
+.page-fade-top { top: 0; background: linear-gradient(to bottom, var(--c-bg), transparent); }
+.page-fade-bottom { bottom: 0; background: linear-gradient(to top, var(--c-bg), transparent); }
+.page-fade.is-hidden { opacity: 0; }
+@media (max-width: 600px) {
+.page-fade { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+.page-fade { transition: none; }
 }
 .post-actions {
   display: flex;
@@ -570,6 +614,7 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
 .post-action-btn::after { content: ""; position: absolute; inset: -5px 0; }
 }
 @media print {
+.page-fade { display: none; }
 content.long-form blockquote {
     background: none;
     padding-left: 1em;
@@ -582,7 +627,6 @@ content.long-form blockquote {
 .callout-title { color: #000; }
 div.toc { display: none; }
 .toc-mobile { display: none; }
-.post-nav { display: none; }
 .heading-anchor { display: none; }
 .comments-wrap { display: none; }
 .mermaid-light { display: block; }

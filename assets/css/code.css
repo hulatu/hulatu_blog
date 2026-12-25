@@ -6,15 +6,18 @@ content pre:not(.chroma) {
   background-color: var(--c-bg-tint);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-xs);
-  padding: var(--space-4);
+  /* 代码块与 geedea 同规格：16px / 1.5 行高、上下 8px 左右 16px 内边距。 */
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-ui);
+  line-height: 1.5;
   overflow-x: auto;
 }
-content pre:not(.chroma) { margin: var(--space-6) 0; }
+content pre:not(.chroma) { margin-block: var(--content-gap); }
 content pre:not(.chroma) code { padding: 0; border-radius: 0; background-color: transparent; }
 div.highlight { position: relative; }
 div.highlight pre { border-radius: var(--radius-xs); }
 div.highlight code { background-color: transparent; }
-content .highlight { margin: var(--space-6) 0; }
+content .highlight { margin-block: var(--content-gap); }
 content .highlight pre { margin: 0; }
 .highlight .c,
 .highlight .ch,
@@ -159,9 +162,8 @@ pre.chroma::-webkit-scrollbar-thumb {
   border-radius: var(--radius-xs);
 }
 @media (max-width: 600px) {
-content pre { font-size: 0.9375rem; line-height: 1.65; }
 pre.chroma,
-content pre:not(.chroma) { padding: var(--space-3) var(--space-4); }
+content pre:not(.chroma) { padding: var(--space-2) var(--space-4); }
 }
 @media (hover: none) {
 .code-copy {

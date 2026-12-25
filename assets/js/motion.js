@@ -9,6 +9,23 @@
     code.innerHTML = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\//g, '/<wbr>');
   });
 
+  /* 阅读边界渐隐：滚过页头后显示顶部，接近页底时隐藏底部，避免盖住页脚链接。 */
+  var fadeTop = document.querySelector('.page-fade-top');
+  var fadeBottom = document.querySelector('.page-fade-bottom');
+  if (fadeTop || fadeBottom) {
+    var updateFades = function () {
+      var y = window.scrollY || window.pageYOffset;
+      if (fadeTop) fadeTop.classList.toggle('is-hidden', y < 140);
+      if (fadeBottom) {
+        var remaining = document.documentElement.scrollHeight - (y + window.innerHeight);
+        fadeBottom.classList.toggle('is-hidden', remaining < 120);
+      }
+    };
+    window.addEventListener('scroll', updateFades, { passive: true });
+    window.addEventListener('resize', updateFades);
+    updateFades();
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a.heading-anchor');
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

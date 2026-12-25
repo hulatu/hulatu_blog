@@ -44,7 +44,8 @@
 .post-item-title {
   display: block;
   font-size: var(--text-body);
-  line-height: 1.45;
+  font-weight: 700;
+  line-height: 1.55;
   color: var(--c-text);
   white-space: nowrap;
   overflow: hidden;
@@ -111,7 +112,7 @@
   }
 }
 .archive-head { flex-wrap: wrap; }
-/* 归档页这一行与周刊页标语行同一套排版：衬线、18px、行高 1.75、字距 0。
+/* 归档页这一行与周刊页标语行同一套排版：衬线、18px、行高 var(--leading-ui)、字距 0。
    分类是筛选器，保留「次要色 → 强调色」的交互色，不跟着标语变深。 */
 .archive-head .list-count {
   flex: 0 0 auto;
@@ -145,12 +146,12 @@
 }
 .category-row:first-child { padding-top: 0.4rem; }
 .category-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
-.category-name { font-size: var(--text-body); font-weight: 600; color: var(--c-text); transition: color var(--t-fast) ease; }
+.category-name { font-size: var(--text-body); font-weight: 700; color: var(--c-text); transition: color var(--t-fast) ease; }
 @media (hover: hover) {
 .category-row:hover .category-name { color: var(--c-accent); }
 }
 .category-count { flex-shrink: 0; font-size: var(--text-caption); color: var(--c-muted); font-variant-numeric: tabular-nums; }
-.category-desc { display: block; margin-top: 0.3rem; font-size: var(--text-ui); line-height: 1.6; color: var(--c-text); }
+.category-desc { display: block; margin-top: 0.3rem; font-size: var(--text-ui); line-height: var(--leading-ui); color: var(--c-text); }
 /* 周刊列表头部的订阅图标：26px 描边方块，与前面的文字保持 12px 间距。 */
 .list-count .subscribe-icon {
   margin-left: var(--space-3);
@@ -164,7 +165,7 @@
 .category-summary {
   font-family: var(--font-primary);
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--leading-ui);
   letter-spacing: 0;
 }
 .term-head .list-count,
@@ -194,7 +195,7 @@
   color: var(--c-muted);
   font-family: var(--font-primary);
   font-size: var(--text-body);
-  line-height: 1.75;
+  line-height: var(--leading-ui);
   letter-spacing: 0;
   transition: color var(--t-fast) var(--ease-out);
 }

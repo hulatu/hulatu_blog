@@ -89,12 +89,6 @@ disableKinds = ["taxonomy"]
   url = "/weekly/"
   weight = 30
 
-[[menu.main]]
-  name = "工具"
-  identifier = "tools"
-  url = "/tools/"
-  weight = 40
-
 [markup.goldmark.renderer]
   unsafe = true
 
