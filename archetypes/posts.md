@@ -7,5 +7,5 @@ summary: ""
 description: ""
 categories: [""]
 featured: false
-draft: true
+draft: false
 ---
