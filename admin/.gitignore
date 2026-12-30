@@ -1,0 +1,4 @@
+# 本地凭据、回收站与预览产物，不进仓库
+.auth.json
+.trash/
+.preview/

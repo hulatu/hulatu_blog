@@ -109,7 +109,7 @@ fi
 # 只提交白名单路径：仓库是公开的，git add -A 会把任何没被 ignore 的
 # 私人文件（导出 CSV、截图、笔记）一起推上去，而且进了历史就很难撤回。
 ADD_PATHS=()
-for p in content data static layouts assets scripts archetypes tests functions \
+for p in content data static layouts assets scripts archetypes tests functions admin \
   .github hugo.toml .gitignore README.md CLAUDE.md DESIGN.md MAINTENANCE.md \
   deploy.sh publish.sh; do
   [ -e "$p" ] && ADD_PATHS+=("$p")
@@ -126,7 +126,7 @@ fi
 # 之前手动暂存过、但不在白名单里的文件同样会被 commit 带上，先拦下来。
 # core.quotePath=false：否则中文文件名会被转义成 "content/..."，正则匹配不上。
 STAGED_OUTSIDE=$(git -c core.quotePath=false diff --cached --name-only \
-  | grep -vE '^(content|data|static|layouts|assets|scripts|archetypes|tests|functions|\.github)/|^(hugo\.toml|\.gitignore|README\.md|CLAUDE\.md|DESIGN\.md|MAINTENANCE\.md|deploy\.sh|publish\.sh)$' \
+  | grep -vE '^(content|data|static|layouts|assets|scripts|archetypes|tests|functions|admin|\.github)/|^(hugo\.toml|\.gitignore|README\.md|CLAUDE\.md|DESIGN\.md|MAINTENANCE\.md|deploy\.sh|publish\.sh)$' \
   || true)
 if [ -n "$STAGED_OUTSIDE" ]; then
   echo "!! 暂存区里有发布白名单之外的文件，已停止提交：" >&2

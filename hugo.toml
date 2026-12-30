@@ -127,6 +127,7 @@ disableKinds = ["taxonomy"]
 
 [taxonomies]
   category = "categories"
+  tag = "tags"
 
 [related]
   threshold = 20

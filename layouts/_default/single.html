@@ -32,6 +32,9 @@
   {{- with index $cats 0 }}
   <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>
   {{- end }}
+  {{- range .GetTerms "tags" }}
+  <span class="byline-item byline-tag"><a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a></span>
+  {{- end }}
   <span class="byline-item"><span class="sr-only">发布于</span><time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
 </p>
 {{ end }}

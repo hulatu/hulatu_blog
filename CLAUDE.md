@@ -10,6 +10,9 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 | 新建周刊 | `new weekly/周刊-N` |
 | 一键发布 | `up`（非交互：`bash ./publish.sh "提交信息"`，然后 `hugo --minify --cleanDestinationDir`） |
 | 只提交推送 | `bash ./publish.sh "提交信息"` |
+| 后台管理 | `bash admin/start.sh`（默认 http://127.0.0.1:8788；首次启动终端打印随机初始密码，存 `admin/.auth.json`；改密码 `node admin/server.mjs --set-password`） |
+| 后台接口测试 | `node admin/test.mjs`（真实仓库上建/改/删测试数据并恢复原状） |
+| Bear 剪贴板发文章 | `bash scripts/bear-post.sh`（快捷指令单积木调用；读剪贴板 + 弹窗收标题/slug/分类/摘要，写文件、查重、可选直接 publish） |
 | 干净构建 + 链接检查 | `bash ./deploy.sh` |
 | 本地预览 | `hugo server` |
 | 站内链接/锚点检查 | `bash scripts/check-links.sh [public]` |
@@ -19,7 +22,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 
 ## 发布链路
 
-`publish.sh` 依次执行：`sync-pinyin` → `sync-lastmod` → `sync-image-dims` → `sync-image-colors` → `gen-og`，然后跑 `scripts/preflight.sh`（临时构建 + 内容 / 链接 / HTML / 拼音检查）——**失败就不提交、不推送**。提交只走白名单路径，白名单外的改动只提示。最后提交并推送；Cloudflare Pages 的 Git 集成负责构建，本机不手动上传。
+`publish.sh` 依次执行：`sync-pinyin` → `sync-lastmod` → `sync-image-dims` → `sync-image-colors` → `gen-og`，然后跑 `scripts/preflight.sh`（临时构建 + 内容 / 链接 / HTML / 拼音检查）——**失败就不提交、不推送**。提交只走白名单路径，白名单外的改动只提示。最后提交并推送；Cloudflare Pages 的 Git 集成负责构建，本机不手动上传。后台侧栏的「推送上线」就是调用这个脚本并回显日志。
 
 派生数据由脚本生成、随仓库提交：`data/pinyin.json`、`data/image-dims.json`、`data/image-colors.json`、`static/images/og/`。同步时会自动清理不再使用的旧条目；不要手改这些文件。
 
@@ -28,8 +31,9 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
 - `slug` 留空时由文件名兜底；英文文件名更稳。
 - `summary` / `description` 要填；文章必须填 1 个 `categories`，周刊可选填最多 1 个（不默认「周刊」）。
-- 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。
-- 不使用 `series` 字段；文章只按 `categories` 归类。
+- 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。后台「分类与标签」页可以增删改分类（改名称会同步目录、文章与 `scripts/check-content.py` 的 `ALLOWED_CATEGORIES` 白名单）。
+- 标签写在 front matter 的 `tags` 字段（最多 8 个、每个 ≤24 字，允许中文），由后台维护；文章 byline 显示 `#标签` 并生成 `/tags/<标签>/` 词条页（`hugo.toml` 的 `[taxonomies]` 已启用 `tag = "tags"`）。标签改名的合并、删除由后台批量改写文章完成。
+- 不使用 `series` 字段；主归类只看 `categories`，`tags` 只做横切主题标签。
 - 周刊的 `categories` 可留空（archetype 默认 `[]`）；填了就和文章一样进入分类词条页、byline、面包屑与结构化数据。
 - 正文标题最多三级（`#`–`###`）；更深的 `####` 及以下会渲染成加粗段落，不再产生 H4–H6。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。
@@ -51,6 +55,7 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - `static/`：`_headers`、`_redirects`、图标、分享图。
 - `functions/` Cloudflare Functions：GoatCounter 统计代理；`www` 跳转由 Cloudflare 区域规则处理。
 - `scripts/` 发布与检查脚本；`.github/workflows/` 构建校验。
+- `admin/` 本地后台管理（Node 零依赖）：`server.mjs` 接口服务，`lib/` 数据层 / 鉴权 / 预览 / 推送，`public/` 纯原生前端，`test.mjs` 端到端测试。只监听 `127.0.0.1`，凭据 `admin/.auth.json`、回收站 `admin/.trash/`、预览产物 `admin/.preview/` 都在 `admin/.gitignore` 里。
 
 ## 边界与坑
 

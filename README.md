@@ -35,6 +35,20 @@ bash ./deploy.sh                         # 干净构建 + 链接检查
 
 `publish.sh` 会依次同步拼音锚点、lastmod、图片尺寸、图片主色和分享卡，然后跑发布前校验（构建 + 内容 / 链接 / HTML / 拼音）；校验不过就不提交。通过后只提交白名单路径并推送，Cloudflare Pages 自动构建。
 
+## 后台管理
+
+本地起一个后台，用来管理文章的创建、编辑、草稿、发布 / 下线、预览、分类与标签：
+
+```bash
+bash admin/start.sh            # 默认 http://127.0.0.1:8788
+node admin/test.mjs            # 接口端到端测试
+```
+
+- 只监听本机 `127.0.0.1`，密码登录（scrypt 哈希 + HttpOnly 会话 Cookie）。首次启动会在终端打印随机初始密码，保存在 `admin/.auth.json`；改密码用 `node admin/server.mjs --set-password '新密码'`，也可以用环境变量 `ADMIN_PASSWORD` 覆盖。
+- 文章读写的就是 `content/posts/` 与 `content/weekly/` 里的 Markdown；分类对应 `content/categories/`；标签写在 front matter 的 `tags` 里。
+- 预览用 `hugo --buildDrafts --buildFuture` 构建到 `admin/.preview/`，在后台里以 iframe 展示真实站点效果；侧栏「推送上线」调用 `publish.sh` 并把日志回显在弹窗里。
+- 删除文章先进 `admin/.trash/`，可在「回收站」恢复。
+
 完整的目录说明、发布链路、模板地图、已知的坑和验收清单都在 [MAINTENANCE.md](MAINTENANCE.md)；视觉规范在 [DESIGN.md](DESIGN.md)。本文件只保留「怎么跑起来」。
 
 ## 许可

@@ -1,7 +1,7 @@
 """校验文章与周刊的 front matter 约定。
 
 只读取 content/posts/*.md 与 content/weekly/*.md（跳过 _index.md），
-检查分类白名单、文章一篇一个分类（周刊可选一个）、禁止 tags/series、必填字段和 ASCII slug。
+检查分类白名单、文章一篇一个分类（周刊可选一个）、标签格式、禁止 series、必填字段和 ASCII slug。
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ SLUG_RE = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 WEEKLY_SLUG_RE = re.compile(r"^newsletter-\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 REQUIRED = ("title", "date", "slug", "summary", "description")
+MAX_TAGS = 8
+TAG_MAX_LEN = 24
 
 
 def split_front_matter(text: str) -> str | None:
@@ -38,15 +40,23 @@ def field(fm: str, key: str) -> str | None:
     return value
 
 
-def categories(fm: str) -> list[str]:
-    match = re.search(r"^categories:\s*\[(.*?)\]\s*$", fm, re.M)
+def string_list(fm: str, key: str) -> list[str]:
+    match = re.search(rf"^{re.escape(key)}:\s*\[(.*?)\]\s*$", fm, re.M)
     if match:
         return [x for x in re.findall(r'"([^"]*)"|\'([^\']*)\'', match.group(1)) for x in x if x]
     # 兼容 YAML 块写法：categories: 换行后 - 分类
-    block = re.search(r"^categories:\s*\n((?:[ \t]*-[ \t]*.*\n?)+)", fm, re.M)
+    block = re.search(rf"^{re.escape(key)}:\s*\n((?:[ \t]*-[ \t]*.*\n?)+)", fm, re.M)
     if block:
         return [v.strip().strip("\"'") for v in re.findall(r"^[ \t]*-[ \t]*(.+?)\s*$", block.group(1), re.M) if v.strip()]
     return []
+
+
+def categories(fm: str) -> list[str]:
+    return string_list(fm, "categories")
+
+
+def tags(fm: str) -> list[str]:
+    return string_list(fm, "tags")
 
 
 def main() -> int:
@@ -68,10 +78,21 @@ def main() -> int:
             if not field(fm, key):
                 errors.append(f"{rel}: 缺少或为空 {key}")
 
-        if re.search(r"^tags:", fm, re.M):
-            errors.append(f"{rel}: 不允许 tags 字段")
         if re.search(r"^series:", fm, re.M):
             errors.append(f"{rel}: 不允许 series 字段")
+
+        tag_list = tags(fm)
+        if len(tag_list) > MAX_TAGS:
+            errors.append(f"{rel}: tags 最多 {MAX_TAGS} 个，实际 {len(tag_list)} 个")
+        seen_tags: set[str] = set()
+        for tag in tag_list:
+            if len(tag) > TAG_MAX_LEN:
+                errors.append(f"{rel}: 标签「{tag}」超过 {TAG_MAX_LEN} 个字")
+            if re.search(r'[,，\[\]"\t\n]', tag):
+                errors.append(f"{rel}: 标签「{tag}」包含非法字符（逗号 / 方括号 / 双引号）")
+            if tag in seen_tags:
+                errors.append(f"{rel}: 标签「{tag}」重复")
+            seen_tags.add(tag)
 
         cats = categories(fm)
         if is_weekly:
