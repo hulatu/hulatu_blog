@@ -83,6 +83,7 @@ twikoo.init({
 在 envId: 后填入我们刚复制的那个地址，那就是你的后端 URL。
 
 最后，找到主题中显示文章内容的模板（通常在 themes/你的主题/layouts/_default/single.html）。不要直接改主题文件，建议将其**复制**到根目录下的 layouts/_default/single.html 中。
+
 在合适的位置（通常是 {{ .Content }} 之后）添加：
 
 ```html

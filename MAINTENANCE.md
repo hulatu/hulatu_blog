@@ -32,12 +32,13 @@ hulatu.com 的当前操作方式。设计规则见 [DESIGN.md](DESIGN.md)；本�
 
 `publish.sh` 依次执行：
 
-1. `sync-pinyin.py`：补中文标题锚点字典，并清理当前标题已不再使用的字条。
-2. `sync-lastmod.py`：刷新文章 `lastmod`。
-3. `sync-image-dims.py`：写 `data/image-dims.json`，清理 `content/` 已不再引用的图片记录。
-4. `sync-image-colors.py`：写 `data/image-colors.json`，同步清理失效主色记录。
-5. `gen-og.js`：生成每篇文章的分享卡。
-6. `preflight.sh`：临时目录构建 + `check-content.py` + `check-links.sh` + `check-html.sh` + `sync-pinyin.py --check`。**任何一项失败都不提交、不推送。**
+1. `bear-paragraphs.py`：把 Bear 风格正文（段与段之间只有单个换行）补成空行分隔的标准 Markdown 段落，让 Hugo 渲染出 Typora 式段落间距（不是 `<br>`）。幂等，只插空行不改原行；跳过代码块 / 列表 / 引用 / 表格 / 公式块。
+2. `sync-pinyin.py`：补中文标题锚点字典，并清理当前标题已不再使用的字条。
+3. `sync-lastmod.py`：刷新文章 `lastmod`。
+4. `sync-image-dims.py`：写 `data/image-dims.json`，清理 `content/` 已不再引用的图片记录。
+5. `sync-image-colors.py`：写 `data/image-colors.json`，同步清理失效主色记录。
+6. `gen-og.js`：生成每篇文章的分享卡。
+7. `preflight.sh`：临时目录构建 + `check-content.py` + `bear-paragraphs.py --check`（仅提示）+ `check-links.sh` + `check-html.sh` + `sync-pinyin.py --check`。**任何一项失败都不提交、不推送。**
 
 提交只走白名单路径：`content/ data/ static/ layouts/ assets/ scripts/ archetypes/ tests/ functions/ .github/`，加上根目录的 `hugo.toml`、`.gitignore`、`README.md`、`CLAUDE.md`、`DESIGN.md`、`MAINTENANCE.md`、`deploy.sh`、`publish.sh`。白名单之外的改动只提示、不提交；已在暂存区里的越界文件会直接拦住（仓库是公开的，这条是防误传私人文件）。然后推送到 GitHub；Cloudflare Pages 的 Git 集成自动构建。本机没有 wrangler，不手动上传。
 

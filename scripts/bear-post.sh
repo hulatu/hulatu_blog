@@ -91,6 +91,12 @@ mode="${5:-}"
 # 自动摘要：第一段正文（跳过标题、图片、引用、代码块）
 py="$(command -v python3 2>/dev/null || true)"
 [ -n "$py" ] || py="/opt/homebrew/Caskroom/miniforge/base/bin/python3"
+# Bear 的 Markdown 段与段之间没有空行，先规整成标准段落（空行分隔），
+# 这样渲染出来是 Typora 那种段落间距，而不是挤在同一个 <p> 里。
+if [ -x "$py" ] && [ -f "$ROOT/scripts/bear-paragraphs.py" ]; then
+  body="$(printf '%s' "$body" | "$py" "$ROOT/scripts/bear-paragraphs.py" --stdin)"
+fi
+
 auto_summary=""; auto_desc=""
 if [ -x "$py" ]; then
   auto_summary="$(printf '%s' "$body" | "$py" -c '

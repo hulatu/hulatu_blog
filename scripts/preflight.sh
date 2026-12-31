@@ -43,6 +43,11 @@ echo "  · 构建到临时目录（不动 public/）"
 echo "  · front matter 约定"
 "$python_bin" scripts/check-content.py
 
+echo "  · Bear 段落空行"
+if ! "$python_bin" scripts/bear-paragraphs.py --check; then
+  echo "    （提示：以上文章还是 Bear 单换行段落，跑 python3 scripts/bear-paragraphs.py 规整；./publish.sh 会自动处理）" >&2
+fi
+
 echo "  · 内部链接与锚点"
 bash scripts/check-links.sh "$stage"
 

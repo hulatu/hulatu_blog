@@ -28,6 +28,10 @@ for cand in "$(command -v python3 2>/dev/null)" \
 done
 
 if [ -n "$PYTHON_BIN" ]; then
+  # 先把 Bear 风格的单换行段落补成空行分隔（Typora 式段落），再跑其它派生数据脚本
+  if ! "$PYTHON_BIN" scripts/bear-paragraphs.py; then
+    echo "    !! Bear 段落规整失败，这次新文章的段间距可能不对（不影响发布）" >&2
+  fi
   if ! "$PYTHON_BIN" scripts/sync-pinyin.py; then
     echo "    !! 拼音字典补字失败，这次新加的生僻字标题会回退成 #%E4... 这种链接（不影响发布）" >&2
   fi
