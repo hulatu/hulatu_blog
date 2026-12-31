@@ -157,6 +157,29 @@ div.toc .toc-nav ul ul a.active::before {
   box-shadow: var(--ring-soft);
 }
 div.toc .toc-nav ul ul ul a { padding-left: 58px; }
+/* 二级目录（h3）与主线（.toc-nav::before 竖线，x=8px）之间画弧形枝杈：
+   从 li 顶部沿主线向下，拐一个四分之一圆弧接到该条目的圆点（x=20px）。 */
+div.toc .toc-nav ul ul li { position: relative; }
+div.toc .toc-nav ul ul li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 12px;
+  height: 50%;
+  border-left: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  border-bottom-left-radius: 7px;
+  pointer-events: none;
+  transition: border-color var(--t-fast) ease;
+}
+@media (hover: hover) {
+div.toc .toc-nav ul ul li:hover::before { border-color: var(--c-accent); }
+}
+div.toc .toc-nav ul ul li:has(> a.active)::before { border-color: var(--c-accent); }
+@media (prefers-reduced-motion: reduce) {
+div.toc .toc-nav ul ul li::before { transition: none; }
+}
 @media (hover: hover) {
 div.toc .toc-nav a:hover { color: var(--c-accent); }
 div.toc .toc-nav a:hover::before { border-color: var(--c-accent); }
