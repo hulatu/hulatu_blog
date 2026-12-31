@@ -37,7 +37,7 @@ bash ./deploy.sh                         # 干净构建 + 链接检查
 
 ## 后台管理
 
-本地起一个后台，用来管理文章的创建、编辑、草稿、发布 / 下线、预览、分类与标签：
+本地起一个后台，用来管理文章的创建、编辑、草稿、发布 / 下线、预览、分类：
 
 ```bash
 bash admin/start.sh            # 默认 http://127.0.0.1:8788
@@ -45,7 +45,7 @@ node admin/test.mjs            # 接口端到端测试
 ```
 
 - 只监听本机 `127.0.0.1`，密码登录（scrypt 哈希 + HttpOnly 会话 Cookie）。首次启动会在终端打印随机初始密码，保存在 `admin/.auth.json`；改密码用 `node admin/server.mjs --set-password '新密码'`，也可以用环境变量 `ADMIN_PASSWORD` 覆盖。
-- 文章读写的就是 `content/posts/` 与 `content/weekly/` 里的 Markdown；分类对应 `content/categories/`；标签写在 front matter 的 `tags` 里。
+- 文章读写的就是 `content/posts/` 与 `content/weekly/` 里的 Markdown；分类对应 `content/categories/`。
 - 预览用 `hugo --buildDrafts --buildFuture` 构建到 `admin/.preview/`，在后台里以 iframe 展示真实站点效果；侧栏「推送上线」调用 `publish.sh` 并把日志回显在弹窗里。
 - 删除文章先进 `admin/.trash/`，可在「回收站」恢复。
 

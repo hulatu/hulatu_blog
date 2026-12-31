@@ -33,8 +33,6 @@
 
 /colophon/ /map/ 301
 
-/tags/ /archive/ 301
-/tags/* /archive/ 301
 /series/ /categories/ 301
 /series/* /categories/ 301
 /posts/ /archive/ 301

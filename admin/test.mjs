@@ -205,20 +205,20 @@ async function main() {
   console.log('\n[3] 新建文章与校验');
   let id = '';
   {
-    let res = await request('POST', '/api/posts', { body: { section: 'posts', title: '', slug: 'bad slug', date: '', summary: '', description: '', categories: [], tags: [], draft: true, body: '#### 四级标题' } });
+    let res = await request('POST', '/api/posts', { body: { section: 'posts', title: '', slug: 'bad slug', date: '', summary: '', description: '', categories: [], draft: true, body: '#### 四级标题' } });
     check(res.status === 422 && Array.isArray(res.data.details) && res.data.details.length >= 5, `缺字段 / 非法 slug / 四级标题被一次性报出（${res.data?.details?.length} 条）`);
     check(res.data.details.some((d) => d.includes('标题')), '校验提示包含标题');
     check(res.data.details.some((d) => d.includes('slug')), '校验提示包含 slug');
     check(res.data.details.some((d) => d.includes('分类')), '校验提示包含分类');
     check(res.data.details.some((d) => d.includes('四级')), '校验提示包含四级标题');
 
-    res = await request('POST', '/api/posts', { body: { section: 'weekly', title: '#99 发条周刊 | 测试', slug: 'weekly-bad', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: [], tags: [], draft: true, body: '' } });
+    res = await request('POST', '/api/posts', { body: { section: 'weekly', title: '#99 发条周刊 | 测试', slug: 'weekly-bad', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: [], draft: true, body: '' } });
     check(res.status === 422 && res.data.details.some((d) => d.includes('newsletter-N')), '周刊 slug 必须符合 newsletter-N');
 
-    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: 'summary-2025', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], tags: [], draft: true, body: '' } });
+    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: 'summary-2025', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], draft: true, body: '' } });
     check(res.status === 422 && res.data.details.some((d) => d.includes('占用')), '重复 slug 被拒绝');
 
-    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug, date: '2026-12-30T10:00', summary: '自动化测试摘要', description: '自动化测试描述', categories: ['不存在的分类'], tags: [], draft: true, body: '' } });
+    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug, date: '2026-12-30T10:00', summary: '自动化测试摘要', description: '自动化测试描述', categories: ['不存在的分类'], draft: true, body: '' } });
     check(res.status === 422 && res.data.details.some((d) => d.includes('未知分类')), '未知分类被拒绝');
 
     res = await request('POST', '/api/posts', {
@@ -230,7 +230,6 @@ async function main() {
         summary: '自动化测试摘要',
         description: '自动化测试描述',
         categories: ['工具'],
-        tags: ['测试标签', '写作'],
         featured: true,
         draft: true,
         body: '## 第一节\n\n这是**自动化测试**正文。\n',
@@ -242,16 +241,15 @@ async function main() {
     check(Boolean(id && id.startsWith('posts/')), `生成文件：content/${id}`);
     const file = path.join(ROOT, 'content', id || '');
     const text = id && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    check(/^draft: true$/m.test(text) && /^tags: \["测试标签", "写作"\]$/m.test(text) && /^categories: \["工具"\]$/m.test(text), '写入的 front matter 符合约定（draft / tags / categories）');
+    check(/^draft: true$/m.test(text) && /^categories: \["工具"\]$/m.test(text) && !/^tags:/m.test(text), '写入的 front matter 符合约定（draft / categories，不含 tags）');
     check(/^date: 2026-12-30T10:00:00\+08:00$/m.test(text), '无时区的日期自动补全秒与时区');
 
-    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug, date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], tags: [], draft: true, body: '' } });
+    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug, date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], draft: true, body: '' } });
     check(res.status === 422, '同一 slug 再次创建被拒绝');
 
-    // 标签校验
-    const manyTags = Array.from({ length: 9 }, (_, i) => `标签${i}`);
-    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug + '-tags', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], tags: [...manyTags, '标签0', '这'.repeat(25)], draft: true, body: '' } });
-    check(res.status === 422 && res.data.details.some((d) => d.includes('最多 8 个')) && res.data.details.some((d) => d.includes('超过 24')) && res.data.details.some((d) => d.includes('重复')), '标签数量 / 长度 / 重复校验生效');
+    // 校验失败不落盘
+    res = await request('POST', '/api/posts', { body: { section: 'posts', title: postTitle, slug: postSlug + '-bad', date: '2026-12-30T10:00', summary: 's', description: 'd', categories: ['工具'], draft: true, body: '#### 四级标题\n' } });
+    check(res.status === 422 && res.data.details.some((d) => d.includes('四级')), '正文四级标题被拒绝');
     check(!fs.existsSync(path.join(ROOT, 'content', 'posts', `${postTitle}-2.md`)), '校验失败不会留下半成品文件');
   }
 
@@ -267,7 +265,6 @@ async function main() {
         summary: '周刊摘要',
         description: '周刊描述',
         categories: [],
-        tags: ['测试周刊标签'],
         draft: true,
         brief: { observe: '这周的生活', idea: '', read: '读到的内容', use: '' },
         body: '## 本周生活\n\n周刊正文。\n',
@@ -291,7 +288,7 @@ async function main() {
   console.log('\n[4] 读取、编辑、发布、下线');
   {
     let res = await request('GET', pid(id));
-    check(res.status === 200 && res.data.post.body.includes('自动化测试') && res.data.post.tags.length === 2, '读取文章详情（正文与标签）');
+    check(res.status === 200 && res.data.post.body.includes('自动化测试') && res.data.post.categories.includes('工具'), '读取文章详情（正文与分类）');
 
     res = await request('PUT', pid(id), {
       body: {
@@ -301,13 +298,12 @@ async function main() {
         summary: '修改后的摘要',
         description: '修改后的描述',
         categories: ['工具'],
-        tags: ['测试标签'],
         featured: false,
         draft: true,
         body: '## 修改后的正文\n\n更新于自动化测试。\n',
       },
     });
-    check(res.status === 200 && res.data.post.title.endsWith('（已修改）') && res.data.post.tags.length === 1, '编辑保存成功');
+    check(res.status === 200 && res.data.post.title.endsWith('（已修改）'), '编辑保存成功');
 
     res = await request('POST', pid(id) + '/publish', { body: {} });
     check(res.status === 200 && res.data.post.draft === false && res.data.post.status === 'published', '发布后 draft=false，状态为已发布');
@@ -344,29 +340,7 @@ async function main() {
     check(res.status === 403 || res.status === 404 || res.status === 400, '预览静态服务的路径穿越被拒绝');
   }
 
-  console.log('\n[6] 标签管理');
-  {
-    let res = await request('GET', '/api/tags');
-    const tag = res.data.tags.find((t) => t.name === '测试标签');
-    check(Boolean(tag && tag.count === 1), '标签列表汇总标签与篇数');
-
-    res = await request('POST', '/api/tags/rename', { body: { from: '测试标签', to: '自动化标签' } });
-    check(res.status === 200 && res.data.changed === 1 && res.data.tags.some((t) => t.name === '自动化标签') && !res.data.tags.some((t) => t.name === '测试标签'), '重命名标签同步更新文章');
-    res = await request('GET', pid(id));
-    check(res.data.post.tags.includes('自动化标签'), '文章 front matter 里的标签已更新');
-
-    res = await request('POST', '/api/tags/delete', { body: { name: '自动化标签' } });
-    check(res.status === 200 && res.data.changed === 1, '删除标签同步更新文章');
-    res = await request('GET', pid(id));
-    check(res.data.post.tags.length === 0, '文章里的标签已被移除');
-    const file = fs.readFileSync(path.join(ROOT, 'content', id), 'utf8');
-    check(!/^tags:/m.test(file), '空标签不写入 front matter');
-
-    res = await request('POST', '/api/tags/delete', { body: { name: '不存在的标签' } });
-    check(res.status === 404, '删除不存在的标签返回 404');
-  }
-
-  console.log('\n[7] 分类管理');
+  console.log('\n[6] 分类管理');
   {
     const catName = '测试分类' + runTag.slice(-2);
     let res = await request('POST', '/api/categories', { body: { name: catName, description: '自动化测试用的临时分类', weight: 95 } });
@@ -403,7 +377,7 @@ async function main() {
     categoryCreated = false;
   }
 
-  console.log('\n[8] 回收站与恢复');
+  console.log('\n[7] 回收站与恢复');
   {
     let res = await request('DELETE', pid(id));
     check(res.status === 200 && res.data.ok === true, '删除文章移入回收站');
@@ -422,7 +396,7 @@ async function main() {
     check(res.status === 200, '再次删除用于清理');
   }
 
-  console.log('\n[9] 退出与登录限流');
+  console.log('\n[8] 退出与登录限流');
   {
     let res = await request('POST', '/api/logout', { body: {} });
     check(res.status === 200, '退出登录成功');

@@ -22,8 +22,7 @@
 {{- $isHome := .IsHome -}}
 {{- $isLongForm := and .IsPage (or (in (slice "posts" "weekly") .Type) .Params.longForm) -}}
 {{- $isCategory := or (eq .RelPermalink "/categories/") (hasPrefix .RelPermalink "/categories/") -}}
-{{- $isTags := hasPrefix .RelPermalink "/tags/" -}}
-{{- $isLists := or (in (slice "/archive/" "/featured/" "/weekly/" "/categories/") .RelPermalink) $isCategory $isTags -}}
+{{- $isLists := or (in (slice "/archive/" "/featured/" "/weekly/" "/categories/") .RelPermalink) $isCategory -}}
 {{- $isPages := or (eq .RelPermalink "/404.html") (in (slice "/about/" "/roll/") .RelPermalink) -}}
 {{- $hasCode := and .IsPage (or (strings.Contains .Content "class=\"highlight\"") (strings.Contains .Content "<pre")) -}}
 {{- $cssFiles := slice "css/base.css" -}}

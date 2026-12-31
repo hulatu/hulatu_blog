@@ -1,6 +1,5 @@
 // 后台的内容仓库层：直接读写仓库里的 Markdown 文件。
-// 文章在 content/posts 与 content/weekly，分类在 content/categories/<分类>/_index.md，
-// 标签保存在文章 front matter 的 tags 字段里（随文章聚合）。
+// 文章在 content/posts 与 content/weekly，分类在 content/categories/<分类>/_index.md。
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -18,8 +17,6 @@ export const SECTIONS = ['posts', 'weekly'];
 const SLUG_RE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
 const WEEKLY_SLUG_RE = /^newsletter-\d+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}/;
-const MAX_TAGS = 8;
-const TAG_MAX_LEN = 24;
 const BRIEF_KEYS = ['observe', 'idea', 'read', 'use'];
 const MANAGED_KEYS = [
   'title',
@@ -29,7 +26,6 @@ const MANAGED_KEYS = [
   'summary',
   'description',
   'categories',
-  'tags',
   'featured',
   'draft',
   'brief',
@@ -190,7 +186,6 @@ function toMeta(id, data, body, stat) {
     summary: String(data.summary ?? ''),
     description: String(data.description ?? ''),
     categories: normalizeStringArray(data.categories),
-    tags: normalizeStringArray(data.tags),
     featured: data.featured === true,
     draft: data.draft === true,
     status: statusOf(data),
@@ -290,17 +285,7 @@ async function validatePostData(data, { id = null, section, body }) {
     errors.push('周刊最多选择 1 个分类');
   }
   for (const cat of categories) {
-    if (!allowed.list.includes(cat)) errors.push(`未知分类「${cat}」，请先在「分类与标签」里创建`);
-  }
-
-  const tags = normalizeStringArray(data.tags);
-  if (tags.length > MAX_TAGS) errors.push(`标签最多 ${MAX_TAGS} 个`);
-  const seen = new Set();
-  for (const tag of tags) {
-    if (tag.length > TAG_MAX_LEN) errors.push(`标签「${tag}」超过 ${TAG_MAX_LEN} 个字`);
-    if (/[\r\n\t]/.test(tag)) errors.push(`标签「${tag}」包含非法字符`);
-    if (seen.has(tag)) errors.push(`标签「${tag}」重复`);
-    seen.add(tag);
+    if (!allowed.list.includes(cat)) errors.push(`未知分类「${cat}」，请先在「分类」里创建`);
   }
 
   if (typeof body === 'string') {
@@ -344,10 +329,6 @@ function buildData(existing, payload, { section, id }) {
   data.description = String(payload.description ?? '').trim();
   data.categories = normalizeStringArray(payload.categories);
   if (section === 'weekly' && data.categories.length > 1) data.categories = data.categories.slice(0, 1);
-
-  const tags = normalizeStringArray(payload.tags);
-  if (tags.length) data.tags = tags;
-  else delete data.tags;
 
   data.featured = payload.featured === true;
   data.draft = payload.draft === true;
@@ -432,7 +413,6 @@ export async function setDraft(id, draft) {
     summary: post.summary,
     description: post.description,
     categories: post.categories,
-    tags: post.tags,
     featured: post.featured,
     draft: draft === true,
     brief: post.brief || {},
@@ -685,73 +665,6 @@ export async function deleteCategory(name) {
   return listCategories();
 }
 
-// ---------- 标签管理 ----------
-
-function validateTagName(name) {
-  const value = String(name ?? '').trim();
-  if (!value) throw new HttpError(422, '标签不能为空');
-  if ([...value].length > TAG_MAX_LEN) throw new HttpError(422, `标签不能超过 ${TAG_MAX_LEN} 个字`);
-  if (/[\r\n\t,，\[\]"]/.test(value)) throw new HttpError(422, '标签不能包含换行、逗号、方括号或双引号');
-  return value;
-}
-
-export async function listTags() {
-  const posts = await listPosts();
-  const map = new Map();
-  for (const post of posts) {
-    for (const tag of post.tags) {
-      if (!map.has(tag)) map.set(tag, { name: tag, count: 0, posts: [] });
-      const item = map.get(tag);
-      item.count++;
-      item.posts.push({ id: post.id, title: post.title });
-    }
-  }
-  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh'));
-}
-
-async function rewriteTags(mutate) {
-  const posts = await listPosts();
-  let changed = 0;
-  for (const meta of posts) {
-    const nextTags = mutate(meta.tags);
-    if (!nextTags) continue;
-    const post = await getPost(meta.id);
-    await updatePost(meta.id, { ...post, tags: nextTags });
-    changed++;
-  }
-  return changed;
-}
-
-export async function renameTag(from, to) {
-  const oldName = String(from ?? '').trim();
-  const newName = validateTagName(to);
-  if (!oldName) throw new HttpError(422, '原标签不能为空');
-  if (oldName === newName) return { changed: 0 };
-  const tags = await listTags();
-  if (!tags.some((t) => t.name === oldName)) throw new HttpError(404, `标签「${oldName}」不存在`);
-  const changed = await rewriteTags((list) => {
-    if (!list.includes(oldName)) return null;
-    const next = [];
-    for (const tag of list) {
-      const value = tag === oldName ? newName : tag;
-      if (!next.includes(value)) next.push(value);
-    }
-    return next;
-  });
-  return { changed };
-}
-
-export async function deleteTag(name) {
-  const target = String(name ?? '').trim();
-  if (!target) throw new HttpError(422, '标签不能为空');
-  const changed = await rewriteTags((list) => {
-    if (!list.includes(target)) return null;
-    return list.filter((tag) => tag !== target);
-  });
-  if (changed === 0) throw new HttpError(404, `标签「${target}」不存在`);
-  return { changed };
-}
-
 // ---------- 概览 ----------
 
 export async function overview() {
@@ -764,11 +677,9 @@ export async function overview() {
     published: posts.filter((p) => p.status === 'published').length,
     scheduled: posts.filter((p) => p.status === 'scheduled').length,
   };
-  const tags = await listTags();
   const categories = await listCategories();
   return {
     counts,
     categories: categories.length,
-    tags: tags.length,
   };
 }

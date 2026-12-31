@@ -31,9 +31,8 @@ Hugo + Cloudflare Pages 的个人博客。没有主题：模板在 `layouts/`，
 - 新建走 archetype，默认 `draft: true`；发布前改 `false`。
 - `slug` 留空时由文件名兜底；英文文件名更稳。
 - `summary` / `description` 要填；文章必须填 1 个 `categories`，周刊可选填最多 1 个（不默认「周刊」）。
-- 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。后台「分类与标签」页可以增删改分类（改名称会同步目录、文章与 `scripts/check-content.py` 的 `ALLOWED_CATEGORIES` 白名单）。
-- 标签写在 front matter 的 `tags` 字段（最多 8 个、每个 ≤24 字，允许中文），由后台维护；文章 byline 显示 `#标签` 并生成 `/tags/<标签>/` 词条页（`hugo.toml` 的 `[taxonomies]` 已启用 `tag = "tags"`）。标签改名的合并、删除由后台批量改写文章完成。
-- 不使用 `series` 字段；主归类只看 `categories`，`tags` 只做横切主题标签。
+- 分类固定 8 个：思考、记录、工具、运动、饮食、健康、学习、科研；`_index.md` 用 `weight` 固定顺序（10–80），新建分类需同步描述与 weight。后台「分类」页可以增删改分类（改名称会同步目录、文章与 `scripts/check-content.py` 的 `ALLOWED_CATEGORIES` 白名单）。
+- 不使用 `series`、`tags` 字段：站点已移除标签体系（无 `/tags/` 词条页、无 byline 标签），`check-content.py` 遇到 `tags:` 会直接报错。归类只看 `categories`。
 - 周刊的 `categories` 可留空（archetype 默认 `[]`）；填了就和文章一样进入分类词条页、byline、面包屑与结构化数据。
 - 正文标题最多三级（`#`–`###`）；更深的 `####` 及以下会渲染成加粗段落，不再产生 H4–H6。
 - `lastmod` 由 `scripts/sync-lastmod.py` 维护，不手改。

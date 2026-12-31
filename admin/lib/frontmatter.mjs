@@ -10,7 +10,6 @@ const KEY_ORDER = [
   'summary',
   'description',
   'categories',
-  'tags',
   'featured',
   'draft',
   'brief',

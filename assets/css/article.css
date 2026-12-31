@@ -299,10 +299,8 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 .dek strong { font-weight: 700; color: inherit; }
 .byline-cat,
 .byline-brand { white-space: nowrap; }
-.byline-tag { white-space: nowrap; }
 .byline-cat a,
-.byline-brand a,
-.byline-tag a {
+.byline-brand a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -311,8 +309,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 @media (hover: hover) {
 .byline-cat a:hover,
-.byline-brand a:hover,
-.byline-tag a:hover {
+.byline-brand a:hover {
     color: var(--c-accent);
   }
 }

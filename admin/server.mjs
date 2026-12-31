@@ -337,24 +337,6 @@ async function handleApi(req, res, url) {
     }
   }
 
-  // ----- 标签 -----
-  if (resource === 'tags') {
-    if (segs.length === 1 && method === 'GET') {
-      return sendJson(res, 200, { tags: await store.listTags() });
-    }
-    if (segs.length === 2 && segs[1] === 'rename' && method === 'POST') {
-      const body = await readJsonBody(req);
-      const result = await store.renameTag(body.from, body.to);
-      return sendJson(res, 200, { ...result, tags: await store.listTags() });
-    }
-    if (segs.length === 2 && segs[1] === 'delete' && method === 'POST') {
-      const body = await readJsonBody(req);
-      const result = await store.deleteTag(body.name);
-      return sendJson(res, 200, { ...result, tags: await store.listTags() });
-    }
-    throw new HttpError(404, '接口不存在');
-  }
-
   // ----- 回收站 -----
   if (resource === 'trash') {
     if (segs.length === 1 && method === 'GET') {
