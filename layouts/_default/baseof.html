@@ -33,6 +33,9 @@
     {{- block "main" . }}{{- end }}
     {{- if and .IsPage (in (slice "posts" "weekly") .Type) }}
     <p class="print-url">{{ .Permalink }}</p>
+    {{- with site.Params.licenseName }}
+    <p class="print-license">本文首发于{{ site.Title }}（hulatu.com），采用 {{ . }} 许可，转载请注明出处。</p>
+    {{- end }}
     {{- end }}
   </main>
   {{- if and (not .Params.hideChrome) (not .IsHome) }}

@@ -60,9 +60,9 @@
   --text-hero:    1.625rem;
   --text-stat:    1.625rem;
 
-  /* 行高与块间距（参考 geedea）：长文正文 2.0（18px→36px，移动 16px→32px），
+  /* 行高与块间距（参考 geedea）：长文正文 1.8（18px→32.4px，移动 16px→28.8px），
      界面文字仍用 1.75；正文内所有块（段落、列表、引用、代码、图、表）上下间距统一 1em。 */
-  --leading-body: 2;
+  --leading-body: 1.8;
   --leading-ui:   1.75;
   --content-gap:  1em;
 
@@ -424,8 +424,8 @@ button.subscribe-icon {
     box-shadow: inset 0 0 0 1px var(--c-accent);
   }
 }
-/* 手机端内页顶栏只保留「归档、周刊、精选、关于」，搜索与 RSS 图标保留。
-   四个链接不再缩字号；首页 hero 菜单不套用这组筛选。 */
+/* 手机端内页顶栏保留「主页、归档、周刊、精选、关于」，搜索与 RSS 图标保留。
+   五个链接不再缩字号；首页 hero 菜单不套用这组筛选。 */
 @media (max-width: 560px) {
 header { padding: var(--space-6) 0 var(--space-7); }
 .site-nav { flex-wrap: nowrap; gap: 14px var(--space-3); }
@@ -436,6 +436,13 @@ header { padding: var(--space-6) 0 var(--space-7); }
 .nav-links a { font-size: var(--text-ui); }
 /* 两个图标按钮之间保持 12px，与首页 hero 的按钮组一致 */
 .nav-actions { flex-wrap: nowrap; margin-left: auto; gap: 6px var(--space-3); }
+}
+/* 超窄屏（320px 级）安全余量：392px 实测导航行占 273px，320px 内容区 280px 只剩 7px；
+   把间距各收一档，系统字体放大或回退字体变宽时也不至于挤压换行。 */
+@media (max-width: 360px) {
+.site-nav { gap: 8px; }
+.nav-links,
+.nav-actions { gap: 4px; }
 }
 footer {
   padding: 72px 0 var(--space-5);
@@ -543,7 +550,7 @@ main :is(pre, code, kbd, samp, math, .mermaid-box, input, textarea) {
 content h2,
 content h3 { text-wrap: balance; }
 /* 正文标题只靠字号、字重与留白区分，不加装饰标记；与正文左对齐。
-   字号用 em 跟着正文，行高 2.0、上下 0.83em / 1em 与段落间距同一套节奏（对齐 geedea）。 */
+   字号用 em 跟着正文，行高跟随 --leading-body（1.8）、上下 0.83em / 1em 与段落间距同一套节奏（对齐 geedea）。 */
 content h2 {
   font-size: 1.25em;
   font-weight: 800;
@@ -775,7 +782,8 @@ main:focus { outline: none; }
   white-space: nowrap;
   border: 0;
 }
-.print-url { display: none; }
+.print-url,
+.print-license { display: none; }
 .hl-toast {
   position: fixed;
   left: 50%;
@@ -896,12 +904,43 @@ content dd:last-child { margin-bottom: 0; }
 @media print {
 .image-zoom-overlay { display: none !important; }
 @page { margin: 16mm 14mm; }
+/* 打印一律按浅色纸面配色：深色模式下变量是浅字，直接印会发灰发淡。
+   这里把变量改回墨色，代码高亮与提示块也一并压成可读的深色。 */
+:root {
+    color-scheme: light;
+    --c-bg: #fff;
+    --c-text: #000;
+    --c-muted: #444;
+    --c-border: #bbb;
+    --c-accent: #000;
+    --c-bg-tint: #f5f5f5;
+    --c-meta-faded: #444;
+    --code-fg: #24292f;
+    --code-comment: #57606a;
+    --code-keyword: #cf222e;
+    --code-string: #0a3069;
+    --code-number: #0550ae;
+    --code-function: #8250df;
+    --code-builtin: #953800;
+    --code-tag: #116329;
+    --callout-note: #1d4ed8;
+    --callout-tip: #166534;
+    --callout-important: #7c3aed;
+    --callout-warning: #92400e;
+    --callout-caution: #b91c1c;
+    --mark-bg: transparent;
+  }
 header,
 footer,
 .skip-link,
-.hl-toast { display: none; }
-body { padding: 0; font-size: 11pt; color: #000; background: #fff; }
-content { line-height: 1.5; }
+.hl-toast,
+.post-actions,
+.weekly-subscribe-panel,
+.weekly-subscribe-toggle { display: none; }
+body { padding: 0; max-width: none; font-size: 11pt; color: #000; background: #fff; }
+content { line-height: 1.65; }
+content p,
+content li { orphans: 3; widows: 3; }
 h1,
 h2,
 h3,
@@ -917,12 +956,25 @@ pre {
   }
 code { background: transparent; border-color: #ddd; }
 a { color: #000; text-decoration: none; }
+/* 外链把地址印在文字后面：纸上也能回查出处；站内链接不印，避免满纸路径。 */
+content a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #555;
+    word-break: break-all;
+  }
 img { max-width: 100%; height: auto; }
+.table-wrap { overflow: visible; }
 .print-url {
     display: block;
     margin-top: 1.5em; padding-top: 0.5em;
     border-top: 1px dashed #999;
     font-family: var(--font-secondary); font-size: 9pt; color: #555;
     word-break: break-all;
+  }
+.print-license {
+    display: block;
+    margin: 0.4em 0 0;
+    font-size: 9pt; line-height: 1.6; color: #555;
   }
 }

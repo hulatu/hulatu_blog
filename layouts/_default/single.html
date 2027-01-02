@@ -33,6 +33,8 @@
   <span class="byline-item byline-cat"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></span>
   {{- end }}
   <span class="byline-item"><span class="sr-only">发布于</span><time datetime='{{ .Date.Format "2006-01-02" }}'>{{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>
+  {{- /* 只有实质修订（晚于发布 7 天以上）才显示「更新于」，避免刚发布改个错字就多出一个日期。 */ -}}
+  {{- if gt (.Lastmod.Sub .Date).Hours 168 }}<span class="byline-item byline-updated">更新于 <time datetime='{{ .Lastmod.Format "2006-01-02" }}'>{{ .Lastmod.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}</time></span>{{ end }}
 </p>
 {{ end }}
 {{ end }}{{ if and $longForm (eq .Type "posts") }}{{ with .Description }}<p class="dek"><strong>摘要：</strong>{{ . }}</p>{{ end }}{{ end }}{{- if and $longForm (eq .Type "weekly") .Params.brief -}}
@@ -52,11 +54,6 @@
 
 {{- with $tocHTML }}
 <div class="toc">{{ . | safeHTML }}</div>
-{{- end }}
-
-{{- if $longForm }}
-<div class="page-fade page-fade-top is-hidden" aria-hidden="true"></div>
-<div class="page-fade page-fade-bottom is-hidden" aria-hidden="true"></div>
 {{- end }}
 
 {{ end }}

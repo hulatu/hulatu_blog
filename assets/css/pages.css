@@ -9,6 +9,15 @@
 .notfound-title { margin: 0.5rem 0 0.35rem; }
 .notfound-text { margin: 0 0 var(--space-4); }
 .notfound-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* 手机端四个按钮折行会变成 3+1（第二行只剩一个），与文末 .post-actions 同理排成 2×2。 */
+@media (max-width: 480px) {
+.notfound-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+  }
+.notfound-btn { justify-content: center; }
+}
 .notfound-btn {
   display: inline-flex;
   align-items: center;
@@ -16,6 +25,11 @@
   padding: 0 1.1em;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-xs);
+  color: var(--c-text);
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
   font-family: var(--font-nav);
   font-size: var(--text-meta);
   font-weight: 600;
@@ -28,6 +42,10 @@
 .notfound-btn:hover { border-color: var(--c-accent); color: var(--c-accent); }
 }
 .notfound-btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); }
+/* 触屏：按钮提到 40px 舒适高度（桌面保持 34px 密度）。 */
+@media (pointer: coarse) {
+.notfound-btn { min-height: 40px; }
+}
 @media (hover: hover) {
 .notfound-btn-primary:hover { opacity: 0.88; color: var(--c-bg); }
 }

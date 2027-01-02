@@ -73,4 +73,4 @@
 {{- $motionJS := resources.Get "js/motion.js" | minify | fingerprint }}
 <script src="{{ $motionJS.RelPermalink }}" integrity="{{ $motionJS.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end }}
-<noscript><style>#hlOpenCmdBtn{display:none}</style></noscript>
+<noscript><style>#hlOpenCmdBtn,[data-open-search]{display:none}</style></noscript>

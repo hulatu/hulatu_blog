@@ -63,9 +63,15 @@
       {{- range slice "srcset" "sizes" "loading" "decoding" "fetchpriority" -}}
         {{- $html = replaceRE (printf `(<img[^>]*?)\s+%s="[^"]*"([^>]*>)` .) "$1$2" $html -}}
       {{- end -}}
-      {{- if and (in (slice "posts" "weekly") .Type) site.Params.actions.donate (ne .Params.comments false) -}}
-        {{- $donateURL := site.Params.actions.donate | absURL -}}
-        {{- $html = printf `%s<div class="post-actions"><a class="post-action-btn" href="%s" target="_blank" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a></div>` $html $donateURL -}}
+      {{- if and (in (slice "posts" "weekly") .Type) (ne .Params.comments false) -}}
+        {{- /* 阅读器里没有脚本，打印按钮只能是个链接：带上 ?print=1，文章页加载后自动唤起打印对话框。 */ -}}
+        {{- $printURL := printf "%s?print=1" .Permalink -}}
+        {{- $actions := printf `<a class="post-action-btn" href="%s"><span aria-hidden="true">🖨</span>打印本文</a>` $printURL -}}
+        {{- with site.Params.actions.donate -}}
+          {{- $donateURL := . | absURL -}}
+          {{- $actions = printf `%s<a class="post-action-btn" href="%s" target="_blank" rel="noopener"><span class="post-action-heart" aria-hidden="true">❤️</span>支持作者</a>` $actions $donateURL -}}
+        {{- end -}}
+        {{- $html = printf `%s<div class="post-actions">%s</div>` $html $actions -}}
       {{- end -}}
       <content:encoded>{{ $html | transform.XMLEscape | safeHTML }}</content:encoded>
     </item>

@@ -94,7 +94,7 @@ div.toc { display: none; }
   background: var(--c-border);
 }
 .toc-nav ul { list-style: none; margin: 0; padding: 0; }
-.toc-nav li { margin: 0; padding: 0; }
+.toc-nav li { position: relative; margin: 0; padding: 0; }
 div.toc .toc-nav a {
   position: relative;
   display: block;
@@ -177,6 +177,19 @@ div.toc .toc-nav ul ul li::before {
 div.toc .toc-nav ul ul li:hover::before { border-color: var(--c-accent); }
 }
 div.toc .toc-nav ul ul li:has(> a.active)::before { border-color: var(--c-accent); }
+/* 子项激活时，父级圆点底部到当前分支起点（子项 li 顶部）之间的主线也补成强调色：
+   起点与长度由 toc.js 实测写进 --toc-branch-start / --toc-branch-len（父级标题换行、
+   子项排在第 2/3 个都能对齐）；没有 JS 变量时退回 20px / 11px。 */
+div.toc .toc-nav li.is-branch::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: var(--toc-branch-start, 20px);
+  height: var(--toc-branch-len, 11px);
+  width: 1px;
+  background: var(--c-accent);
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: reduce) {
 div.toc .toc-nav ul ul li::before { transition: none; }
 }
@@ -193,6 +206,9 @@ div.toc .toc-nav a.active::before {
   box-shadow: var(--ring-strong);
 }
 div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
+/* 子目录高亮时，所属的上一级目录跟着亮（强调色文字 + 圆点描边），不抢当前项的粗体。 */
+div.toc .toc-nav a.is-parent { color: var(--c-accent); }
+div.toc .toc-nav a.is-parent::before { border-color: var(--c-accent); }
 @media (prefers-reduced-motion: reduce) {
 .toc-nav a,
 .toc-nav a::before,
@@ -267,6 +283,7 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
 }
 .toc-mobile .toc-mobile-nav ul ul a { font-size: var(--text-meta); color: var(--c-muted); }
 .toc-mobile .toc-mobile-nav a.active { color: var(--c-accent); }
+.toc-mobile .toc-mobile-nav a.is-parent { color: var(--c-accent); }
 @media (hover: hover) {
 .toc-mobile .toc-mobile-nav a:hover { color: var(--c-accent); }
 }
@@ -289,6 +306,8 @@ div.toc .toc-nav a.active::after { opacity: 1; scale: 1; }
   display: inline-flex;
   align-items: center;
 }
+/* 「更新于 2026-10-01」：minify 会吃掉文字与 <time> 之间的空格，用 margin 保证间距。 */
+.byline-updated time { margin-left: 0.3em; }
 .dek {
   font-size: var(--text-ui);
   color: var(--c-muted);
@@ -353,6 +372,11 @@ content :is(h1, h2, h3):focus-within > .heading-anchor,
   content: "";
   position: absolute;
   inset: -14px -26px -14px 0;
+}
+/* 触屏没有 hover，锚点只能常显，结果每个小节标题后都挂着一个像误留的 # 字符；
+   整页链接已有「分享」按钮，节链接属于桌面场景，触屏直接隐藏。 */
+@media (hover: none) and (pointer: coarse) {
+.heading-anchor { display: none; }
 }
 @media (max-width: 480px) {
 .heading-anchor { width: 1em; height: 1em; margin-left: 0.18em; font-size: 0.7em; }
@@ -628,33 +652,23 @@ content sup[id^="fnref"]::after {
 .mermaid-light { display: none; }
 .mermaid-dark { display: block; }
 }
-/* 视口上下边缘的渐隐：正文滚到边缘时柔和淡出，像纸页的边界。
-   初始隐藏，motion.js 在滚过页头后显示顶部、接近页底时隐藏底部；无 JS 时完全不出现。 */
-.page-fade {
-  position: fixed;
-  left: 0;
-  right: 0;
-  height: 88px;
-  z-index: 20;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity var(--t-base) var(--ease-out);
-}
-.page-fade-top { top: 0; background: linear-gradient(to bottom, var(--c-bg), transparent); }
-.page-fade-bottom { bottom: 0; background: linear-gradient(to top, var(--c-bg), transparent); }
-.page-fade.is-hidden { opacity: 0; }
-@media (max-width: 600px) {
-.page-fade { height: 56px; }
-}
-@media (prefers-reduced-motion: reduce) {
-.page-fade { transition: none; }
-}
 .post-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
   margin: 0 0 var(--space-5);
+}
+/* 手机端周刊页有四个按钮（打印 / 分享 / 支持作者 / 邮件订阅），flex 折行会变成 3+1、
+   第二行只剩一个孤立按钮；改成两列网格排成 2×2。只对四个按钮的页面生效，
+   三按钮的文章页仍走上面的一行 flex。 */
+@media (max-width: 480px) {
+.post-actions:has(.weekly-subscribe-toggle) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: var(--space-3);
+  }
 }
 /* 「支持作者」：与全站控件同一语言的描边胶囊（与 RSS 同款描边、悬停填浅底）。
    1px 描边 + 强调色图标文字，不用 emoji——emoji 与描边图标语言不一致。 */
@@ -666,6 +680,10 @@ content sup[id^="fnref"]::after {
   padding: 0 16px;
   height: 34px;
   box-sizing: border-box;
+  border: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
   font-family: var(--font-nav);
   font-size: var(--text-meta);
   font-weight: 600;
@@ -693,11 +711,19 @@ content sup[id^="fnref"]::after {
   color: inherit;
   flex: 0 0 auto;
 }
+/* 分享按钮复制成功后 1.6s 的确认态，与邮件订阅展开态同一套高亮。 */
+.post-action-btn.is-copied {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
 @media (pointer: coarse) {
+.post-action-btn { height: 40px; }
 .post-action-btn::after { content: ""; position: absolute; inset: -5px 0; }
 }
 @media print {
-.page-fade { display: none; }
+/* 放在 article.css 里而不是 base.css：合并后本文件在后，.post-actions 的 display:flex 会盖掉 base 的隐藏。 */
+.post-actions { display: none; }
 content.long-form blockquote {
     background: none;
     padding-left: 1em;

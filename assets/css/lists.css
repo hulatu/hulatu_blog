@@ -205,6 +205,10 @@
 .archive-cats a[aria-current="true"] {
   color: var(--c-accent);
 }
+/* 触屏：筛选项提到 40px 舒适高度（桌面保持 32px 密度）。 */
+@media (pointer: coarse) {
+.archive-cats a { height: 40px; }
+}
 @media (hover: hover) {
 .archive-cats a:hover {
     color: var(--c-accent);

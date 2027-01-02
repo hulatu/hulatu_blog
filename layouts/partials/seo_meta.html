@@ -76,10 +76,14 @@
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else if .IsPage -}}{{- if in (slice "posts" "weekly") .Type -}}{{- $section := "" -}}
   {{- with .Params.categories }}{{ $section = index . 0 }}{{ end -}}
+  {{- /* JSON-LD 里的摘要要去掉 HTML（.Summary 带标签），并压成单行。 */ -}}
+  {{- $ldDesc := $desc | plainify | htmlUnescape | strings.TrimSpace -}}
   {{- $ld := dict "@context" "https://schema.org" "@type" "BlogPosting"
       "headline" .Title
+      "description" $ldDesc
       "url" .Permalink
       "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+      "isPartOf" (dict "@type" "Blog" "name" .Site.Title "url" .Site.BaseURL)
       "wordCount" .WordCount
       "inLanguage" .Site.Language.Locale
       "author" (dict "@type" "Person" "@id" (printf "%s#person" .Site.BaseURL) "name" .Site.Params.author.name "url" (absURL "about/"))

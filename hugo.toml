@@ -66,6 +66,12 @@ disableKinds = ["taxonomy"]
     goatcounter = "https://hulatu.com/stats/count"
 
 [[menu.main]]
+  name = "主页"
+  identifier = "home"
+  url = "/"
+  weight = 5
+
+[[menu.main]]
   name = "关于"
   identifier = "about"
   url = "/about/"

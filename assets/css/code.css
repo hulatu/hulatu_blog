@@ -156,6 +156,21 @@ pre.chroma {
   scrollbar-width: thin;
   scrollbar-color: var(--c-border) transparent;
 }
+/* 横向滚动提示：motion.js 给「还能往右滚」的代码块加 .is-overflow-right，右缘 20px 渐隐；
+   向左滚过加 .is-overflow-left，左缘同样渐隐；滚到末尾两边都取消。
+   遮罩挂在内层 code 上（真正滚动的容器），不碰 pre 的背景与边框。 */
+content pre.is-overflow-right > code {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+content pre.is-overflow-left > code {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
+}
+content pre.is-overflow-left.is-overflow-right > code {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
 pre.chroma::-webkit-scrollbar { display: block; width: 6px; height: 6px; }
 pre.chroma::-webkit-scrollbar-thumb {
   background: var(--c-border);
@@ -172,6 +187,10 @@ content pre:not(.chroma) { padding: var(--space-2) var(--space-4); }
 }
 @media print {
 .code-head .code-copy { display: none; }
+/* 纸面不横向滚动，渐隐遮罩一并关掉，避免印出半截代码。 */
+content pre.is-overflow-right > code,
+content pre.is-overflow-left > code,
+content pre.is-overflow-left.is-overflow-right > code { -webkit-mask-image: none; mask-image: none; }
 pre.chroma {
     white-space: pre-wrap; word-break: break-word;
     background: transparent; border: 1px solid #bbb;

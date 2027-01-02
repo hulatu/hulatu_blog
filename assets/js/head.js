@@ -73,6 +73,81 @@
     });
   });
 
+  /* 打印：文章页文末「打印」与 RSS 的 ?print=1 共用；版式由 @media print 接管。
+     懒加载图没滚到就打印会留白：先把正文里的懒加载图改成立即加载，等它们就绪（最多 1.5s）再弹打印框。 */
+  function printArticle() {
+    var imgs = d.querySelectorAll('content img[loading="lazy"]');
+    var pending = 0, fired = false, timer = null;
+    function fire() {
+      if (fired) return;
+      fired = true;
+      if (timer) clearTimeout(timer);
+      window.print();
+    }
+    function settle() { if (--pending <= 0) fire(); }
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      img.loading = 'eager';
+      if (!img.complete) {
+        pending++;
+        img.addEventListener('load', settle, { once: true });
+        img.addEventListener('error', settle, { once: true });
+      }
+    }
+    if (!pending) { fire(); return; }
+    timer = setTimeout(fire, 1500);
+  }
+  d.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('[data-print]');
+    if (!btn) return;
+    printArticle();
+  });
+  /* 分享按钮：复制本文链接（优先 canonical），按钮短暂显示「已复制」并给轻提示。 */
+  d.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest && e.target.closest('[data-copy-link]');
+    if (!btn) return;
+    var link = d.querySelector('link[rel="canonical"]');
+    var url = (link && link.href) || location.href;
+    var label = btn.querySelector('span');
+    if (btn._shareTimer) clearTimeout(btn._shareTimer);
+    copyText(url).then(function () {
+      if (label) {
+        if (!label.dataset.label) label.dataset.label = label.textContent;
+        label.textContent = '已复制';
+      }
+      btn.classList.add('is-copied');
+      window.hlAnnounce('链接已复制');
+      btn._shareTimer = setTimeout(function () {
+        if (label) label.textContent = label.dataset.label;
+        btn.classList.remove('is-copied');
+      }, 1600);
+    }, function () {
+      window.hlAnnounce('复制失败，请手动复制地址栏链接');
+    });
+  });
+  /* RSS 里的「打印本文」是链接，带 ?print=1 进文章页后自动唤起打印，再把参数从地址栏抹掉。 */
+  if (/(?:^|[?&])print=1(?:&|$)/.test(location.search)) {
+    try {
+      var pu = new URL(location.href);
+      pu.searchParams.delete('print');
+      history.replaceState(null, '', pu.pathname + pu.search + pu.hash);
+    } catch (err) {}
+    if (d.readyState === 'complete') printArticle();
+    else window.addEventListener('load', function () { setTimeout(printArticle, 150); });
+  }
+
+  /* 打印前展开正文里折叠的提示块（> [!tip]-），打印后恢复折叠，避免纸上缺内容。 */
+  var printOpened = [];
+  window.addEventListener('beforeprint', function () {
+    printOpened = [];
+    var list = d.querySelectorAll('content details:not([open])');
+    for (var i = 0; i < list.length; i++) { list[i].open = true; printOpened.push(list[i]); }
+  });
+  window.addEventListener('afterprint', function () {
+    for (var i = 0; i < printOpened.length; i++) printOpened[i].open = false;
+    printOpened = [];
+  });
+
   /* 命令面板：首次交互时才加载 palette.js 和 palette.css */
   var btn = d.getElementById('hlOpenCmdBtn');
   if (btn) {
@@ -148,6 +223,11 @@
       btn.addEventListener('click', onOpen, true);
       btn.addEventListener('pointerenter', warm);
       btn.addEventListener('touchstart', warm, { passive: true });
+      /* 404 页等处的搜索入口：共用同一面板，不重复 id。 */
+      d.addEventListener('click', function (e) {
+        var trigger = e.target && e.target.closest && e.target.closest('[data-open-search]');
+        if (trigger) onOpen(e);
+      });
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init);

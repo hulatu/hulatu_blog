@@ -3,8 +3,9 @@
 {{- $bdUser := "" -}}
 {{- with site.Params.buttondown -}}{{- with .username -}}{{- $bdUser = . -}}{{- end -}}{{- end -}}
 {{- $subscribe := and (eq $page.Type "weekly") $bdUser -}}
-{{- if or $donate $subscribe }}
 <div class="post-actions">
+  <button type="button" class="post-action-btn" data-print aria-label="打印本文">{{ partial "page-mark.html" "printer" }}<span>打印</span></button>
+  <button type="button" class="post-action-btn" data-copy-link aria-label="分享本文：复制链接">{{ partial "page-mark.html" "link" }}<span>分享</span></button>
   {{- if $donate }}
   <span class="qr-pop qr-pop--center">
     <a class="post-action-btn" href="{{ site.Params.actions.donate }}" target="_blank" rel="noopener" data-no-instant aria-label="支持作者：打开微信赞赏码">{{ partial "page-mark.html" "heart" }}<span>支持作者</span></a>
@@ -15,5 +16,4 @@
   <button type="button" class="post-action-btn weekly-subscribe-toggle" id="weekly-subscribe-toggle" aria-expanded="false" aria-controls="weekly-subscribe-panel">{{ partial "page-mark.html" "mail" }}<span>邮件订阅</span></button>
   {{- end }}
 </div>
-{{- end }}
 {{- if $subscribe }}{{ partial "weekly-subscribe.html" $page }}{{ end }}

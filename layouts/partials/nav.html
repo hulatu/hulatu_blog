@@ -1,6 +1,8 @@
 {{- $newTabEnabled := .Site.Params.externalLinksNewTab | default false -}}
 {{- $current := .RelPermalink -}}
 {{- range .Site.Menus.main -}}
+{{- /* 「主页」由调用方（页头 / 首页 hero）自己输出，这里跳过，避免重复。 */ -}}
+{{- if eq .Identifier "home" }}{{ continue }}{{ end -}}
 {{- $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") -}}
 {{- if and $isExternal $newTabEnabled -}}
 <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Name }}</a>

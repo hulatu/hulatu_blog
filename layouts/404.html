@@ -10,6 +10,7 @@
   <p class="notfound-text">地址可能打错了，或者这篇文章已经搬走。</p>
   <div class="notfound-actions">
     <a class="notfound-btn notfound-btn-primary" href="{{ "/" | relURL }}">回首页</a>
+    <button type="button" class="notfound-btn" data-open-search>搜一搜</button>
     {{- with $random }}
     <a class="notfound-btn" href="{{ .RelPermalink }}">随便看一篇</a>
     {{- end }}
